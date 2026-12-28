@@ -1,0 +1,19 @@
+name: Try
+
+on:
+  push:
+    branches: [claude/gallant-allen-be37br]
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build-engine
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter demo build
+      - run: pnpm --filter browser-tests exec playwright install --with-deps
+      - run: pnpm --filter browser-tests exec playwright test try.spec.ts --workers 1
