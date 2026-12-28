@@ -31,7 +31,8 @@ jobs:
       - uses: ./.github/actions/test-libraries
       # Typing in Safari itself, and copying text out of a PDF that it shows. Playwright only has a build of its engine,
       # which takes keys in another way and has no PDF reader.
-      - if: ${{ !cancelled() }}
+      - name: The tests in Safari
+        if: ${{ !cancelled() }}
         run: |
           pnpm --filter demo build
           sudo safaridriver --enable

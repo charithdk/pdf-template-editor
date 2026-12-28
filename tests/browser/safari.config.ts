@@ -8,4 +8,6 @@ export default defineConfig({
   testMatch: ['safari.spec.ts', 'copying.spec.ts'],
   projects: [{ name: 'safari' }],
   workers: 1,
+  // Its driver needs some time of its own for every key.
+  timeout: 90_000,
 })

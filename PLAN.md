@@ -325,7 +325,7 @@ Done when every demo template passes all four profiles and the checks panel catc
 - **SVG images.** 3,435 images from published packages look right in PDFs, both in Chrome's PDF engine and in MuPDF. Small files made on purpose take at most about 1.5 seconds and can't stop the engine.
 - **Keyboard and screen readers.** Everything works without a mouse. It was tried with the screen reader Orca on Linux, but not with NVDA, JAWS or VoiceOver.
 - **Speed.** A one-page invoice takes about 3 ms in Node and 23 ms in Java, and one with 1,000 rows 0.2 s and 0.9 to 1.5 s. In a document or a PDF with 100 pages, a key press takes 13 to 25 ms in Chromium.
-- **Safari.** Typing and copying text work there, tried on a slow Mac with an Intel processor. In a document with 100 pages, half of the keys take at most 20 to 28 ms on it, and nine of ten at most 40 to 71 ms.
+- **Safari.** Typing and copying text work there, too. In a document or a PDF with 100 pages, nine of ten keys take at most 18 to 31 ms. On a slow Mac with an Intel processor, it's up to 71 ms.
 
 The keyboard and screen readers, and files made on purpose to stop the engine, needed much more work than planned.
 
@@ -352,7 +352,7 @@ Done when each one passes the same shared tests as Java.
 - **Many threads.** Every library has at most one engine for each processor. Java used to start one for each thread, and each of them needs 4 to 40 MB of memory, so that was a lot on a busy server.
 - **Documentation.** The tests run the code that the READMEs and the page "Use elsewhere" show, in every language.
 - **Release.** The workflow now also publishes on PyPI and NuGet, and adds the tag that Go needs. [Releasing](docs/releasing.md) says which accounts that takes.
-- **Other computers.** On GitHub, every library makes the same PDFs on Linux, on Windows, and on Linux with an ARM processor. They haven't run on a Mac yet, because GitHub had none free in several tries.
+- **Other computers.** On GitHub, every library makes the same PDFs on Linux with an Intel and with an ARM processor, on Windows, and on a Mac with an ARM processor.
 - **A trial of the release.** The workflow makes the packages for all languages on GitHub. Only the steps that publish them have never run.
 
 ## Testing
@@ -381,9 +381,8 @@ Done when each one passes the same shared tests as Java.
 
 ## Before the first release
 
-1. **Run the workflow "Mac" until it passes.** Safari was tried, but no library has made its PDFs on a Mac yet. A release stops without that.
-2. **Fill in the sample "Membership form" in Adobe Acrobat and Preview.** Nobody has done that yet.
-3. **Make accounts** for npm, Maven Central, PyPI and NuGet. [Releasing](docs/releasing.md) has all steps.
+1. **Fill in the sample "Membership form" in Adobe Acrobat and Preview.** Nobody has done that yet.
+2. **Make accounts** for npm, Maven Central, PyPI and NuGet. [Releasing](docs/releasing.md) has all steps.
 
 ## Appendix: notes for whoever builds this
 
