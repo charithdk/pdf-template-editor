@@ -13,5 +13,10 @@ export default defineConfig({
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   use: { baseURL: url, viewport: { width: 1280, height: 860 }, actionTimeout: 8000 },
   projects: (['chromium', 'firefox', 'webkit'] as const).map((browserName) => ({ name: browserName, use: { browserName } })),
-  webServer: { command: 'pnpm --filter demo preview --port 4173 --strictPort', url, reuseExistingServer: !process.env.CI },
+  webServer: {
+    // Without the lock, because in some containers a server that has ended seems to run for a while.
+    command: 'pnpm --filter demo preview --port 4173 --strictPort --bypass-lock',
+    url,
+    reuseExistingServer: !process.env.CI,
+  },
 })
