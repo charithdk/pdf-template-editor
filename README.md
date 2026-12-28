@@ -95,7 +95,7 @@ None of them is published yet. Until then, run `pnpm install` and `pnpm build:en
 
 The tests in browsers use those of Playwright. To download them once, run `pnpm --filter browser-tests exec playwright install`.
 
-CI runs most of this on Linux for every push. For pushes to `main`, for releases and for commits with `[all systems]` in their message, it also tests every library on Windows, on a Mac and with an ARM processor, edits the 740 PDFs, and runs the tests in Safari. `[safari]` in the message runs only the last ones. [Releasing](docs/releasing.md) says how to publish a version.
+CI runs most of this on Linux for every push. For pushes to `main`, for releases and for commits with `[all systems]` in their message, it also tests every library on Windows and macOS, edits the 740 PDFs, and runs the tests in Safari. `[safari]` in the message runs only the last ones. [Releasing](docs/releasing.md) says how to publish a version.
 
 If a change is supposed to change PDFs, look at the new files in `parity/out/` and accept them with `pnpm parity --update`.
 
