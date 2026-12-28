@@ -94,7 +94,14 @@ export function PdfTemplateEditor({ template, onChange, className = '', style }:
                 <Button icon="close" label="Hide this message" onClick={() => setUnsigned(editor)} />
               </div>
             )}
-            <div ref={scroller} className="pte-scroller" />
+            <div
+              ref={scroller}
+              className="pte-scroller"
+              // In Firefox, Tab stops at everything that can be scrolled. From the tools, it has to lead to the text.
+              onFocus={({ target, currentTarget, relatedTarget }) => {
+                if (target === currentTarget && !currentTarget.contains(relatedTarget)) goToText()
+              }}
+            />
             {editor && snapshot && search && (
               <FindBar
                 editor={editor}

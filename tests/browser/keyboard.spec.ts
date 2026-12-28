@@ -395,6 +395,14 @@ test('shows all keys, and goes back to where it was', async ({ page }) => {
   await expect(titleField(page)).toBeFocused()
 })
 
+test('keeps the focus in the text after a click with the right button', async ({ page }) => {
+  await openEmptyPage(page)
+  await page.keyboard.type('one')
+  await sheet(page, 1).click({ button: 'right', position: { x: 300, y: 300 } })
+  await page.keyboard.type(' two')
+  expect(await text(page)).toEqual(['one two'])
+})
+
 test('never loses the focus when something disappears', async ({ page }) => {
   await openEmptyPage(page)
   await page.keyboard.type('one two one')
