@@ -1007,11 +1007,22 @@ fn uses_opentype_fonts_with_postscript_outlines() {
     assert_eq!(pdf.extract_text(&[1]).unwrap().trim(), "µ and μ");
 }
 
-/// What the letters of a page stand for, in the order in which they are written, one entry for each code.
-fn letters_of(pdf: &Document) -> Vec<String> {
+/// A character on a page, and where it is, in thousandths of the font size from the start of its line.
+#[derive(Debug, Clone)]
+struct Letter {
+    text: String,
+    left: f32,
+    right: f32,
+}
+
+/// The characters of a page in the order in which they are written.
+fn letters_of(pdf: &Document) -> Vec<Letter> {
     let page = pdf.get_pages()[&1];
     let mut maps = std::collections::BTreeMap::new();
     for (name, font) in pdf.get_page_fonts(page).unwrap() {
+        let below = font.get(b"DescendantFonts").unwrap().as_array().unwrap()[0].as_reference().unwrap();
+        let widths = pdf.get_dictionary(below).unwrap().get(b"W").unwrap().as_array().unwrap()[1].as_array().unwrap();
+        let width = |code: u16| widths[usize::from(code)].as_float().unwrap();
         let map = pdf.get_object(font.get(b"ToUnicode").unwrap().as_reference().unwrap()).unwrap();
         let map = String::from_utf8(map.as_stream().unwrap().decompressed_content().unwrap()).unwrap();
         let hex = |text: &str| {
@@ -1021,21 +1032,26 @@ fn letters_of(pdf: &Document) -> Vec<String> {
         };
         let entries = map.lines().filter(|line| line.starts_with('<') && line.matches('<').count() == 2);
         let letters = entries.filter_map(|line| line.split_once("> <"));
-        let letters: std::collections::BTreeMap<u16, String> = letters
+        let letters: std::collections::BTreeMap<u16, (String, f32)> = letters
             .filter(|(code, _)| hex(code).len() == 1)
-            .map(|(code, letters)| (hex(code)[0], String::from_utf16(&hex(letters)).unwrap()))
+            .map(|(code, letters)| (hex(code)[0], (String::from_utf16(&hex(letters)).unwrap(), width(hex(code)[0]))))
             .collect();
         maps.insert(name, letters);
     }
     let content = lopdf::content::Content::decode(&pdf.get_page_content(page)).unwrap();
-    let (mut out, mut font) = (Vec::new(), Vec::new());
+    let (mut out, mut font, mut pen) = (Vec::new(), Vec::new(), 0.0);
     for operation in content.operations {
         match &*operation.operator {
             "Tf" => font = operation.operands[0].as_name().unwrap().to_vec(),
+            "Tm" => pen = 0.0,
             "TJ" => {
                 for part in operation.operands[0].as_array().unwrap() {
-                    let codes = part.as_str().unwrap_or_default().chunks(2);
-                    out.extend(codes.map(|code| maps[&font][&u16::from_be_bytes([code[0], code[1]])].clone()));
+                    pen -= part.as_float().unwrap_or(0.0);
+                    for code in part.as_str().unwrap_or_default().chunks(2) {
+                        let (text, width) = maps[&font][&u16::from_be_bytes([code[0], code[1]])].clone();
+                        out.push(Letter { text, left: pen, right: pen + width });
+                        pen += width;
+                    }
                 }
             }
             _ => {}
@@ -1045,30 +1061,79 @@ fn letters_of(pdf: &Document) -> Vec<String> {
 }
 
 #[test]
-fn all_that_belongs_to_a_letter_is_one_character() {
+fn marks_are_characters_without_a_look() {
     let written = |text: &str, font: &str| {
         let mut t = simple(&[text]);
         t["styles"]["normal"]["font"] = json!(font);
         let (mut engine, _) = open(&t);
         let options = r#"{"date":"2026-12-22T10:00:00Z","standards":["PDF/A-3a","PDF/UA-1"]}"#;
         let pdf = load(&engine.render("{}", options).unwrap());
-        let spoken: Vec<String> = all_with(&pdf, "S", "Span")
-            .iter()
-            .filter_map(|tag| tag.get(b"ActualText").ok())
-            .map(|text| lopdf::decode_text_string(text).unwrap())
-            .collect();
-        (letters_of(&pdf), spoken)
+        let spoken = all_with(&pdf, "S", "Span");
+        let spoken = spoken.iter().filter_map(|tag| tag.get(b"ActualText").ok());
+        let spoken: Vec<String> = spoken.map(|text| lopdf::decode_text_string(text).unwrap()).collect();
+        // Marks have almost no width.
+        let is_mark = |letter: &Letter| letter.right - letter.left < 5.0;
+        let name = |letter: Letter| if is_mark(&letter) { format!("+{}", letter.text) } else { letter.text };
+        (letters_of(&pdf).into_iter().map(name).collect::<Vec<_>>().join("|"), spoken)
     };
-    // Marks above a letter, in both kinds of fonts.
+    // The letter in front of them has the look of all. In both kinds of fonts.
     let none = Vec::<String>::new();
-    assert_eq!(written("कृपया", "Noto Sans Devanagari"), (["कृ", "प", "या"].map(String::from).to_vec(), none.clone()));
-    assert_eq!(written("aq\u{303}b", "Source Sans Pro"), (["a", "q\u{303}", "b"].map(String::from).to_vec(), none));
-    // Arabic text is written from left to right. A letter and its mark change places, because programs turn all of it
-    // around. The two letters of a ligature can be marked one by one. The tag has the text as it's read.
-    let (lam, alef, beh, shadda) = ('\u{644}', '\u{627}', '\u{628}', '\u{651}');
-    let text = format!("{beh}{shadda}{lam}{alef} 12");
-    let expected = ["1".into(), "2".into(), " ".into(), alef.to_string(), lam.to_string(), format!("{shadda}{beh}")];
-    assert_eq!(written(&text, "Tajawal"), (expected.to_vec(), vec![text]));
+    assert_eq!(written("कृपया", "Noto Sans Devanagari"), ("क|+\u{943}|प|या".into(), none.clone()));
+    assert_eq!(written("aq\u{303}b", "Source Sans Pro"), ("a|q|+\u{303}|b".into(), none.clone()));
+    // Letters in one ligature share its width.
+    assert_eq!(written("त्रिक", "Noto Sans Devanagari"), ("त|+\u{94d}|रि|क".into(), none));
+    // Arabic text is written from left to right, so the marks come first. The two letters of a ligature can be marked one
+    // by one. The tag has the text as it's read.
+    let (lam, alef, beh, shadda, fatha) = ('\u{644}', '\u{627}', '\u{628}', '\u{651}', '\u{64e}');
+    let text = format!("{beh}{shadda}{fatha}{lam}{alef} 12");
+    let expected = format!("1|2| |{alef}|{lam}|+{shadda}{fatha}|{beh}");
+    assert_eq!(written(&text, "Tajawal"), (expected, vec![text]));
+    // An invisible sign keeps the mark apart from a full stop.
+    let text = format!("{beh}{fatha}.");
+    assert_eq!(written(&text, "Tajawal"), (format!(".|\u{61c}|+{fatha}|{beh}"), vec![text]));
+    // Signs that nobody can see are written in the same way. Only Firefox leaves them out.
+    let text = format!("{beh}\u{200c}{lam}");
+    assert_eq!(written(&text, "Tajawal"), (format!("{lam}|+\u{200c}|{beh}"), vec![text]));
+    assert_eq!(written("Auf\u{200c}lage", "Source Sans Pro").0, "A|u|f|+\u{200c}|l|a|g|e");
+    assert_eq!(written("एन्\u{200c}ग", "Noto Sans Devanagari").0, "ए|न|+\u{94d}\u{200c}|ग");
+}
+
+#[test]
+fn marks_come_right_after_something_else() {
+    // Each word has one letter with a mark, which is the first one from the left.
+    let (beh, kasra, dal) = ('\u{628}', '\u{650}', '\u{62f}');
+    let word = format!("{dal}{beh}{kasra}");
+    let written = |content: Value| {
+        let mut t = simple(&[""]);
+        t["body"][0]["content"] = content;
+        letters_of(&load(&open(&t).0.render("{}", DATE).unwrap()))
+    };
+    let own = |text: &str| json!([{ "text": text, "font": "Tajawal" }]);
+    let names = |letters: &[Letter]| {
+        let name = |letter: &Letter| letter.text.replace(beh, "B").replace(dal, "D").replace(kasra, "i");
+        letters.iter().map(name).collect::<Vec<_>>().join("|")
+    };
+    let is_near = |a: f32, b: f32| (a - b).abs() < 0.1;
+    // A line starts with a sign that nobody can see.
+    let end = "\u{61c} ";
+    let one = written(own(&word));
+    assert_eq!(names(&one), format!("{end}|i|B|D"));
+    assert!(is_near(one[1].left, 50.0));
+    // Most of the space between two words belongs to the letter with the mark, which has the same place as ever.
+    let two = written(own(&format!("{word} {word}")));
+    assert_eq!(names(&two), format!("{end}|i|B|D| |i|B|D"));
+    let [space, mark, letter] = [4, 5, 6].map(|index| two[index].clone());
+    assert!(is_near(space.left, one[3].right) && (50.0..100.0).contains(&(mark.left - space.left)), "{two:?}");
+    assert!(is_near(letter.left, mark.right) && is_near(letter.right, space.right + one[2].right - 50.0), "{two:?}");
+    // On a line that goes on below, the sign takes the place of the space or line break.
+    let lines = names(&written(own(&format!("{word}\n{}", vec![&*word; 100].join(" ")))));
+    let lines: Vec<&str> = lines.split(end).collect();
+    assert!(lines.len() > 4 && lines[0].is_empty() && lines[1] == "|i|B|D|", "{lines:?}");
+    assert!(lines[2..].iter().all(|line| line.trim_matches('|').split("| |").all(|word| word == "i|B|D")));
+    // Where something else stands to the left, a mark stays in the same character as its letter.
+    let mut colorful = own(&word);
+    colorful.as_array_mut().unwrap().push(json!({ "text": word, "font": "Tajawal", "color": "#FF0000" }));
+    assert_eq!(names(&written(colorful)), format!("iB|D|{end}|i|B|D"));
 }
 
 #[test]

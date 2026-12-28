@@ -35,6 +35,23 @@ pub enum Shape {
     Group(Group),
 }
 
+impl Shape {
+    /// Nothing to see. The width is in the units of the font.
+    pub fn blank(width: f32) -> Shape {
+        Shape::Group(Group { parts: Vec::new(), advance: width as u16 })
+    }
+
+    /// The same look with another width, and with some more or less room in front of it.
+    pub fn with_room(self, front: f32, width: f32) -> Shape {
+        let mut parts = match self {
+            Shape::Glyph(glyph) => vec![Part { glyph, x: 0, y: 0 }],
+            Shape::Group(group) => group.parts,
+        };
+        parts.iter_mut().for_each(|part| part.x = part.x.saturating_add(front as i16));
+        Shape::Group(Group { parts, advance: width as u16 })
+    }
+}
+
 struct Character {
     look: Look,
     meaning: String,
@@ -97,24 +114,36 @@ fn resource_name(index: usize) -> String {
 }
 
 impl UsedFont {
+    /// A length in parts of the font size, in the units of the font.
+    pub fn units(&self, length: f32) -> f32 {
+        (length * self.units_per_em).round()
+    }
+
     /// What the glyphs of a letter or ligature look like together, and where that starts. They stand on the line at
-    /// `ground`, and `width` is how far away the next letter is.
-    pub fn shape(&self, face: &Face, cluster: &Cluster, glyphs: &[Glyph], width: f32, ground: f32) -> (Shape, f32) {
-        let units = |points: f32| (points / cluster.size * self.units_per_em).round();
+    /// `ground`, and `width` is how far away the next letter is. A single glyph can have another width of its own that
+    /// differs by up to `gap`, in parts of the font size.
+    pub fn shape(
+        &self,
+        face: &Face,
+        cluster: &Cluster,
+        glyphs: &[Glyph],
+        width: f32,
+        gap: f32,
+        ground: f32,
+    ) -> (Shape, f32) {
+        let units = |points: f32| self.units(points / cluster.size);
         let font = face.font();
         if let [glyph] = glyphs
             && glyph.y == ground
         {
-            // Letters that are joined can be far away from where the font's own widths would put them. Programs that copy
-            // the text take such gaps for spaces, so there must be none.
-            const GAP: f32 = 0.04;
-            let is_far = |distance: f32| distance.abs() > GAP * self.units_per_em;
+            let is_far = |distance: f32| distance.abs() > gap * self.units_per_em;
             let has_other_width = || {
                 let metrics = font.glyph_metrics(Size::unscaled(), LocationRef::default());
                 let usual = metrics.advance_width(GlyphId::new(glyph.id)).unwrap_or(0.0);
                 !cluster.is_space && is_far(units(width) - usual)
             };
-            if !cluster.is_rtl || !(is_far(units(glyph.x - cluster.x)) || has_other_width()) {
+            // Looking up a width takes a while.
+            if gap.is_infinite() || !(is_far(units(glyph.x - cluster.x)) || has_other_width()) {
                 return (Shape::Glyph(glyph.id as u16), glyph.x);
             }
         }

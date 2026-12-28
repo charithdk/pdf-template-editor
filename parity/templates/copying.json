@@ -14,12 +14,17 @@
     { "type": "paragraph", "style": "arabic", "content": [{ "text": "السلام عليكم ورحمة الله وأهلا وسهلا بكم" }] },
     { "type": "paragraph", "style": "arabic", "content": [{ "text": "لا إله إلا الله والأسطر الآن للإنترنت بالإجمالي" }] },
     { "type": "paragraph", "style": "arabic", "content": [{ "text": "السَّلامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ" }] },
+    { "type": "paragraph", "style": "arabic", "content": [{ "text": "يُولَدُ جَمِيعُ النَّاسِ أَحْرَارًا مُتَسَاوِينَ فِي الْكَرَامَةِ وَالْحُقُوقِ وَقَدْ وُهِبُوا عَقْلًا وَضَمِيرًا وَعَلَيْهِمْ أَنْ يُعَامِلَ بَعْضُهُمْ بَعْضًا بِرُوحِ الْإِخَاءِ." }] },
+    { "type": "paragraph", "style": "arabic", "content": [{ "text": "شُكْرًا لَكُمْ، يُرْجَى الدَّفْعُ" }] },
+    { "type": "paragraph", "style": "arabic", "content": [{ "text": "أهلًا وسهلًا بكم في المكتبة العامَّة" }] },
+    { "type": "paragraph", "style": "arabic", "content": [{ "text": "به خانه‌ها و خانهٔ ما" }] },
     { "type": "paragraph", "style": "arabic", "content": [{ "text": "رقم الفاتورة 12345 بتاريخ اليوم" }] },
     { "type": "paragraph", "style": "arabic", "content": [{ "text": "شركة الطباعة (دبي) في الإمارات" }] },
     { "type": "paragraph", "style": "hebrew", "content": [{ "text": "שלום עולם זוהי שורה ארוכה" }] },
     { "type": "paragraph", "style": "hebrew", "content": [{ "text": "שָׁלוֹם עֲלֵיכֶם וּבְרָכָה" }] },
     { "type": "paragraph", "style": "hindi", "content": [{ "text": "नमस्ते दुनिया! क्षत्रिय, ज्ञान, स्त्री, श्रीमान, हिन्दी।" }] },
     { "type": "paragraph", "style": "hindi", "content": [{ "text": "कृपया चौदह दिनों के भीतर भुगतान करें।" }] },
+    { "type": "paragraph", "style": "hindi", "content": [{ "text": "भुटानी एन्‌गुल्ट्रुम" }] },
     { "type": "paragraph", "style": "latin", "content": [{ "text": "The mean x̄ of q̃ and m̂ is only an estimate" }] },
     { "type": "paragraph", "content": [{ "text": "Efficient offices offer affluent waffles" }] }
   ]
