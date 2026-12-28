@@ -66,10 +66,11 @@ test('writes an invoice, fills it in and makes the PDF', async ({ page }) => {
     await entry.getByLabel('Name').fill(name!)
     await entry.getByLabel('Price').fill(price!)
   }
-  await expect(button(page, 'Download PDF')).toBeEnabled()
-  await page.waitForTimeout(400)
-  const words = await textOf((await download(page, 'Download PDF')).content)
-  expect(words).toEqual(['Invoice For Zoë & Söhne Name Price Pen 12.50 Ink 7'])
+  const words = async () => textOf((await download(page, 'Download PDF')).content)
+  expect(await words()).toEqual(['Invoice For Zoë & Söhne Name Price Pen 12.50 Ink 7'])
+  // The page still shows the last PDF for a moment. The new one is what people get.
+  await items.getByLabel('Name').first().fill('Pencil')
+  expect(await words()).toEqual(['Invoice For Zoë & Söhne Name Price Pencil 12.50 Ink 7'])
 })
 
 const hash = (file: Uint8Array) => createHash('sha256').update(file).digest('hex')
@@ -119,7 +120,7 @@ test('fills in dates, answers, photos and lists in lists', async ({ page }) => {
   const data = { customer: { name: 'Ada', member: false }, from: '2026-10-01', to: '2026-12-24', orders }
   const template = await loadTemplate(readFileSync(parityUrl('out/orders.pdftemplate')))
   const expected = hash(await template.render(data, { date: new Date(date) }))
-  await expect.poll(() => hashOfPdf(page)).toBe(expected)
+  expect(await hashOfPdf(page)).toBe(expected)
   await button(page, 'JSON').click()
   expect(JSON.parse(await page.getByLabel('Data as JSON').inputValue())).toEqual(data)
 })
@@ -132,7 +133,7 @@ test('makes exactly the same PDFs as all other libraries', async ({ page }) => {
   const version = page.getByLabel('PDF version')
   const options = ['Archivable (PDF/A)', 'Accessible (PDF/UA)', 'Include the template'].map((name) => page.getByLabel(name))
   const [archivable, accessible, hasTemplate] = options
-  const expectPdf = (name: string) => expect.poll(() => hashOfPdf(page), name).toBe(expected[name].sha256)
+  const expectPdf = async (name: string) => expect(await hashOfPdf(page), name).toBe(expected[name].sha256)
   await expectPdf('invoice')
   await version.selectOption('PDF 2.0')
   await expectPdf('pdf-2.0')
@@ -160,7 +161,8 @@ test('makes exactly the same PDFs as all other libraries', async ({ page }) => {
   }
   for (const [sample, name] of Object.entries(samples)) {
     await page.getByLabel('Open a sample').selectOption(sample)
-    await expectPdf(name)
+    // It takes a moment to open.
+    await expect(() => expectPdf(name)).toPass({ timeout: 10_000 })
   }
 })
 
@@ -185,10 +187,8 @@ test('locks a PDF, attaches the data, and shows code that does the same', async 
     const data = JSON.parse(new TextDecoder().decode((await pdf.getAttachmentContent(id!))!))
     return { text: items.map((item) => ('str' in item ? item.str : '')).join(' '), data, rights: await pdf.getPermissions() }
   }
-  const downloadAndRead = async () => read((await download(page, 'Download PDF')).content)
-  // Before the last change, it wasn't locked yet.
-  await expect.poll(async () => (await downloadAndRead().catch(() => undefined))?.text).toContain('Ada Lovelace')
-  const made = await downloadAndRead()
+  const made = await read((await download(page, 'Download PDF')).content)
+  expect(made.text).toContain('Ada Lovelace')
   expect(made.data.member.name).toBe('Ada Lovelace')
   expect(made.rights).toContain(PermissionFlag.FILL_INTERACTIVE_FORMS)
   expect(made.rights).not.toContain(PermissionFlag.COPY)

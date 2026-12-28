@@ -21,6 +21,13 @@ export function Generate({ template, data, choices, possible, options, onData, o
   const { pdf, problems, failure } = usePdf(template, data, options)
   const url = useAddress(pdf)
   const choose = (change: Partial<Choices>) => onChoices({ ...choices, ...change })
+  // The PDF is made once more, because the one on the page can be a moment older than the data or the password.
+  const download = () =>
+    template.render(data, options).then(
+      (latest) => save(latest, `${fileName(template)}.pdf`),
+      // The page says what is wrong.
+      () => {},
+    )
   return (
     <div className="page generate">
       <section className="data">
@@ -72,7 +79,7 @@ export function Generate({ template, data, choices, possible, options, onData, o
               Open in a new tab
             </a>
           )}
-          <button className="primary" disabled={!pdf} onClick={() => save(pdf!, `${fileName(template)}.pdf`)}>
+          <button className="primary" disabled={!pdf} onClick={download}>
             Download PDF
           </button>
         </div>
