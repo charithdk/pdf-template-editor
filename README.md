@@ -95,7 +95,7 @@ None of them is published yet. Until then, run `pnpm install` and `pnpm build:en
 
 The tests in browsers use those of Playwright. To download them once, run `pnpm --filter browser-tests exec playwright install`.
 
-For every push, CI runs all of this on Linux, apart from the random runs and Safari. It also tests every library on Windows and with an ARM processor.
+For every pull request and every push to `main`, CI runs all of this on Linux, apart from the random runs and Safari. It also tests every library on Windows and with an ARM processor.
 
 The workflow "Mac" does that on a Mac, together with the tests in Safari, for every push to `main` and when you start it. GitHub often has no free Mac, and then it fails after a quarter of an hour. "Re-run failed jobs" tries it again.
 
