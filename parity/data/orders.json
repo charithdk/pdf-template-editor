@@ -1,0 +1,116 @@
+{
+  "customer": { "name": "Ciarán Ó Súilleabháin", "member": false },
+  "from": "2025-10-01",
+  "to": "2026-12-31T23:59:59Z",
+  "orders": [
+    {
+      "number": "L-19004",
+      "date": "2025-10-02",
+      "sent": "2025-10-06",
+      "items": [
+        { "name": "Postcard “Harbour at night” (1)", "quantity": 1, "price": 2.4, "amount": 2.4 },
+        {
+          "name": "Calendar for the wall, with room for notes and all public holidays in Ireland (2)",
+          "photo": "data:image/png;base64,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",
+          "quantity": 2,
+          "price": 4.15,
+          "amount": 8.3
+        },
+        {
+          "name": "Notebook, A5, dotted (3)",
+          "photo": "/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABgADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDaoqe0tXvLhYUOM8knsPWtl/D9uYsJLIH/ALxwR+VehXxlGhJRm9WedToTqK8Uc/RT5Y2hlaJxhkODTK6k01dGLVgJwMngVy+q6gb24wh/cx8L7+9X9c1DYv2OI/Mw/eEdh6Vg152KrXfIvmVFBRRRXAWeh6XdpZ3geT7jAqx9Peuje9tki81p49uOoYHNchRXoYrL4Yiam3Y1o4mVKPKkTXc/2m7kmxgO2QPaql08kVrJJEm91UlRUtFdyiox5UczbbuziWdpHLsxZmOST3pK0dZsfstz5iDEUpyPY9xWdXiTi4SaZYUUUVAzt6KKK+gMgooooAhu7ZLu2eF/4hwfQ9jXIyxPDK0UgwyHBFdfdXMdpA00h4HQdyfSuSubh7q4aaTG5uw7D0rz8Zy6dyokVFFFeeWdvRRRX0BkFI7rEjO7BVUZJPalrnNY1L7VJ5ELfuUPJH8Z/wAKyq1VTjdjSuV9Rv2vrjdyI14Rf6/WqdFFeNKTk7ssKKKKkZ29FFFfQGRna5JPHYnyeFY4kYdQK5mu2dFkjaNxuVhgg9xXI31o1ldNC3I6qfUV52Mg7qXQqJXooorgLCiiigDt6KKK+gMgqjq1j9ttcoP3sfKe/qKvUVMoqUXFgcRRWrrlj5E32mMfu5D82Ozf/XrKrxakHCTizRBRRRWYz//Z",
+          "quantity": 3,
+          "price": 5.9,
+          "amount": 17.7
+        },
+        { "name": "Poster “Green hills”, A2 (4)", "quantity": 1, "price": 7.65, "amount": 7.65 },
+        { "name": "Postcard “Harbour at night” (5)", "quantity": 2, "price": 9.4, "amount": 18.8 },
+        { "name": "Calendar for the wall, with room for notes and all public holidays in Ireland (6)", "quantity": 3, "price": 11.15, "amount": 33.45 },
+        { "name": "Notebook, A5, dotted (7)", "quantity": 1, "price": 12.9, "amount": 12.9 },
+        { "name": "Poster “Green hills”, A2 (8)", "quantity": 2, "price": 2.4, "amount": 4.8 },
+        { "name": "Postcard “Harbour at night” (9)", "quantity": 3, "price": 4.15, "amount": 12.45 },
+        {
+          "name": "Calendar for the wall, with room for notes and all public holidays in Ireland (10)",
+          "photo": "data:image/png;base64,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",
+          "quantity": 1,
+          "price": 5.9,
+          "amount": 5.9
+        },
+        {
+          "name": "Notebook, A5, dotted (11)",
+          "photo": "/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABgADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDaoqe0tXvLhYUOM8knsPWtl/D9uYsJLIH/ALxwR+VehXxlGhJRm9WedToTqK8Uc/RT5Y2hlaJxhkODTK6k01dGLVgJwMngVy+q6gb24wh/cx8L7+9X9c1DYv2OI/Mw/eEdh6Vg152KrXfIvmVFBRRRXAWeh6XdpZ3geT7jAqx9Peuje9tki81p49uOoYHNchRXoYrL4Yiam3Y1o4mVKPKkTXc/2m7kmxgO2QPaql08kVrJJEm91UlRUtFdyiox5UczbbuziWdpHLsxZmOST3pK0dZsfstz5iDEUpyPY9xWdXiTi4SaZYUUUVAzt6KKK+gMgooooAhu7ZLu2eF/4hwfQ9jXIyxPDK0UgwyHBFdfdXMdpA00h4HQdyfSuSubh7q4aaTG5uw7D0rz8Zy6dyokVFFFeeWdvRRRX0BkFI7rEjO7BVUZJPalrnNY1L7VJ5ELfuUPJH8Z/wAKyq1VTjdjSuV9Rv2vrjdyI14Rf6/WqdFFeNKTk7ssKKKKkZ29FFFfQGRna5JPHYnyeFY4kYdQK5mu2dFkjaNxuVhgg9xXI31o1ldNC3I6qfUV52Mg7qXQqJXooorgLCiiigDt6KKK+gMgqjq1j9ttcoP3sfKe/qKvUVMoqUXFgcRRWrrlj5E32mMfu5D82Ozf/XrKrxakHCTizRBRRRWYz//Z",
+          "quantity": 2,
+          "price": 7.65,
+          "amount": 15.3
+        },
+        { "name": "Poster “Green hills”, A2 (12)", "quantity": 3, "price": 9.4, "amount": 28.2 },
+        { "name": "Postcard “Harbour at night” (13)", "quantity": 1, "price": 11.15, "amount": 11.15 },
+        { "name": "Calendar for the wall, with room for notes and all public holidays in Ireland (14)", "quantity": 2, "price": 12.9, "amount": 25.8 },
+        { "name": "Notebook, A5, dotted (15)", "quantity": 3, "price": 2.4, "amount": 7.2 },
+        { "name": "Poster “Green hills”, A2 (16)", "quantity": 1, "price": 4.15, "amount": 4.15 },
+        { "name": "Postcard “Harbour at night” (17)", "quantity": 2, "price": 5.9, "amount": 11.8 },
+        {
+          "name": "Calendar for the wall, with room for notes and all public holidays in Ireland (18)",
+          "photo": "data:image/png;base64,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",
+          "quantity": 3,
+          "price": 7.65,
+          "amount": 22.95
+        },
+        {
+          "name": "Notebook, A5, dotted (19)",
+          "photo": "/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABgADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDaoqe0tXvLhYUOM8knsPWtl/D9uYsJLIH/ALxwR+VehXxlGhJRm9WedToTqK8Uc/RT5Y2hlaJxhkODTK6k01dGLVgJwMngVy+q6gb24wh/cx8L7+9X9c1DYv2OI/Mw/eEdh6Vg152KrXfIvmVFBRRRXAWeh6XdpZ3geT7jAqx9Peuje9tki81p49uOoYHNchRXoYrL4Yiam3Y1o4mVKPKkTXc/2m7kmxgO2QPaql08kVrJJEm91UlRUtFdyiox5UczbbuziWdpHLsxZmOST3pK0dZsfstz5iDEUpyPY9xWdXiTi4SaZYUUUVAzt6KKK+gMgooooAhu7ZLu2eF/4hwfQ9jXIyxPDK0UgwyHBFdfdXMdpA00h4HQdyfSuSubh7q4aaTG5uw7D0rz8Zy6dyokVFFFeeWdvRRRX0BkFI7rEjO7BVUZJPalrnNY1L7VJ5ELfuUPJH8Z/wAKyq1VTjdjSuV9Rv2vrjdyI14Rf6/WqdFFeNKTk7ssKKKKkZ29FFFfQGRna5JPHYnyeFY4kYdQK5mu2dFkjaNxuVhgg9xXI31o1ldNC3I6qfUV52Mg7qXQqJXooorgLCiiigDt6KKK+gMgqjq1j9ttcoP3sfKe/qKvUVMoqUXFgcRRWrrlj5E32mMfu5D82Ozf/XrKrxakHCTizRBRRRWYz//Z",
+          "quantity": 1,
+          "price": 9.4,
+          "amount": 9.4
+        },
+        { "name": "Poster “Green hills”, A2 (20)", "quantity": 2, "price": 11.15, "amount": 22.3 },
+        { "name": "Postcard “Harbour at night” (21)", "quantity": 3, "price": 12.9, "amount": 38.7 },
+        { "name": "Calendar for the wall, with room for notes and all public holidays in Ireland (22)", "quantity": 1, "price": 2.4, "amount": 2.4 },
+        { "name": "Notebook, A5, dotted (23)", "quantity": 2, "price": 4.15, "amount": 8.3 },
+        { "name": "Poster “Green hills”, A2 (24)", "quantity": 3, "price": 5.9, "amount": 17.7 }
+      ],
+      "gift": false,
+      "total": 349.7
+    },
+    {
+      "number": "L-19377",
+      "date": "2025-11-28T09:15",
+      "items": [
+        {
+          "name": "Lantern badge, enamel",
+          "photo": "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",
+          "quantity": 1000,
+          "price": 1.05,
+          "amount": 1050.0
+        }
+      ],
+      "gift": true,
+      "delivery": 4.5,
+      "greeting": "For everyone\nat the festival",
+      "total": 1054.5
+    },
+    {
+      "number": "L-20400",
+      "date": "2026-02-28",
+      "items": [{ "name": "Lantern badge, enamel", "quantity": 1, "price": 1.05, "amount": 1.05 }],
+      "gift": false,
+      "delivery": 0,
+      "total": 1.05
+    },
+    {
+      "number": "L-20977",
+      "date": "2026-12-18",
+      "items": [
+        {
+          "name": "Print of your own photo",
+          "photo": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAoHBwgHBgoICAgLCgoLDhgQDg0NDh0VFhEYIx8lJCIfIiEmKzcvJik0KSEiMEExNDk7Pj4+JS5ESUM8SDc9Pjv/2wBDAQoLCw4NDhwQEBw7KCIoOzs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozs7Ozv/wAARCABgADwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDaoqe0tXvLhYUOM8knsPWtl/D9uYsJLIH/ALxwR+VehXxlGhJRm9WedToTqK8Uc/RT5Y2hlaJxhkODTK6k01dGLVgJwMngVy+q6gb24wh/cx8L7+9X9c1DYv2OI/Mw/eEdh6Vg152KrXfIvmVFBRRRXAWeh6XdpZ3geT7jAqx9Peuje9tki81p49uOoYHNchRXoYrL4Yiam3Y1o4mVKPKkTXc/2m7kmxgO2QPaql08kVrJJEm91UlRUtFdyiox5UczbbuziWdpHLsxZmOST3pK0dZsfstz5iDEUpyPY9xWdXiTi4SaZYUUUVAzt6KKK+gMgooooAhu7ZLu2eF/4hwfQ9jXIyxPDK0UgwyHBFdfdXMdpA00h4HQdyfSuSubh7q4aaTG5uw7D0rz8Zy6dyokVFFFeeWdvRRRX0BkFI7rEjO7BVUZJPalrnNY1L7VJ5ELfuUPJH8Z/wAKyq1VTjdjSuV9Rv2vrjdyI14Rf6/WqdFFeNKTk7ssKKKKkZ29FFFfQGRna5JPHYnyeFY4kYdQK5mu2dFkjaNxuVhgg9xXI31o1ldNC3I6qfUV52Mg7qXQqJXooorgLCiiigDt6KKK+gMgqjq1j9ttcoP3sfKe/qKvUVMoqUXFgcRRWrrlj5E32mMfu5D82Ozf/XrKrxakHCTizRBRRRWYz//Z",
+          "quantity": 2,
+          "price": 12.5,
+          "amount": 25.0
+        }
+      ],
+      "gift": false,
+      "total": 25.0
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "format": "pdf-template",
+  "version": 2,
+  "title": "Everything in one document",
+  "language": "en-GB",
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "margins": { "top": 72, "right": 64, "bottom": 72, "left": 64 },
+    "headerDistance": 30,
+    "footerDistance": 30
+  },
+  "styles": {
+    "normal": { "name": "Normal", "font": "Carlito", "size": 11, "color": "#1C2733", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 24, "color": "#1F3A5F", "lineSpacing": 1, "bold": true, "spaceAfter": 10, "keepWithNext": true },
+    "heading": { "name": "Heading", "role": "heading2", "font": "Carlito", "size": 14, "color": "#1F3A5F", "lineSpacing": 1.08, "bold": true, "spaceBefore": 14, "spaceAfter": 4, "keepWithNext": true },
+    "quote": { "name": "Quote", "font": "Carlito", "size": 11, "color": "#5F6B7A", "lineSpacing": 1.2, "italic": true, "align": "justify", "indent": { "start": 28, "end": 28 }, "spaceBefore": 6, "spaceAfter": 12 },
+    "small": { "name": "Small", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 }
+  },
+  "fallbackFonts": ["Tajawal"],
+  "inputs": [
+    { "name": "name", "type": "text", "required": true },
+    { "name": "remark", "type": "text" },
+    {
+      "name": "rows",
+      "type": "list",
+      "required": true,
+      "fields": [
+        { "name": "what", "type": "text" },
+        { "name": "count", "type": "number" }
+      ]
+    }
+  ],
+  "sample": {
+    "name": "Harbour Books Ltd",
+    "remark": "This text comes from the data and makes its box as high as it has to be.",
+    "rows": [
+      { "what": "Lantern", "count": 3 },
+      { "what": "Rope, 20 m", "count": 12 }
+    ]
+  },
+  "firstPage": {
+    "header": [
+      { "type": "image", "source": "images/logo.png", "width": 40, "height": 40, "decorative": true, "placement": { "wrap": "square", "x": 0, "y": 0 } },
+      { "type": "paragraph", "style": "small", "align": "end", "content": [{ "text": "Only the first page has this header", "bold": true }] },
+      { "type": "paragraph", "style": "small", "align": "end", "content": [{ "text": "Page " }, { "field": "page-number" }, { "text": " of " }, { "field": "page-count" }] },
+      { "type": "shape", "shape": "line", "width": 467.28, "height": 0, "border": { "color": "#1F3A5F", "width": 1 }, "placement": { "wrap": "behind", "x": 0, "y": 26 } },
+      { "type": "paragraph", "style": "small", "content": [] },
+      { "type": "paragraph", "style": "small", "content": [] },
+      { "type": "paragraph", "style": "small", "content": [] }
+    ],
+    "footer": [{ "type": "paragraph", "style": "small", "align": "center", "content": [{ "text": "First page" }] }]
+  },
+  "header": [
+    {
+      "type": "table",
+      "columns": [2, 1],
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 0, "y": 2 },
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "small", "content": [{ "text": "Everything in one document" }] }] },
+            { "content": [{ "type": "paragraph", "style": "small", "align": "end", "content": [{ "text": "Page " }, { "field": "page-number" }] }] }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": [],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Everything in one document" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Text can be " },
+        { "text": "bold", "bold": true },
+        { "text": ", " },
+        { "text": "italic", "italic": true },
+        { "text": ", " },
+        { "text": "underlined", "underline": true },
+        { "text": ", " },
+        { "text": "struck through", "strike": true },
+        { "text": ", " },
+        { "text": "highlighted in yellow", "highlight": "#FFE96B" },
+        { "text": " or " },
+        { "text": "green", "highlight": "#BFECC5", "underline": true },
+        { "text": ", and all of it " },
+        { "text": "at once", "bold": true, "italic": true, "underline": true, "strike": true, "highlight": "#FFD3C9", "color": "#A02713", "size": 15 },
+        { "text": ". Water is H" },
+        { "text": "2", "position": "subscript" },
+        { "text": "O, a circle has πr" },
+        { "text": "2", "position": "superscript" },
+        { "text": ", and this is the 1" },
+        { "text": "st", "position": "superscript", "underline": true, "highlight": "#FFE96B" },
+        { "text": " page. A " },
+        { "text": "link to a page", "link": "https://example.com/", "color": "#1A56DB", "underline": true },
+        { "text": " and an image " },
+        { "image": { "source": "images/logo.png", "width": 16, "height": 16, "alt": "Blue circle with a yellow diamond" } },
+        { "text": " stand in the line, and so does one with a link: " },
+        { "image": { "source": "images/hills.jpg", "width": 36, "height": 24, "alt": "Green hills" }, "link": "https://example.com/hills" },
+        { "text": "." }
+      ]
+    },
+    { "type": "paragraph", "style": "quote", "content": [{ "text": "This style has indents on both sides, more space between its lines, and text that fills them from edge to edge, however long it gets." }] },
+    { "type": "paragraph", "indent": { "firstLine": 24 }, "spaceAfter": 2, "content": [{ "text": "The first line of this paragraph starts further in than the others, which is how novels are set. The next paragraph has it the other way round, with all lines further in except for the first." }] },
+    { "type": "paragraph", "indent": { "start": 24, "firstLine": -24 }, "lineSpacing": 1.5, "spaceBefore": 0, "spaceAfter": 12, "content": [{ "text": "Its lines are also further apart than usual. Both are set for this paragraph only, and all the others keep what their style says about them." }] },
+
+    { "type": "paragraph", "style": "heading", "list": { "type": "number", "label": "1.1." }, "content": [{ "text": "Lists" }] },
+    { "type": "paragraph", "list": { "type": "bullet" }, "content": [{ "text": "Entries follow each other without space, and a long one goes on in the next line under its own text and not under the bullet." }] },
+    { "type": "paragraph", "list": { "type": "bullet", "level": 1 }, "content": [{ "text": "One level further in" }] },
+    { "type": "paragraph", "list": { "type": "bullet", "level": 2 }, "content": [{ "text": "And another one" }] },
+    { "type": "paragraph", "list": { "type": "bullet", "label": "–" }, "content": [{ "text": "With a bullet of its own", "color": "#A02713" }] },
+    { "type": "paragraph", "content": [{ "text": "Numbers count on their own:" }] },
+    { "type": "paragraph", "list": { "type": "number" }, "content": [{ "text": "First" }] },
+    { "type": "paragraph", "list": { "type": "number", "level": 1 }, "content": [{ "text": "First part" }] },
+    { "type": "paragraph", "list": { "type": "number", "level": 1 }, "content": [{ "text": "Second part" }] },
+    { "type": "paragraph", "list": { "type": "plain", "level": 1 }, "content": [{ "text": "This paragraph belongs to the second part, too." }] },
+    { "type": "paragraph", "list": { "type": "number", "level": 2, "label": "(i)" }, "content": [{ "text": "A detail" }] },
+    { "type": "paragraph", "list": { "type": "number" }, "content": [{ "text": "Second" }] },
+    { "type": "paragraph", "content": [{ "text": "They can go on after other text, or start anywhere:" }] },
+    { "type": "paragraph", "list": { "type": "number", "start": "continue" }, "content": [{ "text": "Third" }] },
+    { "type": "paragraph", "list": { "type": "number", "label": "A)", "start": 27 }, "content": [{ "text": "The one after Z" }] },
+
+    { "type": "paragraph", "style": "heading", "list": { "type": "number", "label": "1.1." }, "content": [{ "text": "Images and shapes" }] },
+    { "type": "image", "source": "images/hills.jpg", "width": 150, "height": 100, "alt": "Green hills under a pale sun", "placement": { "wrap": "square", "x": 317.28, "y": 4 } },
+    { "type": "paragraph", "content": [{ "text": "The text flows around the image on the right for as long as the image goes down. After that, the lines are as wide as before. The image belongs to this paragraph: when there is more text above, both of them move down together. It says how far it is from the edge of the text and from the top of the paragraph." }] },
+    { "type": "shape", "shape": "rounded-rectangle", "width": 150, "height": 40, "fill": "#EAF1FB", "border": { "color": "#1A56DB", "width": 0.75 }, "padding": { "x": 10, "y": 6 }, "verticalAlign": "middle", "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 4, "content": [{ "text": "Remark", "bold": true }] }, { "type": "paragraph", "spaceAfter": 0, "content": [{ "variable": "remark" }] }], "placement": { "wrap": "square", "x": 0, "y": 6 } },
+    { "type": "paragraph", "content": [{ "text": "A box with text works in the same way, and here it stands on the left. It becomes higher when its text needs more room, and the text around it makes way. There can be several objects next to each other, in which case the text takes the widest gap between them. If a gap is too narrow for a few words, the line goes below." }] },
+    { "type": "shape", "shape": "ellipse", "width": 90, "height": 44, "fill": "#FFF3C4", "border": { "color": "#D9A400", "width": 1.5 }, "alt": "Yellow ellipse", "placement": { "wrap": "top-bottom", "x": 188, "y": 0 } },
+    { "type": "paragraph", "content": [{ "text": "No text stands next to the ellipse. It stops above and goes on below." }] },
+    { "type": "shape", "shape": "triangle", "width": 60, "height": 50, "fill": "#DDEBDD", "placement": { "wrap": "behind", "x": 40, "y": -8 } },
+    { "type": "shape", "shape": "diamond", "width": 60, "height": 50, "border": { "color": "#A02713", "width": 1 }, "placement": { "wrap": "front", "x": 120, "y": -8 } },
+    { "type": "shape", "shape": "arrow", "width": 120, "height": 24, "from": "bottom-left", "border": { "color": "#1F3A5F", "width": 2 }, "placement": { "wrap": "front", "x": 330, "y": -4 } },
+    { "type": "paragraph", "content": [{ "text": "Shapes can also lie behind the text or in front of it, wherever they are put. This green triangle and the red diamond show both, and the arrow points at the end of the line." }] },
+    { "type": "image", "source": "images/hills.jpg", "width": 210, "height": 70, "alt": "The same hills, but wider", "align": "center", "spaceAfter": 10 },
+    { "type": "paragraph", "align": "center", "content": [{ "text": "An image with a line of its own", "italic": true }] },
+
+    { "type": "paragraph", "style": "heading", "list": { "type": "number", "label": "1.1." }, "content": [{ "text": "Tables" }] },
+    {
+      "type": "table",
+      "columns": [2, 1, 1, 1],
+      "width": 0.85,
+      "align": "center",
+      "headerRows": 2,
+      "borders": "grid",
+      "borderColor": "#9AA8B8",
+      "borderWidth": 0.75,
+      "spaceAfter": 12,
+      "rows": [
+        {
+          "cells": [
+            { "rowspan": 2, "background": "#1F3A5F", "verticalAlign": "middle", "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Two rows high", "color": "#FFFFFF", "bold": true }] }] },
+            { "colspan": 3, "background": "#1F3A5F", "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 0, "content": [{ "text": "Three columns wide", "color": "#FFFFFF", "bold": true }] }] }
+          ]
+        },
+        {
+          "cells": [
+            { "background": "#DCE5F0", "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 0, "content": [{ "text": "One" }] }] },
+            { "background": "#DCE5F0", "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 0, "content": [{ "text": "Two" }] }] },
+            { "background": "#DCE5F0", "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 0, "content": [{ "text": "Three" }] }] }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Lines of its own" }] }] },
+            { "borders": { "top": { "color": "#A02713", "width": 2 }, "right": { "color": "#A02713", "width": 2 }, "bottom": { "color": "#A02713", "width": 2 }, "left": { "color": "#A02713", "width": 2 } }, "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 0, "content": [{ "text": "red" }] }] },
+            { "borders": { "right": { "width": 0 }, "bottom": { "width": 0 } }, "content": [{ "type": "paragraph", "align": "center", "spaceAfter": 0, "content": [{ "text": "open" }] }] },
+            { "content": [] }
+          ]
+        },
+        {
+          "cells": [
+            { "rowspan": 2, "verticalAlign": "bottom", "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "At the bottom of two rows" }] }] },
+            { "colspan": 2, "rowspan": 2, "background": "#F3F6FA", "content": [{ "type": "paragraph", "spaceAfter": 6, "content": [{ "text": "Two rows and two columns, with a list:" }] }, { "type": "paragraph", "list": { "type": "bullet" }, "content": [{ "text": "one" }] }, { "type": "paragraph", "list": { "type": "bullet" }, "content": [{ "text": "two" }] }] },
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "a" }] }] }
+          ]
+        },
+        { "cells": [{ "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "b" }] }] }] }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [3, 1],
+      "width": 0.5,
+      "headerRows": 1,
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "spaceAfter": 14,
+      "rows": [
+        {
+          "cells": [
+            { "background": "#EEF2F7", "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Item", "bold": true }] }] },
+            { "background": "#EEF2F7", "content": [{ "type": "paragraph", "align": "end", "spaceAfter": 0, "content": [{ "text": "Count", "bold": true }] }] }
+          ]
+        },
+        {
+          "repeat": "rows",
+          "cells": [
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "variable": "rows.what" }] }] },
+            { "content": [{ "type": "paragraph", "align": "end", "spaceAfter": 0, "content": [{ "variable": "rows.count" }] }] }
+          ]
+        },
+        { "cells": [{ "colspan": 2, "borders": { "bottom": { "width": 0 } }, "content": [{ "type": "paragraph", "align": "end", "spaceAfter": 0, "content": [{ "text": "For " }, { "variable": "name", "bold": true }] }] }] }
+      ]
+    },
+    { "type": "page-break" },
+    { "type": "paragraph", "style": "heading", "list": { "type": "number", "label": "1.1." }, "content": [{ "text": "From right to left" }] },
+    { "type": "image", "source": "images/logo.png", "width": 60, "height": 60, "alt": "Blue circle with a yellow diamond", "placement": { "wrap": "square", "x": 0, "y": 0 } },
+    { "type": "paragraph", "list": { "type": "number" }, "content": [{ "text": "هذا نص يمتد على أكثر من سطر واحد لكي نرى كيف يلتف حول الصورة على اليسار ثم يعود إلى عرضه الكامل", "font": "Tajawal" }] },
+    { "type": "paragraph", "list": { "type": "number" }, "content": [{ "text": "وهذا بند ثان", "font": "Tajawal" }] },
+    { "type": "paragraph", "indent": { "start": 40, "firstLine": -20 }, "content": [{ "text": "مسافة بادئة من جهة اليمين", "font": "Tajawal", "highlight": "#FFE96B" }] },
+    { "type": "shape", "shape": "rectangle", "width": 300, "height": 60, "fill": "#1F3A5F", "verticalAlign": "bottom", "align": "end", "spaceAfter": 8, "content": [{ "type": "paragraph", "list": { "type": "number" }, "content": [{ "text": "A box on its own line", "color": "#FFFFFF" }] }, { "type": "paragraph", "list": { "type": "number" }, "content": [{ "text": "with a list inside", "color": "#FFFFFF" }] }] },
+    { "type": "paragraph", "content": [{ "text": "The end." }] }
+  ]
+}

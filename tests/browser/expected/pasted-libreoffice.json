@@ -1,0 +1,116 @@
+[
+  {
+    "type": "paragraph",
+    "style": "heading2",
+    "content": [
+      {
+        "text": "Opening hours"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "spaceAfter": 7.1,
+    "content": [
+      {
+        "text": "The shop is "
+      },
+      {
+        "text": "open",
+        "bold": true
+      },
+      {
+        "text": " every "
+      },
+      {
+        "text": "day",
+        "color": "#C9211E"
+      },
+      {
+        "text": " from nine to five."
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "spaceAfter": 7.1,
+    "list": {
+      "type": "number",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Ring the bell"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "spaceAfter": 7.1,
+    "list": {
+      "type": "number",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Wait"
+      }
+    ]
+  },
+  {
+    "type": "table",
+    "columns": [
+      1,
+      1
+    ],
+    "borders": "grid",
+    "borderWidth": 0.75,
+    "cellPadding": {
+      "x": 2.8,
+      "y": 2.8
+    },
+    "spaceAfter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "background": "#FFF5CE",
+            "content": [
+              {
+                "type": "paragraph",
+                "lineSpacing": 1.15,
+                "spaceAfter": 7.1,
+                "content": [
+                  {
+                    "text": "Day"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "lineSpacing": 1.15,
+                "spaceAfter": 7.1,
+                "content": [
+                  {
+                    "text": "Hours"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "style": "noSpacing"
+  }
+]

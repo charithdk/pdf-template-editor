@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ttf binary
+*.icc binary
+*.pdf binary
+*.pdftemplate binary
+*.wasm binary
+engine/vendor/*/** linguist-vendored linguist-generated

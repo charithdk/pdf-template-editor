@@ -1,0 +1,66 @@
+[workspace]
+members = ["reader"]
+exclude = ["vendor"]
+
+[package]
+name = "pdf-template-engine"
+edition = "2024"
+license = "MIT"
+publish = false
+description = "The engine every pdf-template library runs: fills in a template, lays out the pages and writes the PDF."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+flate2 = { version = "1.1", default-features = false, features = ["rust_backend"] }
+fontique = { version = "0.14", default-features = false, features = ["std"] }
+getrandom = "0.4"
+lopdf = { version = "0.48", default-features = false }
+parley = { version = "0.14", default-features = false, features = ["std"] }
+png = "0.18"
+qrcodegen = "1.8"
+serde = { version = "1", features = ["derive"] }
+# Numbers in the data stay decimal text and never become floating point.
+serde_json = { version = "1", features = ["arbitrary_precision"] }
+sha2 = { version = "0.11", default-features = false }
+skrifa = { version = "0.50", default-features = false, features = ["std"] }
+subsetter = { version = "0.2.6", default-features = false }
+unicode-ident = "1"
+usvg = { version = "0.51", default-features = false, features = ["text", "writer"] }
+
+[dev-dependencies]
+stringprep = "0.1.5"
+
+# The originals lose letters of texts in several fonts or scripts, stop the program, or never finish. See
+# vendor/README.md.
+[patch.crates-io]
+simplecss = { path = "vendor/simplecss" }
+usvg = { path = "vendor/usvg" }
+
+[lints]
+workspace = true
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }
+too_many_arguments = "allow"
+
+[profile.release]
+# "s" rather than 3: Java refuses to optimise very large methods, so big inlined functions run slowly there.
+opt-level = "s"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 1
+
+# A quicker optimised build for working on the engine.
+[profile.quick]
+inherits = "release"
+lto = "thin"
+codegen-units = 16

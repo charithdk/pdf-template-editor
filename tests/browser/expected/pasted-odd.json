@@ -1,0 +1,149 @@
+[
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "number",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Lists can't start below 0"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "Text"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "number",
+      "level": 0,
+      "start": 0
+    },
+    "content": [
+      {
+        "text": "Here is the 0"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "number",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Too many digits for a number"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "Too large",
+        "size": 1638
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "Orange, ",
+        "color": "#FF6600"
+      },
+      {
+        "text": "pale red",
+        "color": "#FF8080"
+      },
+      {
+        "text": " and usual",
+        "color": "#FF6600"
+      }
+    ]
+  },
+  {
+    "type": "table",
+    "columns": [
+      1,
+      1,
+      1
+    ],
+    "spaceAfter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "b"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "rowspan": 2,
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "c"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "colspan": 2,
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "d"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph"
+  }
+]

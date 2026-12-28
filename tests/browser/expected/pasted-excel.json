@@ -1,0 +1,86 @@
+[
+  {
+    "type": "table",
+    "columns": [
+      96,
+      48
+    ],
+    "width": 0.32,
+    "borders": "grid",
+    "spaceAfter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "background": "#FFE699",
+            "verticalAlign": "bottom",
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Item",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "background": "#FFE699",
+            "verticalAlign": "bottom",
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Price",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "verticalAlign": "bottom",
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Shelf labels"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "verticalAlign": "bottom",
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "align": "end",
+                "content": [
+                  {
+                    "text": "0.35"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph"
+  }
+]

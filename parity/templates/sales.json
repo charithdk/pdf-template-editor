@@ -1,0 +1,154 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Sales report",
+  "language": "en-GB",
+  "details": { "title": [{ "text": "Sales in " }, { "variable": "year" }], "author": "Harbour Coffee Roasters" },
+  "page": { "width": 595.3, "height": 841.9, "margins": { "top": 92, "right": 56.7, "bottom": 56.7, "left": 56.7 }, "headerDistance": 28, "footerDistance": 28 },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 26, "color": "#1F3A5F", "lineSpacing": 1, "bold": true, "spaceAfter": 10, "keepWithNext": true },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 18,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 16,
+      "spaceAfter": 6,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "size": 14,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 12,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "size": 12,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 10,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 },
+    "caption": { "name": "Caption", "role": "paragraph", "font": "Carlito", "size": 10, "color": "#5F6B7A", "lineSpacing": 1, "spaceAfter": 4, "keepWithNext": true }
+  },
+  "inputs": [
+    { "name": "year", "type": "number", "required": true },
+    { "name": "total", "type": "number" },
+    { "name": "comment", "type": "text" },
+    { "name": "best.month", "type": "text" },
+    { "name": "best.revenue", "type": "number" },
+    { "name": "chart", "type": "image" },
+    { "name": "coffees", "type": "list", "fields": [{ "name": "name", "type": "text" }, { "name": "sold", "type": "image" }, { "name": "revenue", "type": "number" }] }
+  ],
+  "header": [{ "type": "image", "source": "images/harbour.svg", "width": 150, "height": 40, "alt": "Harbour Coffee Roasters" }],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Sales in " }, { "variable": "year" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Revenue was " },
+        { "variable": "total", "format": { "type": "number", "decimals": 1, "decimalMark": ".", "groupMark": ",", "prefix": "€", "suffix": "k" } },
+        { "text": ". " },
+        { "variable": "comment" }
+      ]
+    },
+    { "type": "paragraph", "style": "heading1", "content": [{ "text": "Month by month" }] },
+    { "type": "paragraph", "style": "caption", "content": [{ "text": "Revenue in thousands of euros" }] },
+    {
+      "type": "image",
+      "variable": "chart",
+      "width": 480,
+      "height": 172.5,
+      "spaceAfter": 10,
+      "alt": [
+        { "text": "Columns with the revenue of each month. The best month was " },
+        { "variable": "best.month" },
+        { "text": " with " },
+        { "variable": "best.revenue", "format": { "type": "number", "decimals": 1, "decimalMark": ".", "groupMark": ",", "prefix": "€", "suffix": "k" } },
+        { "text": "." }
+      ]
+    },
+    { "type": "paragraph", "style": "heading1", "content": [{ "text": "Coffee by coffee" }] },
+    {
+      "type": "table",
+      "headerRows": 1,
+      "headerColumns": 1,
+      "columns": [3, 3, 2],
+      "borders": "rows",
+      "cellPadding": { "x": 4, "y": 5 },
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Coffee", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Bags sold in each month", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "text": "Revenue", "bold": true }] }] }
+          ]
+        },
+        {
+          "repeat": "coffees",
+          "cells": [
+            { "verticalAlign": "middle", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "coffees.name" }] }] },
+            {
+              "verticalAlign": "middle",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "image": {
+                        "variable": "coffees.sold",
+                        "width": 130,
+                        "height": 26,
+                        "alt": [{ "text": "Bags of " }, { "variable": "coffees.name" }, { "text": " that were sold in each month" }]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "verticalAlign": "middle",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "coffees.revenue", "format": { "type": "number", "decimals": 1, "decimalMark": ".", "groupMark": ",", "prefix": "€", "suffix": "k" } }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading1", "content": [{ "text": "Where we are" }] },
+    { "type": "paragraph", "content": [{ "text": "Our roastery is at the old harbour. Come and see us, best in the evening." }] },
+    { "type": "image", "source": "images/evening.svg", "width": 480, "height": 100, "fit": "cover", "anchor": "bottom", "alt": "Two sailing boats at sunset" }
+  ],
+  "sample": {
+    "year": 2026,
+    "total": 485,
+    "comment": "The new blend found many friends in the second half of the year.",
+    "best": { "month": "December", "revenue": 52.4 },
+    "chart": "images/revenue.svg",
+    "coffees": [{ "name": "Harbour Blend", "sold": "images/sold.svg", "revenue": 212.4 }]
+  }
+}

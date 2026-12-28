@@ -1,0 +1,64 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Invoice",
+  "language": "en-GB",
+  "styles": {
+    "normal": { "name": "Normal", "font": "Carlito", "size": 11, "color": "#1F2937", "lineSpacing": 1.1, "spaceAfter": 6 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 24, "color": "#1E3A5F", "lineSpacing": 1, "spaceAfter": 12, "bold": true }
+  },
+  "inputs": [
+    { "name": "customer.name", "type": "text", "required": true },
+    { "name": "due", "type": "date" },
+    { "name": "paid", "type": "boolean" },
+    { "name": "logo", "type": "image" },
+    {
+      "name": "items",
+      "type": "list",
+      "required": true,
+      "fields": [{ "name": "name", "type": "text", "required": true }, { "name": "price", "type": "number", "required": true }]
+    }
+  ],
+  "sample": {
+    "customer": { "name": "Ada Lovelace" },
+    "due": "2027-01-15",
+    "paid": false,
+    "logo": "images/logo.png",
+    "items": [{ "name": "Pen", "price": "12.50" }]
+  },
+  "body": [
+    { "type": "image", "variable": "logo", "width": 60, "height": 60, "alt": "Our logo", "spaceAfter": 12 },
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Invoice for " }, { "variable": "customer.name" }] },
+    {
+      "type": "table",
+      "columns": [3, 1],
+      "headerRows": 1,
+      "borders": "rows",
+      "spaceAfter": 12,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "content": [{ "text": "Article", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "align": "end", "content": [{ "text": "Price", "bold": true }] }] }
+          ]
+        },
+        {
+          "repeat": "items",
+          "cells": [
+            { "content": [{ "type": "paragraph", "content": [{ "variable": "items.name" }] }] },
+            { "content": [{ "type": "paragraph", "align": "end", "content": [{ "variable": "items.price" }] }] }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "when": { "all": [{ "input": "paid", "is": "no" }] },
+      "content": [
+        { "text": "Please pay by " },
+        { "variable": "due", "format": { "type": "date", "pattern": "d MMMM yyyy" } },
+        { "text": "." }
+      ]
+    }
+  ]
+}

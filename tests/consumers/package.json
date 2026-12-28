@@ -1,0 +1,12 @@
+{
+  "name": "consumer-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node run.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "pdf-template-editor": "workspace:*"
+  }
+}

@@ -1,0 +1,229 @@
+--- original/Cargo.toml
++++ corrected/Cargo.toml
+@@ -41,49 +41,10 @@
+ name = "simplecss"
+ path = "src/lib.rs"
+ 
+-[[example]]
+-name = "parse"
+-path = "examples/parse.rs"
+-
+-[[example]]
+-name = "select"
+-path = "examples/select.rs"
+-
+-[[test]]
+-name = "declaration_tokenizer"
+-path = "tests/declaration_tokenizer.rs"
+-
+-[[test]]
+-name = "select"
+-path = "tests/select.rs"
+-
+-[[test]]
+-name = "selector_tokenizer"
+-path = "tests/selector_tokenizer.rs"
+-
+-[[test]]
+-name = "specificity"
+-path = "tests/specificity.rs"
+-
+-[[test]]
+-name = "stylesheet"
+-path = "tests/stylesheet.rs"
+-
+-[[test]]
+-name = "warnings"
+-path = "tests/warnings.rs"
+-
+ [dependencies.log]
+ version = "0.4.22"
+ default-features = false
+ 
+-[dev-dependencies.env_logger]
+-version = "0.11.6"
+-default-features = false
+-
+-[dev-dependencies.roxmltree]
+-version = "0.20.0"
+-
+ [features]
+ default = ["std"]
+ std = ["log/std"]
+--- original/src/lib.rs
++++ corrected/src/lib.rs
+@@ -56,6 +56,7 @@
+ 
+ extern crate alloc;
+ 
++use alloc::sync::Arc;
+ use alloc::vec::Vec;
+ use core::fmt;
+ 
+@@ -195,8 +196,8 @@
+ pub struct Rule<'a> {
+     /// A rule selector.
+     pub selector: Selector<'a>,
+-    /// A rule declarations.
+-    pub declarations: Vec<Declaration<'a>>,
++    /// A rule declarations. All selectors of a list share them.
++    pub declarations: Arc<[Declaration<'a>]>,
+ }
+ 
+ /// A style sheet.
+@@ -260,7 +261,7 @@
+     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+         for (i, rule) in self.rules.iter().enumerate() {
+             write!(f, "{} {{ ", rule.selector)?;
+-            for dec in &rule.declarations {
++            for dec in rule.declarations.iter() {
+                 write!(f, "{}:{}", dec.name, dec.value)?;
+                 if dec.important {
+                     write!(f, " !important")?;
+@@ -323,7 +324,7 @@
+         if let Some(selector) = selector {
+             rules.push(Rule {
+                 selector,
+-                declarations: Vec::new(),
++                declarations: Arc::default(),
+             });
+         }
+ 
+@@ -339,7 +340,7 @@
+ 
+     s.try_consume_byte(b'{');
+ 
+-    let declarations = consume_declarations(s)?;
++    let declarations: Arc<[_]> = consume_declarations(s)?.into();
+     for rule in rules.iter_mut().skip(start_rule_idx) {
+         rule.declarations = declarations.clone();
+     }
+--- original/src/selector.rs
++++ corrected/src/selector.rs
+@@ -121,6 +121,9 @@
+     selector: SimpleSelector<'a>,
+ }
+ 
++/// How many parts a selector can have. Matching calls itself for each of them.
++const MAX_COMPONENTS: usize = 100;
++
+ /// A selector.
+ #[derive(Clone, Debug)]
+ pub struct Selector<'a> {
+@@ -245,6 +248,11 @@
+ 
+     let mut tokenizer = SelectorTokenizer::from(text);
+     for token in &mut tokenizer {
++        if components.len() > MAX_COMPONENTS {
++            warn!("Selector has too many parts. Skipped.");
++            return (None, tokenizer.stream.pos());
++        }
++
+         let mut add_sub = |sub| {
+             if combinator == Combinator::None && !components.is_empty() {
+                 if let Some(ref mut component) = components.last_mut() {
+@@ -465,6 +473,9 @@
+     type Item = Result<SelectorToken<'a>, Error>;
+ 
+     fn next(&mut self) -> Option<Self::Item> {
++        // Goes on after each comment or space, instead of calling itself. (Not indented, so that it's easy to compare with
++        // the original.)
++        loop {
+         if self.finished || self.stream.at_end() {
+             if self.after_combinator {
+                 self.after_combinator = false;
+@@ -486,7 +497,7 @@
+             };
+         }
+ 
+-        match self.stream.curr_byte_unchecked() {
++        return match self.stream.curr_byte_unchecked() {
+             b'*' => {
+                 if !self.after_combinator {
+                     self.finished = true;
+@@ -589,7 +600,7 @@
+                 self.stream.skip_spaces();
+ 
+                 if self.after_combinator {
+-                    return self.next();
++                    continue;
+                 }
+ 
+                 while self.stream.curr_byte() == Ok(b'/') {
+@@ -598,7 +609,7 @@
+                 }
+ 
+                 match self.stream.curr_byte() {
+-                    Ok(b'>') | Ok(b'+') | Ok(b',') | Ok(b'{') | Err(_) => self.next(),
++                    Ok(b'>') | Ok(b'+') | Ok(b',') | Ok(b'{') | Err(_) => continue,
+                     _ => {
+                         if self.after_combinator {
+                             self.after_combinator = false;
+@@ -618,11 +629,11 @@
+                     self.finished = true;
+                 }
+ 
+-                self.next()
++                continue
+             }
+             b',' | b'{' => {
+                 self.finished = true;
+-                self.next()
++                continue
+             }
+             _ => {
+                 let ident = try2!(self.stream.consume_ident());
+@@ -635,6 +646,7 @@
+                 self.after_combinator = false;
+                 Some(Ok(SelectorToken::TypeSelector(ident)))
+             }
++        };
+         }
+     }
+ }
+--- original/src/stream.rs
++++ corrected/src/stream.rs
+@@ -277,11 +277,11 @@
+         Ok(())
+     }
+ 
++    /// Counts as if the text had only one line. Most values end with an error, so looking for the
++    /// start of the line each time would take very long in a long text.
+     #[inline(never)]
+     pub fn gen_text_pos(&self) -> TextPos {
+-        let row = Self::calc_curr_row(self.text, self.pos);
+-        let col = Self::calc_curr_col(self.text, self.pos);
+-        TextPos::new(row, col)
++        TextPos::new(1, self.pos as u32 + 1)
+     }
+ 
+     #[inline(never)]
+@@ -290,28 +290,4 @@
+         s.pos = core::cmp::min(pos, self.text.len());
+         s.gen_text_pos()
+     }
+-
+-    fn calc_curr_row(text: &str, end: usize) -> u32 {
+-        let mut row = 1;
+-        for c in &text.as_bytes()[..end] {
+-            if *c == b'\n' {
+-                row += 1;
+-            }
+-        }
+-
+-        row
+-    }
+-
+-    fn calc_curr_col(text: &str, end: usize) -> u32 {
+-        let mut col = 1;
+-        for c in text[..end].chars().rev() {
+-            if c == '\n' {
+-                break;
+-            } else {
+-                col += 1;
+-            }
+-        }
+-
+-        col
+-    }
+ }

@@ -1,0 +1,32 @@
+{
+  "year": 2027,
+  "total": 469.8,
+  "comment": "July was the best month that we have ever had, thanks to the harbour festival.",
+  "best": {
+    "month": "July",
+    "revenue": 61.3
+  },
+  "chart": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 230\" width=\"640\" height=\"230\">\n<style>text { font: 13px Carlito, Calibri, sans-serif; fill: #666666 } .best { font-weight: bold; fill: #191919 } .column { fill: #257de0 }</style>\n<g text-anchor=\"end\">\n<path d=\"M34 206H562\" stroke=\"#9c9c9c\"/><text x=\"26\" y=\"206\" dy=\"0.32em\">0</text>\n<path d=\"M34 159.5H562\" stroke=\"#e5e5e5\"/><text x=\"26\" y=\"159.5\" dy=\"0.32em\">20</text>\n<path d=\"M34 113H562\" stroke=\"#e5e5e5\"/><text x=\"26\" y=\"113\" dy=\"0.32em\">40</text>\n<path d=\"M34 66.5H562\" stroke=\"#e5e5e5\"/><text x=\"26\" y=\"66.5\" dy=\"0.32em\">60</text>\n<path d=\"M34 20H562\" stroke=\"#e5e5e5\"/><text x=\"26\" y=\"20\" dy=\"0.32em\">80</text>\n</g><g text-anchor=\"middle\">\n<path class=\"column\" d=\"M44 206V157.69q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"56\" y=\"224\">Jan</text>\n<path class=\"column\" d=\"M88 206V151.64q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"100\" y=\"224\">Feb</text>\n<path class=\"column\" d=\"M132 206V153.74q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"144\" y=\"224\">Mar</text>\n<path class=\"column\" d=\"M176 206V138.39q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"188\" y=\"224\">Apr</text>\n<path class=\"column\" d=\"M220 206V120.25q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"232\" y=\"224\">May</text>\n<path class=\"column\" d=\"M264 206V112.58q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"276\" y=\"224\">Jun</text>\n<path class=\"column\" d=\"M308 206V67.48q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"320\" y=\"224\">Jul</text>\n<text class=\"best\" x=\"320\" y=\"57.48\">61.3</text>\n<path class=\"column\" d=\"M352 206V73.52q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"364\" y=\"224\">Aug</text>\n<path class=\"column\" d=\"M396 206V95.15q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"408\" y=\"224\">Sep</text>\n<path class=\"column\" d=\"M440 206V123.51q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"452\" y=\"224\">Oct</text>\n<path class=\"column\" d=\"M484 206V131.88q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"496\" y=\"224\">Nov</text>\n<path class=\"column\" d=\"M528 206V101.89q0-4 4-4h16q4 0 4 4V206z\"/>\n<text x=\"540\" y=\"224\">Dec</text>\n</g><path d=\"M34 113H562\" stroke=\"#666666\" stroke-width=\"1.5\" stroke-dasharray=\"6 4\"/>\n<text x=\"570\" y=\"113\" dy=\"0.32em\">Target&nbsp;40</text></svg>",
+  "coffees": [
+    {
+      "name": "Harbour Blend",
+      "sold": "<svg viewBox=\"0 0 180 36\"><path d=\"M6 30L21.27 28.77L36.55 26.62L51.82 24.46L67.09 21.69L82.36 19.54L97.64 16.46L112.91 16.77L128.18 15.23L143.45 11.85L158.73 9.38L174 6V36H6z\" fill=\"#257de0\" fill-opacity=\"0.1\"/><path d=\"M6 30L21.27 28.77L36.55 26.62L51.82 24.46L67.09 21.69L82.36 19.54L97.64 16.46L112.91 16.77L128.18 15.23L143.45 11.85L158.73 9.38L174 6\" fill=\"none\" stroke=\"#257de0\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"174\" cy=\"6\" r=\"4\" fill=\"#257de0\" stroke=\"#fff\" stroke-width=\"2\"/></svg>",
+      "revenue": 198.1
+    },
+    {
+      "name": "Night Shift Espresso",
+      "sold": "<svg viewBox=\"0 0 180 36\"><path d=\"M6 10.36L21.27 10.36L36.55 14.73L51.82 12.55L67.09 8.18L82.36 19.09L97.64 25.64L112.91 30L128.18 16.91L143.45 8.18L158.73 14.73L174 6V36H6z\" fill=\"#257de0\" fill-opacity=\"0.1\"/><path d=\"M6 10.36L21.27 10.36L36.55 14.73L51.82 12.55L67.09 8.18L82.36 19.09L97.64 25.64L112.91 30L128.18 16.91L143.45 8.18L158.73 14.73L174 6\" fill=\"none\" stroke=\"#257de0\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"174\" cy=\"6\" r=\"4\" fill=\"#257de0\" stroke=\"#fff\" stroke-width=\"2\"/></svg>",
+      "revenue": 141.7
+    },
+    {
+      "name": "Ethiopia Guji",
+      "sold": "<svg viewBox=\"0 0 180 36\"><path d=\"M6 6L21.27 7.14L36.55 14L51.82 23.14L67.09 19.71L82.36 25.43L97.64 30L112.91 24.29L128.18 20.86L143.45 25.43L158.73 19.71L174 20.86V36H6z\" fill=\"#257de0\" fill-opacity=\"0.1\"/><path d=\"M6 6L21.27 7.14L36.55 14L51.82 23.14L67.09 19.71L82.36 25.43L97.64 30L112.91 24.29L128.18 20.86L143.45 25.43L158.73 19.71L174 20.86\" fill=\"none\" stroke=\"#257de0\" stroke-width=\"2\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/><circle cx=\"174\" cy=\"20.86\" r=\"4\" fill=\"#257de0\" stroke=\"#fff\" stroke-width=\"2\"/></svg>",
+      "revenue": 78.4
+    },
+    {
+      "name": "Decaf",
+      "sold": "PHN2ZyB2aWV3Qm94PSIwIDAgMTgwIDM2Ij48cGF0aCBkPSJNNiAyNC45NUwyMS4yNyAyOC43NEwzNi41NSAyMi40Mkw1MS44MiAxOS44OUw2Ny4wOSAxMi4zMkw4Mi4zNiA2TDk3LjY0IDguNTNMMTEyLjkxIDkuNzlMMTI4LjE4IDE0Ljg0TDE0My40NSAxOS44OUwxNTguNzMgMjYuMjFMMTc0IDMwVjM2SDZ6IiBmaWxsPSIjMjU3ZGUwIiBmaWxsLW9wYWNpdHk9IjAuMSIvPjxwYXRoIGQ9Ik02IDI0Ljk1TDIxLjI3IDI4Ljc0TDM2LjU1IDIyLjQyTDUxLjgyIDE5Ljg5TDY3LjA5IDEyLjMyTDgyLjM2IDZMOTcuNjQgOC41M0wxMTIuOTEgOS43OUwxMjguMTggMTQuODRMMTQzLjQ1IDE5Ljg5TDE1OC43MyAyNi4yMUwxNzQgMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzI1N2RlMCIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIxNzQiIGN5PSIzMCIgcj0iNCIgZmlsbD0iIzI1N2RlMCIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjIiLz48L3N2Zz4=",
+      "revenue": 51.6
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "",
+  "language": "en-IE",
+  "details": { "title": [{ "variable": "event" }] },
+  "page": { "width": 419.53, "height": 595.28, "margins": { "top": 60, "right": 50, "bottom": 50, "left": 50 } },
+  "styles": { "normal": { "name": "Normal", "font": "Carlito", "size": 11, "color": "#1F2937", "lineSpacing": 1.15, "spaceAfter": 8 } },
+  "inputs": [{ "name": "event", "type": "text" }, { "name": "about", "type": "text" }],
+  "sample": { "event": "Open day", "about": "The harbour at noon" },
+  "body": [
+    { "type": "paragraph", "content": [{ "text": "Welcome, 欢迎, ようこそ" }] },
+    { "type": "image", "source": "images/broken.png", "width": 120, "height": 40, "alt": "The logo of the harbour" },
+    { "type": "paragraph", "content": [{ "image": { "source": "images/broken.png", "width": 40, "height": 14, "decorative": true } }, { "text": " 欢" }] },
+    { "type": "image", "source": "images/hills.jpg", "width": 120, "height": 40, "alt": [{ "variable": "about" }], "when": { "all": [{ "input": "about", "is": "given" }] } },
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "width": 90,
+      "height": 40,
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "text": "This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. This text box grows with its text, but it can never be longer than a page. "
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

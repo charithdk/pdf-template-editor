@@ -1,0 +1,147 @@
+[
+  {
+    "type": "paragraph",
+    "style": "heading1",
+    "content": [
+      {
+        "text": "Meeting notes",
+        "font": "Liberation Sans",
+        "size": 20,
+        "color": "#000000",
+        "bold": false
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "spaceAfter": 0,
+    "content": [
+      {
+        "text": "We agreed on ",
+        "font": "Liberation Sans"
+      },
+      {
+        "text": "two",
+        "font": "Liberation Sans",
+        "bold": true
+      },
+      {
+        "text": " things, see ",
+        "font": "Liberation Sans"
+      },
+      {
+        "text": "the notes",
+        "link": "https://example.com/notes",
+        "font": "Liberation Sans",
+        "color": "#1155CC",
+        "underline": true
+      },
+      {
+        "text": ":",
+        "font": "Liberation Sans"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "list": {
+      "type": "bullet",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Paint the door",
+        "font": "Liberation Sans"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "list": {
+      "type": "bullet",
+      "level": 1
+    },
+    "content": [
+      {
+        "text": "Green",
+        "font": "Liberation Sans"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "lineSpacing": 1.15,
+    "list": {
+      "type": "bullet",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Fix the bell",
+        "font": "Liberation Sans"
+      }
+    ]
+  },
+  {
+    "type": "paragraph"
+  },
+  {
+    "type": "table",
+    "columns": [
+      1,
+      1
+    ],
+    "borders": "grid",
+    "borderWidth": 1,
+    "cellPadding": {
+      "x": 5,
+      "y": 5
+    },
+    "spaceAfter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Who",
+                    "font": "Liberation Sans"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "When",
+                    "font": "Liberation Sans"
+                  },
+                  {
+                    "text": "1",
+                    "font": "Liberation Sans",
+                    "position": "superscript"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph"
+  }
+]

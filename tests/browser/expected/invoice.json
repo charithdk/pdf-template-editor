@@ -1,0 +1,430 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Untitled",
+  "language": "en-US",
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "margins": {
+      "top": 72,
+      "right": 72,
+      "bottom": 72,
+      "left": 72
+    },
+    "headerDistance": 36,
+    "footerDistance": 36
+  },
+  "fallbackFonts": [
+    "Template Symbols"
+  ],
+  "inputs": [
+    {
+      "name": "invoice.number",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "invoice.date",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "customer.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "items",
+      "type": "list",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "quantity",
+          "type": "number"
+        },
+        {
+          "name": "amount",
+          "type": "number"
+        }
+      ],
+      "required": true
+    },
+    {
+      "name": "total",
+      "type": "number",
+      "required": true
+    }
+  ],
+  "sample": {
+    "invoice": {
+      "number": "2026-0142",
+      "date": "22 December 2026"
+    },
+    "customer": {
+      "name": "Harbour Books Ltd"
+    },
+    "items": [
+      {
+        "name": "Poster, A2",
+        "quantity": "12",
+        "amount": "114.00"
+      }
+    ],
+    "total": "114.00"
+  },
+  "styles": {
+    "normal": {
+      "name": "Normal",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#000000",
+      "size": 11,
+      "lineSpacing": 1.08,
+      "spaceAfter": 8
+    },
+    "noSpacing": {
+      "name": "No spacing",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#000000",
+      "size": 11,
+      "lineSpacing": 1
+    },
+    "title": {
+      "name": "Title",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1,
+      "keepWithNext": true,
+      "size": 26,
+      "spaceAfter": 10
+    },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 18,
+      "spaceBefore": 16,
+      "spaceAfter": 6
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 14,
+      "spaceBefore": 12,
+      "spaceAfter": 4
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 12,
+      "spaceBefore": 10,
+      "spaceAfter": 4
+    },
+    "headerFooter": {
+      "name": "Header and footer",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#5F6B7A",
+      "size": 9,
+      "lineSpacing": 1
+    }
+  },
+  "header": [
+    {
+      "type": "table",
+      "columns": [
+        1,
+        1
+      ],
+      "borderColor": "#BFC7D1",
+      "spaceAfter": 8,
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "text": "Lantern Print Studio",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "text": "hello@lanternprint.example",
+                      "link": "mailto:hello@lanternprint.example",
+                      "color": "#0563C1",
+                      "underline": true
+                    },
+                    {
+                      "text": " "
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "style": "title",
+      "content": [
+        {
+          "text": "Invoice "
+        },
+        {
+          "variable": "invoice.number"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "variable": "customer.name"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "variable": "invoice.date"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        270.6,
+        67.8,
+        112.8
+      ],
+      "headerRows": 1,
+      "borders": "grid",
+      "borderColor": "#BFC7D1",
+      "spaceAfter": 8,
+      "rows": [
+        {
+          "cells": [
+            {
+              "background": "#1F3A5F",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "text": "Name",
+                      "color": "#FFFFFF",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "background": "#1F3A5F",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "text": "Quantity",
+                      "color": "#FFFFFF",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "background": "#1F3A5F",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "text": "Amount",
+                      "color": "#FFFFFF",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": "items",
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "variable": "items.name"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "variable": "items.quantity"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "variable": "items.amount"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "colspan": 2,
+              "background": "#DCE6F2",
+              "borders": {
+                "top": {
+                  "color": "#BFC7D1",
+                  "width": 1.5
+                }
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "text": "Total",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "background": "#DCE6F2",
+              "borders": {
+                "top": {
+                  "color": "#BFC7D1",
+                  "width": 1.5
+                }
+              },
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "variable": "total",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Please pay within 14 days, or pay "
+        },
+        {
+          "text": "online",
+          "link": "https://pay.lanternprint.example/2026-0142",
+          "color": "#0563C1",
+          "underline": true
+        },
+        {
+          "text": "."
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "center",
+      "content": [
+        {
+          "text": "Lantern Print Studio, 3 Mill Lane, Cork. Page "
+        },
+        {
+          "field": "page-number"
+        }
+      ]
+    }
+  ]
+}

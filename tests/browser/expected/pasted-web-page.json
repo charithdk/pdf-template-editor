@@ -1,0 +1,164 @@
+[
+  {
+    "type": "paragraph",
+    "style": "heading2",
+    "content": [
+      {
+        "text": "How it works"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "Read "
+      },
+      {
+        "text": "this",
+        "bold": true
+      },
+      {
+        "text": " and "
+      },
+      {
+        "text": "more of it",
+        "link": "https://example.com/more",
+        "color": "#0563C1",
+        "underline": true
+      },
+      {
+        "text": ", or run "
+      },
+      {
+        "text": "make",
+        "font": "Liberation Mono"
+      },
+      {
+        "text": "."
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "bullet",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "First"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "bullet",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Second"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "bullet",
+      "level": 1
+    },
+    "content": [
+      {
+        "text": "Deeper"
+      }
+    ]
+  },
+  {
+    "type": "table",
+    "columns": [
+      1,
+      1
+    ],
+    "headerRows": 1,
+    "borders": "grid",
+    "borderColor": "#BFC7D1",
+    "spaceAfter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Name",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Value",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "a"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "1"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "indent": {
+      "start": 36
+    },
+    "content": [
+      {
+        "text": "Quoted"
+      }
+    ]
+  }
+]

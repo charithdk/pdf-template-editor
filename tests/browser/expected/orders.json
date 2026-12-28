@@ -1,0 +1,319 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Your orders",
+  "language": "en-US",
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "margins": {
+      "top": 72,
+      "right": 72,
+      "bottom": 72,
+      "left": 72
+    },
+    "headerDistance": 36,
+    "footerDistance": 36
+  },
+  "fallbackFonts": [
+    "Template Symbols"
+  ],
+  "inputs": [
+    {
+      "name": "date",
+      "type": "date",
+      "required": true
+    },
+    {
+      "name": "member",
+      "type": "boolean"
+    },
+    {
+      "name": "orders",
+      "type": "list",
+      "fields": [
+        {
+          "name": "number",
+          "type": "text"
+        },
+        {
+          "name": "total",
+          "type": "number"
+        },
+        {
+          "name": "sent",
+          "type": "date"
+        },
+        {
+          "name": "items",
+          "type": "list",
+          "fields": [
+            {
+              "name": "name",
+              "type": "text"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "sample": {
+    "date": "2026-12-24",
+    "member": true,
+    "orders": [
+      {
+        "number": "A-1",
+        "total": "1290.5",
+        "sent": "2026-12-21",
+        "items": [
+          {
+            "name": "Poster"
+          }
+        ]
+      }
+    ]
+  },
+  "styles": {
+    "normal": {
+      "name": "Normal",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#000000",
+      "size": 11,
+      "lineSpacing": 1.08,
+      "spaceAfter": 8
+    },
+    "noSpacing": {
+      "name": "No spacing",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#000000",
+      "size": 11,
+      "lineSpacing": 1
+    },
+    "title": {
+      "name": "Title",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1,
+      "keepWithNext": true,
+      "size": 26,
+      "spaceAfter": 10
+    },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 18,
+      "spaceBefore": 16,
+      "spaceAfter": 6
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 14,
+      "spaceBefore": 12,
+      "spaceAfter": 4
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 12,
+      "spaceBefore": 10,
+      "spaceAfter": 4
+    },
+    "headerFooter": {
+      "name": "Header and footer",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#5F6B7A",
+      "size": 9,
+      "lineSpacing": 1
+    }
+  },
+  "header": [],
+  "body": [
+    {
+      "type": "paragraph",
+      "style": "title",
+      "content": [
+        {
+          "text": "Your orders until "
+        },
+        {
+          "variable": "date",
+          "format": {
+            "type": "date",
+            "pattern": "MMMM d, yyyy"
+          }
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "when": {
+        "all": [
+          {
+            "input": "member",
+            "is": "yes"
+          }
+        ]
+      },
+      "content": [
+        {
+          "text": "Thank you for being a member."
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "repeat": "orders",
+      "newPage": true,
+      "content": [
+        {
+          "type": "paragraph",
+          "style": "heading1",
+          "content": [
+            {
+              "text": "Order "
+            },
+            {
+              "variable": "orders.number"
+            },
+            {
+              "text": ": "
+            },
+            {
+              "variable": "orders.total",
+              "format": {
+                "type": "number",
+                "decimals": 2,
+                "groupMark": ",",
+                "prefix": "€"
+              }
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "text": "This was ordered in our shop. "
+            },
+            {
+              "text": "Sent on ",
+              "when": {
+                "all": [
+                  {
+                    "input": "orders.sent",
+                    "is": "given"
+                  }
+                ]
+              }
+            },
+            {
+              "variable": "orders.sent",
+              "format": {
+                "type": "date",
+                "pattern": "MMMM d, yyyy"
+              },
+              "when": {
+                "all": [
+                  {
+                    "input": "orders.sent",
+                    "is": "given"
+                  }
+                ]
+              }
+            },
+            {
+              "text": ".",
+              "when": {
+                "all": [
+                  {
+                    "input": "orders.sent",
+                    "is": "given"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [
+            2
+          ],
+          "headerRows": 1,
+          "borders": "grid",
+          "borderColor": "#BFC7D1",
+          "spaceAfter": 8,
+          "rows": [
+            {
+              "cells": [
+                {
+                  "background": "#EDF1F5",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "content": [
+                        {
+                          "text": "Name",
+                          "bold": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "repeat": "orders.items",
+              "cells": [
+                {
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "content": [
+                        {
+                          "variable": "orders.items.name"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Something is wrong? Write to orders@example.com."
+        }
+      ]
+    }
+  ],
+  "footer": []
+}

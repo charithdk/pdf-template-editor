@@ -1,0 +1,317 @@
+{
+  "format": "pdf-template",
+  "version": 4,
+  "title": "Your orders",
+  "language": "en-GB",
+  "page": { "width": 595.28, "height": 841.89, "margins": { "top": 92, "right": 56.7, "bottom": 72, "left": 56.7 }, "headerDistance": 34, "footerDistance": 34 },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 26, "color": "#1F3A5F", "lineSpacing": 1, "bold": true, "spaceAfter": 10, "keepWithNext": true },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 18,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 16,
+      "spaceAfter": 6,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "size": 14,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 20,
+      "spaceAfter": 2,
+      "keepWithNext": true
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "size": 12,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 10,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 },
+    "leadIn": { "name": "Lead-in", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1.08, "spaceAfter": 6, "keepWithNext": true }
+  },
+  "fallbackFonts": ["Template Symbols"],
+  "inputs": [
+    { "name": "customer.name", "type": "text", "required": true },
+    { "name": "customer.member", "type": "boolean" },
+    { "name": "from", "type": "date", "required": true },
+    { "name": "to", "type": "date", "required": true },
+    {
+      "name": "orders",
+      "type": "list",
+      "required": true,
+      "fields": [
+        { "name": "number", "type": "text", "required": true },
+        { "name": "date", "type": "date", "required": true },
+        { "name": "sent", "type": "date" },
+        { "name": "gift", "type": "boolean" },
+        { "name": "greeting", "type": "text" },
+        {
+          "name": "items",
+          "type": "list",
+          "required": true,
+          "fields": [
+            { "name": "name", "type": "text", "required": true },
+            { "name": "photo", "type": "image" },
+            { "name": "quantity", "type": "number", "required": true },
+            { "name": "price", "type": "number", "required": true },
+            { "name": "amount", "type": "number", "required": true }
+          ]
+        },
+        { "name": "delivery", "type": "number" },
+        { "name": "total", "type": "number", "required": true }
+      ]
+    }
+  ],
+  "sample": {
+    "customer": { "name": "Aoife Brennan", "member": true },
+    "from": "2026-10-01",
+    "to": "2026-12-31",
+    "orders": [
+      {
+        "number": "L-20418",
+        "date": "2026-10-09",
+        "sent": "2026-10-12",
+        "gift": true,
+        "greeting": "Happy birthday, Tomás!\nMay your lantern never go out.",
+        "items": [
+          { "name": "Poster “Green hills”, A2", "photo": "images/hills.jpg", "quantity": 2, "price": 18.5, "amount": 37 },
+          { "name": "Frame for A2, oak", "quantity": 2, "price": 42, "amount": 84 }
+        ],
+        "delivery": 6.9,
+        "total": 127.9
+      },
+      {
+        "number": "L-20977",
+        "date": "2026-12-18",
+        "items": [{ "name": "Lantern badge, enamel", "photo": "images/logo.png", "quantity": 1, "price": 9.9, "amount": 9.9 }],
+        "total": 9.9
+      }
+    ]
+  },
+  "header": [
+    {
+      "type": "table",
+      "columns": [1, 1],
+      "cellPadding": { "x": 0, "y": 0 },
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [{ "type": "paragraph", "style": "headerFooter", "content": [{ "text": "Lantern Print Studio", "bold": true, "color": "#1F3A5F", "size": 12 }] }]
+            },
+            {
+              "content": [
+                { "type": "paragraph", "style": "headerFooter", "align": "end", "content": [{ "text": "3 Mill Lane, Cork T12 AB34, Ireland" }] },
+                {
+                  "type": "paragraph",
+                  "style": "headerFooter",
+                  "align": "end",
+                  "content": [{ "text": "hello@lanternprint.example", "link": "mailto:hello@lanternprint.example" }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Your orders" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "variable": "customer.name", "bold": true },
+        { "text": ", " },
+        { "variable": "from", "format": { "type": "date", "pattern": "d MMMM" } },
+        { "text": " to " },
+        { "variable": "to", "format": { "type": "date", "pattern": "d MMMM yyyy" } }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "when": { "all": [{ "input": "customer.member", "is": "yes" }] },
+      "content": [{ "text": "As a member, you get 10% off everything in our shop." }]
+    },
+    {
+      "type": "section",
+      "repeat": "orders",
+      "content": [
+        { "type": "paragraph", "style": "heading2", "content": [{ "field": "entry-number" }, { "text": ". Order " }, { "variable": "orders.number" }] },
+        {
+          "type": "paragraph",
+          "style": "leadIn",
+          "content": [
+            { "text": "Ordered on " },
+            { "variable": "orders.date", "format": { "type": "date", "pattern": "EEEE, d MMMM" } },
+            { "text": ", sent on ", "when": { "all": [{ "input": "orders.sent", "is": "given" }] } },
+            { "variable": "orders.sent", "format": { "type": "date", "pattern": "d MMMM" } },
+            { "text": ", not sent yet", "bold": true, "color": "#B45309", "when": { "all": [{ "input": "orders.sent", "is": "missing" }] } }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": [0.9, 4.6, 1.3, 1.5, 1.7],
+          "headerRows": 1,
+          "borders": "rows",
+          "borderColor": "#C9D1DB",
+          "cellPadding": { "x": 6, "y": 5 },
+          "spaceAfter": 8,
+          "rows": [
+            {
+              "cells": [
+                { "background": "#1F3A5F", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "", "bold": true, "color": "#FFFFFF" }] }] },
+                {
+                  "background": "#1F3A5F",
+                  "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Article", "bold": true, "color": "#FFFFFF" }] }]
+                },
+                {
+                  "background": "#1F3A5F",
+                  "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "text": "Quantity", "bold": true, "color": "#FFFFFF" }] }]
+                },
+                {
+                  "background": "#1F3A5F",
+                  "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "text": "Price", "bold": true, "color": "#FFFFFF" }] }]
+                },
+                {
+                  "background": "#1F3A5F",
+                  "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "text": "Amount", "bold": true, "color": "#FFFFFF" }] }]
+                }
+              ]
+            },
+            {
+              "repeat": "orders.items",
+              "cells": [
+                {
+                  "verticalAlign": "middle",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "content": [{ "image": { "variable": "orders.items.photo", "width": 30, "height": 24, "fit": "cover", "alt": "Photo of the article" } }]
+                    }
+                  ]
+                },
+                { "verticalAlign": "middle", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "orders.items.name" }] }] },
+                {
+                  "verticalAlign": "middle",
+                  "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "orders.items.quantity" }] }]
+                },
+                {
+                  "verticalAlign": "middle",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "align": "end",
+                      "content": [{ "variable": "orders.items.price", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€" } }]
+                    }
+                  ]
+                },
+                {
+                  "verticalAlign": "middle",
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "align": "end",
+                      "content": [{ "variable": "orders.items.amount", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€" } }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "when": { "all": [{ "input": "orders.delivery", "is": "more-than", "value": 0 }] },
+              "cells": [
+                { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [] }] },
+                { "colspan": 3, "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Delivery" }] }] },
+                {
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "align": "end",
+                      "content": [{ "variable": "orders.delivery", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€" } }]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "cells": [
+                { "colspan": 4, "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "text": "Total", "bold": true }] }] },
+                {
+                  "content": [
+                    {
+                      "type": "paragraph",
+                      "style": "noSpacing",
+                      "align": "end",
+                      "content": [{ "variable": "orders.total", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€" }, "bold": true }]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "shape",
+          "shape": "rounded-rectangle",
+          "when": { "all": [{ "input": "orders.gift", "is": "yes" }] },
+          "width": 481.88,
+          "height": 30,
+          "fill": "#FFF7E0",
+          "border": { "color": "#D9A400", "width": 0.75 },
+          "padding": { "x": 10, "y": 7 },
+          "spaceAfter": 8,
+          "content": [
+            {
+              "type": "paragraph",
+              "style": "noSpacing",
+              "content": [{ "text": "★ This order is a gift.", "bold": true }, { "text": " Your greeting:", "when": { "all": [{ "input": "orders.greeting", "is": "given" }] } }]
+            },
+            {
+              "type": "paragraph",
+              "style": "noSpacing",
+              "when": { "all": [{ "input": "orders.greeting", "is": "given" }] },
+              "content": [{ "variable": "orders.greeting", "italic": true }]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "leadIn", "spaceBefore": 18, "content": [{ "text": "Questions? Give us the number of the order, or show this code in our shop:" }] },
+    {
+      "type": "section",
+      "repeat": "orders",
+      "when": { "all": [{ "input": "orders.sent", "is": "missing" }] },
+      "content": [{ "type": "barcode", "kind": "code-128", "content": [{ "variable": "orders.number" }], "width": 150, "height": 42, "spaceAfter": 6 }]
+    }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "center",
+      "content": [{ "text": "Page " }, { "field": "page-number" }, { "text": " of " }, { "field": "page-count" }]
+    }
+  ]
+}

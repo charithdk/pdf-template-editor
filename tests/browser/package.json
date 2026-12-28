@@ -1,0 +1,20 @@
+{
+  "name": "browser-tests",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "playwright test && playwright test --config speed.config.ts",
+    "test:random": "playwright test --config random.config.ts --project chromium",
+    "test:safari": "playwright test --config safari.config.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@napi-rs/canvas": "^1.0.13",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.0.0",
+    "pdf-template-editor": "workspace:*",
+    "pdfjs-dist": "^6.5.438",
+    "typescript": "^7.1.2"
+  }
+}

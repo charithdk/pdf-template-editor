@@ -1,0 +1,6 @@
+# The engine must not import anything from its host. `getrandom` is pulled in by a dependency that never
+# calls it here, so it gets a backend that always fails (see src/lib.rs).
+#
+# The hash function is a loop instead of a long list of steps, because Java never optimises functions of that size.
+[target.wasm32-unknown-unknown]
+rustflags = ['--cfg', 'getrandom_backend="custom"', '--cfg', 'sha2_backend_soft="compact"']

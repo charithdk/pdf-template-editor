@@ -1,0 +1,1157 @@
+{
+  "format": "pdf-template",
+  "version": 4,
+  "title": "Formats and conditions",
+  "language": "en-GB",
+  "page": { "width": 595.28, "height": 841.89, "margins": { "top": 60, "right": 50, "bottom": 60, "left": 50 }, "headerDistance": 34, "footerDistance": 34 },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Carlito", "size": 9.5, "color": "#000000", "lineSpacing": 1 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 26, "color": "#1F3A5F", "lineSpacing": 1, "bold": true, "spaceAfter": 10, "keepWithNext": true },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 18,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 16,
+      "spaceAfter": 6,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "size": 14,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 12,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "size": 12,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 10,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 }
+  },
+  "fallbackFonts": ["Tajawal", "Noto Sans Devanagari", "Template Symbols"],
+  "inputs": [
+    { "name": "large", "type": "number" },
+    { "name": "long", "type": "number" },
+    { "name": "loss", "type": "number" },
+    { "name": "share", "type": "number" },
+    { "name": "whole", "type": "number" },
+    { "name": "zero", "type": "number" },
+    { "name": "tiny", "type": "number" },
+    { "name": "nothing", "type": "number" },
+    { "name": "day", "type": "date" },
+    { "name": "moment", "type": "date" },
+    { "name": "night", "type": "date" },
+    { "name": "open", "type": "boolean" },
+    { "name": "closed", "type": "boolean" },
+    { "name": "unknown", "type": "boolean" },
+    { "name": "word", "type": "text" },
+    { "name": "blank", "type": "text" },
+    {
+      "name": "entries",
+      "type": "list",
+      "fields": [
+        { "name": "name", "type": "text", "required": true },
+        { "name": "amount", "type": "number" },
+        { "name": "due", "type": "date" },
+        { "name": "paid", "type": "boolean" }
+      ]
+    }
+  ],
+  "sample": {
+    "large": 1234567.891,
+    "long": "123456789012345678901234567890.10",
+    "loss": -1234.5,
+    "share": 0.195,
+    "whole": 1032,
+    "zero": 0,
+    "tiny": -0.0004,
+    "day": "2026-03-05",
+    "moment": "2026-12-24T18:05:09",
+    "night": "2026-12-25T00:30",
+    "open": true,
+    "closed": false,
+    "word": "Lantern",
+    "blank": " ",
+    "entries": [
+      { "name": "A", "amount": 250, "due": "2026-11-30", "paid": false },
+      { "name": "B", "amount": 99.99, "due": "2026-12-31", "paid": true },
+      { "name": "C", "amount": 1000, "due": "2027-01-31", "paid": true },
+      { "name": "D" }
+    ]
+  },
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Formats and conditions" }] },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Numbers" }] },
+    {
+      "type": "table",
+      "columns": [2, 3, 2, 3],
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 4, "y": 2 },
+      "spaceAfter": 6,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "As in the data", "color": "#5F6B7A" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "large" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Loss as in the data", "color": "#5F6B7A" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "loss" }] }] }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Two decimals", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "groupMark": "," } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Loss", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "loss", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "None, rounded", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 0, "groupMark": "," } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "With a real minus", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "loss", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€", "negativePrefix": "€−" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "German", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "decimalMark": ",", "groupMark": ".", "suffix": " €" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "In brackets", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "loss", "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "€", "negativePrefix": "(€", "negativeSuffix": ")" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "French", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "decimalMark": ",", "groupMark": " ", "suffix": " €" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Minus at the end", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "loss", "format": { "type": "number", "decimals": 2, "groupMark": ",", "negativePrefix": "", "negativeSuffix": "-" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Swiss", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "groupMark": "’", "prefix": "CHF " } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Credit", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "variable": "loss",
+                      "format": { "type": "number", "decimals": 2, "groupMark": ",", "suffix": " DR", "negativePrefix": "", "negativeSuffix": " CR" }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Indian", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "groupMark": ",", "grouping": "indian", "prefix": "₹" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Share", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "share", "format": { "type": "number", "shift": 2, "suffix": "%" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Turkish", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "decimalMark": ",", "groupMark": ".", "prefix": "₺" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Share, rounded", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "share", "format": { "type": "number", "shift": 2, "decimals": 0, "suffix": " %" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Arabic digits", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "decimalMark": "٫", "groupMark": "٬", "zeroDigit": "٠", "suffix": " ر.س" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Only needed zeros", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    { "variable": "share", "format": { "type": "number", "decimals": 2, "dropZeros": true } },
+                    { "text": " and " },
+                    { "variable": "whole", "format": { "type": "number", "decimals": 2, "dropZeros": true, "groupMark": "," } }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Devanagari digits", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 2, "groupMark": ",", "grouping": "indian", "zeroDigit": "०" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Zero", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    { "variable": "zero", "format": { "type": "number", "decimals": 2, "prefix": "€" } },
+                    { "text": " and " },
+                    { "variable": "zero", "format": { "type": "number", "decimals": 2, "dropZeros": true } }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "With many digits", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "long", "format": { "type": "number", "decimals": 2, "groupMark": "," } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Not minus zero", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "tiny", "format": { "type": "number", "decimals": 2 } }] }]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "In millions", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "large", "format": { "type": "number", "decimals": 1, "shift": -6, "suffix": " million" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Missing", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "text": "[" }, { "variable": "nothing", "format": { "type": "number", "decimals": 2, "prefix": "€" } }, { "text": "]" }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Dates" }] },
+    {
+      "type": "table",
+      "columns": [2, 3, 2, 3],
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 4, "y": 2 },
+      "spaceAfter": 6,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "As in the data", "color": "#5F6B7A" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "day" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Moment as in the data", "color": "#5F6B7A" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "moment" }] }] }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "In numbers", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "day", "format": { "type": "date", "pattern": "dd/MM/yyyy" } }] }]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "24 hours", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "moment", "format": { "type": "date", "pattern": "HH:mm" } }] }]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Short", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "day", "format": { "type": "date", "pattern": "d.M.yy" } }] }]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "12 hours", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "moment", "format": { "type": "date", "pattern": "h:mm:ss a" } }] }]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "American", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "day", "format": { "type": "date", "pattern": "MMM d, yyyy" } }] }]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "After midnight", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "night", "format": { "type": "date", "pattern": "d MMMM, hh:mm a" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "With text in it", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "EEE, d MMM 'of the year' y" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "An apostrophe", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "moment", "format": { "type": "date", "pattern": "h 'o''clock'" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Month", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "day", "format": { "type": "date", "pattern": "LLLL yyyy" } }] }]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Day as a time", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "day", "format": { "type": "date", "pattern": "H:mm" } }] }]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Names of days and months" }] },
+    {
+      "type": "table",
+      "columns": [0.5, 4, 0.5, 4],
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 4, "y": 2 },
+      "spaceAfter": 6,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "bg", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "bg" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "lv", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "lv" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "cs", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "cs" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "nl", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "nl" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "da", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "da" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "nb", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "nb" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "de", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "de" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "pl", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "pl" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "el", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "el" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "pt", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "pt" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "es", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "es" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "ro", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "ro" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "et", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "et" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "ru", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "ru" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "fi", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "fi" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "sk", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "sk" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "fr", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "fr" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "sl", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "sl" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "ga", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "ga" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "sv", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "sv" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "hr", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "hr" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "tr", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "tr" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "hu", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "hu" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "uk", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "uk" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "is", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "is" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "vi", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "vi" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "it", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "it" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "ar", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "EEEE، d MMMM yyyy", "language": "ar", "zeroDigit": "٠" } }]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "lt", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "lt" } }]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "hi", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "day", "format": { "type": "date", "pattern": "cccc, d MMMM yyyy", "language": "hi" } }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Yes or no" }] },
+    {
+      "type": "table",
+      "columns": [2, 3, 2, 3],
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 4, "y": 2 },
+      "spaceAfter": 6,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "As in the data", "color": "#5F6B7A" }] }] },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "open" }, { "text": " and " }, { "variable": "closed" }] }]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Boxes", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    { "variable": "open", "format": { "type": "boolean", "yes": "☑", "no": "☐" } },
+                    { "text": " and " },
+                    { "variable": "closed", "format": { "type": "boolean", "yes": "☑", "no": "☐" } }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "In another language", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    { "variable": "open", "format": { "type": "boolean", "yes": "oui", "no": "non" } },
+                    { "text": " and " },
+                    { "variable": "closed", "format": { "type": "boolean", "yes": "oui", "no": "non" } }
+                  ]
+                }
+              ]
+            },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Only for yes", "color": "#5F6B7A" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    { "text": "[" },
+                    { "variable": "open", "format": { "type": "boolean", "yes": "✓ open", "no": "" } },
+                    { "text": "] and [" },
+                    { "variable": "closed", "format": { "type": "boolean", "yes": "✓ closed", "no": "" } },
+                    { "text": "]" }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Conditions" }] },
+    {
+      "type": "paragraph",
+      "style": "noSpacing",
+      "content": [
+        { "text": "All of these have to be here: " },
+        { "text": "✓ large is given   ", "color": "#1F6F43", "when": { "all": [{ "input": "large", "is": "given" }] } },
+        { "text": "✓ nothing is missing   ", "color": "#1F6F43", "when": { "all": [{ "input": "nothing", "is": "missing" }] } },
+        { "text": "✓ blank is missing   ", "color": "#1F6F43", "when": { "all": [{ "input": "blank", "is": "missing" }] } },
+        { "text": "✓ open is yes   ", "color": "#1F6F43", "when": { "all": [{ "input": "open", "is": "yes" }] } },
+        { "text": "✓ closed is no   ", "color": "#1F6F43", "when": { "all": [{ "input": "closed", "is": "no" }] } },
+        { "text": "✓ unknown is no   ", "color": "#1F6F43", "when": { "all": [{ "input": "unknown", "is": "no" }] } },
+        { "text": "✓ word is “lantern”   ", "color": "#1F6F43", "when": { "all": [{ "input": "word", "is": "equal-to", "value": "lantern" }] } },
+        { "text": "✓ word isn’t “lamp”   ", "color": "#1F6F43", "when": { "all": [{ "input": "word", "is": "not-equal-to", "value": "lamp" }] } },
+        { "text": "✓ whole is 1032.00   ", "color": "#1F6F43", "when": { "all": [{ "input": "whole", "is": "equal-to", "value": 1032 }] } },
+        { "text": "✓ whole is at least 1032   ", "color": "#1F6F43", "when": { "all": [{ "input": "whole", "is": "at-least", "value": "1032.00" }] } },
+        { "text": "✓ loss is less than 0   ", "color": "#1F6F43", "when": { "all": [{ "input": "loss", "is": "less-than", "value": 0 }] } },
+        { "text": "✓ large is more than 1234567.89   ", "color": "#1F6F43", "when": { "all": [{ "input": "large", "is": "more-than", "value": "1234567.89" }] } },
+        { "text": "✓ day is 2026-03-05   ", "color": "#1F6F43", "when": { "all": [{ "input": "day", "is": "equal-to", "value": "2026-03-05" }] } },
+        { "text": "✓ moment is after 2026-12-23   ", "color": "#1F6F43", "when": { "all": [{ "input": "moment", "is": "more-than", "value": "2026-12-23" }] } },
+        { "text": "✓ moment is at most 2026-12-24   ", "color": "#1F6F43", "when": { "all": [{ "input": "moment", "is": "at-most", "value": "2026-12-24" }] } },
+        { "text": "✓ entries has some   ", "color": "#1F6F43", "when": { "all": [{ "input": "entries", "is": "given" }] } },
+        { "text": "✓ closed is yes or open is yes   ", "color": "#1F6F43", "when": { "any": [{ "input": "closed", "is": "yes" }, { "input": "open", "is": "yes" }] } },
+        {
+          "text": "✓ open is yes and share is less than 1   ",
+          "color": "#1F6F43",
+          "when": { "all": [{ "input": "open", "is": "yes" }, { "input": "share", "is": "less-than", "value": 1 }] }
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "noSpacing",
+      "spaceBefore": 4,
+      "content": [
+        { "text": "And none of these: ", "when": { "all": [{ "input": "large", "is": "given" }] } },
+        { "text": "✗ WRONG: nothing is given   ", "color": "#C81E1E", "when": { "all": [{ "input": "nothing", "is": "given" }] } },
+        { "text": "✗ WRONG: blank is given   ", "color": "#C81E1E", "when": { "all": [{ "input": "blank", "is": "given" }] } },
+        { "text": "✗ WRONG: large is missing   ", "color": "#C81E1E", "when": { "all": [{ "input": "large", "is": "missing" }] } },
+        { "text": "✗ WRONG: open is no   ", "color": "#C81E1E", "when": { "all": [{ "input": "open", "is": "no" }] } },
+        { "text": "✗ WRONG: unknown is yes   ", "color": "#C81E1E", "when": { "all": [{ "input": "unknown", "is": "yes" }] } },
+        { "text": "✗ WRONG: word is “lamp”   ", "color": "#C81E1E", "when": { "all": [{ "input": "word", "is": "equal-to", "value": "lamp" }] } },
+        { "text": "✗ WRONG: nothing is less than 5   ", "color": "#C81E1E", "when": { "all": [{ "input": "nothing", "is": "less-than", "value": 5 }] } },
+        { "text": "✗ WRONG: whole is more than 1032   ", "color": "#C81E1E", "when": { "all": [{ "input": "whole", "is": "more-than", "value": 1032 }] } },
+        { "text": "✗ WRONG: day is after 2026-03-05   ", "color": "#C81E1E", "when": { "all": [{ "input": "day", "is": "more-than", "value": "2026-03-05" }] } },
+        { "text": "✗ WRONG: moment is before 2026-12-24   ", "color": "#C81E1E", "when": { "all": [{ "input": "moment", "is": "less-than", "value": "2026-12-24" }] } },
+        {
+          "text": "✗ WRONG: open is yes and closed is yes   ",
+          "color": "#C81E1E",
+          "when": { "all": [{ "input": "open", "is": "yes" }, { "input": "closed", "is": "yes" }] }
+        },
+        {
+          "text": "✗ WRONG: closed is yes or nothing is given   ",
+          "color": "#C81E1E",
+          "when": { "any": [{ "input": "closed", "is": "yes" }, { "input": "nothing", "is": "given" }] }
+        }
+      ]
+    },
+    { "type": "paragraph", "when": { "all": [{ "input": "nothing", "is": "given" }] }, "content": [{ "text": "This paragraph must not be here.", "color": "#C81E1E" }] },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Rows and sections with conditions" }] },
+    {
+      "type": "table",
+      "columns": [1, 2, 2, 1, 4],
+      "headerRows": 2,
+      "borders": "grid",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 5, "y": 3 },
+      "spaceAfter": 8,
+      "rows": [
+        {
+          "cells": [
+            { "background": "#EAF1FB", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Entry", "bold": true }] }] },
+            { "background": "#EAF1FB", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Amount", "bold": true }] }] },
+            { "background": "#EAF1FB", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Due", "bold": true }] }] },
+            { "background": "#EAF1FB", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Paid", "bold": true }] }] },
+            { "background": "#EAF1FB", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Notes", "bold": true }] }] }
+          ]
+        },
+        {
+          "when": { "all": [{ "input": "nothing", "is": "given" }] },
+          "cells": [{ "colspan": 5, "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "This heading must not be here." }] }] }]
+        },
+        {
+          "repeat": "entries",
+          "when": { "any": [{ "input": "entries.amount", "is": "at-least", "value": 100 }, { "input": "entries.amount", "is": "missing" }] },
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "field": "entry-number" }, { "text": " " }, { "variable": "entries.name" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [{ "variable": "entries.amount", "format": { "type": "number", "decimals": 2, "groupMark": "," } }]
+                }
+              ]
+            },
+            {
+              "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "entries.due", "format": { "type": "date", "pattern": "d MMM yyyy" } }] }]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "center",
+                  "content": [{ "variable": "entries.paid", "format": { "type": "boolean", "yes": "☑", "no": "☐" } }]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "text": "late ",
+                      "when": { "all": [{ "input": "entries.due", "is": "less-than", "value": "2026-12-01" }, { "input": "entries.paid", "is": "no" }] }
+                    },
+                    { "text": "large ", "when": { "all": [{ "input": "entries.amount", "is": "more-than", "value": 500 }] } },
+                    { "text": "without an amount ", "when": { "all": [{ "input": "entries.amount", "is": "missing" }] } }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "when": { "all": [{ "input": "closed", "is": "yes" }] },
+          "cells": [{ "colspan": 5, "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "This row must not be here." }] }] }]
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "repeat": "entries",
+      "when": { "all": [{ "input": "entries.paid", "is": "yes" }] },
+      "content": [
+        {
+          "type": "paragraph",
+          "style": "noSpacing",
+          "spaceAfter": 4,
+          "content": [
+            {
+              "barcode": {
+                "kind": "code-128",
+                "width": 110,
+                "height": 22,
+                "content": [
+                  { "text": "P" },
+                  { "variable": "entries.due", "format": { "type": "date", "pattern": "yyyyMMdd" } },
+                  { "text": "-" },
+                  { "variable": "entries.amount", "format": { "type": "number", "decimals": 0, "shift": 2 } }
+                ]
+              }
+            },
+            { "text": "  " },
+            { "variable": "entries.name", "bold": true },
+            { "text": " is paid. Its code has the date and the amount in cents." }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "center",
+      "content": [{ "text": "Page " }, { "field": "page-number" }, { "text": " of " }, { "field": "page-count" }]
+    }
+  ]
+}

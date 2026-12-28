@@ -1,0 +1,53 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pdf-template-engine"
+version = "1.0.0"
+description = "Makes PDFs from templates written with pdf-template-editor."
+readme = "README.md"
+keywords = ["pdf", "template", "generator", "pdf/a", "pdf/ua"]
+license = "MIT"
+license-files = ["LICENSE", "THIRD-PARTY-NOTICES.txt"]
+authors = [{ name = "charithdk" }]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "Operating System :: MacOS",
+  "Operating System :: Microsoft :: Windows",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Text Processing :: Markup",
+  "Typing :: Typed",
+]
+requires-python = ">=3.10"
+# Runs the engine, which is WebAssembly. There is a new version every month.
+dependencies = ["wasmtime>=36"]
+
+[project.urls]
+Repository = "https://github.com/charithdk/pdf-template-editor"
+
+[dependency-groups]
+# Other versions of mypy and ruff can have other opinions.
+dev = ["mypy==2.5.*", "numpy", "pytest", "ruff==0.17.*"]
+
+[tool.hatch.build]
+# `pnpm build:engine` puts these here, and Git ignores them.
+artifacts = ["/src/pdf_template_engine/engine.wasm", "/LICENSE", "/THIRD-PARTY-NOTICES.txt"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src"]
+
+[tool.mypy]
+strict = true
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["*.md"]
+
+[tool.ruff.lint]
+extend-select = ["B", "I", "UP"]

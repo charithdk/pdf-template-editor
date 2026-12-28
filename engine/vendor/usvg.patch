@@ -1,0 +1,2060 @@
+--- original/src/parser/clippath.rs
++++ corrected/src/parser/clippath.rs
+@@ -14,6 +14,17 @@
+     object_bbox: &dyn Fn() -> Option<NonZeroRect>,
+     cache: &mut converter::Cache,
+ ) -> Option<Arc<ClipPath>> {
++    cache.convert_shared(node, state.opt, |cache| {
++        convert_impl(node, state, object_bbox, cache)
++    })
++}
++
++fn convert_impl(
++    node: SvgNode,
++    state: &converter::State,
++    object_bbox: &dyn Fn() -> Option<NonZeroRect>,
++    cache: &mut converter::Cache,
++) -> Option<Arc<ClipPath>> {
+     // The whole clip path should be ignored when a transform is invalid.
+     let mut transform = resolve_clip_path_transform(node, state)?;
+ 
+--- original/src/parser/converter.rs
++++ corrected/src/parser/converter.rs
+@@ -8,9 +8,9 @@
+ use svgtypes::{Length, LengthUnit as Unit, PaintOrderKind, TransformOrigin};
+ use tiny_skia_path::PathBuilder;
+ 
+-use super::svgtree::{self, AId, EId, FromValue, SvgNode};
++use super::svgtree::{self, AId, EId, FromValue, NodeId, SvgNode};
+ use super::units::{self, convert_length};
+-use super::{Error, Options, Resolvers, marker};
++use super::{Error, Options, Resolvers, Work, marker};
+ use crate::parser::paint_server::process_paint;
+ use crate::*;
+ 
+@@ -47,6 +47,13 @@
+     /// Generated IDs must not collide with the IDs of this document's elements.
+     svg_doc: &'a svgtree::Document<'a>,
+ 
++    /// How many elements are being converted at the moment, each one because of the one before.
++    depth: u32,
++    /// Whether something was left out because of `Options::max_depth`.
++    is_too_deep: bool,
++    /// The work of converting each of the elements that others share.
++    shared_work: HashMap<NodeId, i64>,
++
+     // used for ID generation
+     linear_gradient_index: usize,
+     radial_gradient_index: usize,
+@@ -70,6 +77,9 @@
+             paint: HashMap::new(),
+ 
+             svg_doc,
++            depth: 0,
++            is_too_deep: false,
++            shared_work: HashMap::new(),
+             linear_gradient_index: 0,
+             radial_gradient_index: 0,
+             pattern_index: 0,
+@@ -81,6 +91,71 @@
+         }
+     }
+ 
++    /// The work that is left, see `Options::work`.
++    pub(crate) fn work(&self) -> &'a Work {
++        self.svg_doc.work()
++    }
++
++    /// Runs `convert` one level deeper, unless that is too deep or too much work.
++    ///
++    /// The depth of the elements was already checked when the document was parsed, but patterns,
++    /// clip paths, masks, markers and filters can lead from one to the next, too.
++    pub(crate) fn go_deeper<T>(
++        &mut self,
++        opt: &Options,
++        convert: impl FnOnce(&mut Self) -> Option<T>,
++    ) -> Option<T> {
++        if self.depth > opt.max_depth {
++            self.is_too_deep = true;
++            return None;
++        }
++
++        if !self.work().spend(1, 500) {
++            return None;
++        }
++
++        self.depth += 1;
++        let result = convert(self);
++        self.depth -= 1;
++        result
++    }
++
++    /// Converts an element that others share, such as a clip path.
++    ///
++    /// `convert` may return what it made for an earlier use. That still counts as much work as
++    /// making it, see `Work`.
++    pub(crate) fn convert_shared<T>(
++        &mut self,
++        node: SvgNode,
++        opt: &Options,
++        convert: impl FnOnce(&mut Self) -> Option<T>,
++    ) -> Option<T> {
++        let before = self.work().left();
++        let result = self.go_deeper(opt, convert);
++        let spent = before - self.work().left();
++        let usual = self.shared_work.entry(node.id()).or_default();
++        *usual = spent.max(*usual);
++        let rest = *usual - spent;
++        self.work().take(rest);
++        result
++    }
++
++    /// Counts another use of a gradient or a pattern, see `Work`.
++    pub(crate) fn spend_on_paint(&self, paint: &Paint) -> bool {
++        match paint {
++            Paint::Color(_) => true,
++            Paint::LinearGradient(gradient) => self.work().spend(gradient.stops.len(), 500),
++            Paint::RadialGradient(gradient) => self.work().spend(gradient.stops.len(), 500),
++            Paint::Pattern(pattern) => self.work().take(pattern.work),
++        }
++    }
++
++    /// Counts the dashes of a line, because each path has a copy of them.
++    pub(crate) fn spend_on_dashes(&self, stroke: Option<&Stroke>) -> bool {
++        let dashes = stroke.and_then(|s| s.dasharray.as_ref());
++        self.work().spend(dashes.map_or(0, Vec::len), 10)
++    }
++
+     // TODO: macros?
+     pub(crate) fn gen_linear_gradient_id(&mut self) -> NonEmptyString {
+         loop {
+@@ -360,6 +435,10 @@
+         tree.root.children.push(Node::Group(Box::new(g)));
+     }
+ 
++    if cache.is_too_deep || cache.work().is_used_up() {
++        return Err(Error::ElementsLimitReached);
++    }
++
+     // Clear cache to make sure that all `Arc<T>` objects have a single strong reference.
+     cache.clip_paths.clear();
+     cache.masks.clear();
+@@ -377,6 +456,9 @@
+     tree.root.collect_clip_paths(&mut tree.clip_paths);
+     tree.root.collect_masks(&mut tree.masks);
+     tree.root.collect_filters(&mut tree.filters);
++    keep_first(&mut tree.clip_paths);
++    keep_first(&mut tree.masks);
++    keep_first(&mut tree.filters);
+     #[cfg(feature = "text")]
+     {
+         tree.fonts = cache.fonts.into_used_fonts();
+@@ -515,6 +597,13 @@
+ 
+ #[inline(never)]
+ pub(crate) fn convert_element(node: SvgNode, state: &State, cache: &mut Cache, parent: &mut Group) {
++    cache.go_deeper(state.opt, |cache| {
++        convert_any_element(node, state, cache, parent);
++        Some(())
++    });
++}
++
++fn convert_any_element(node: SvgNode, state: &State, cache: &mut Cache, parent: &mut Group) {
+     let tag_name = match node.tag_name() {
+         Some(v) => v,
+         None => return,
+@@ -611,6 +700,10 @@
+     parent: &mut Group,
+ ) {
+     for node in clip_node.children() {
++        if !cache.work().spend(1, 1000) {
++            return;
++        }
++
+         let tag_name = match node.tag_name() {
+             Some(v) => v,
+             None => continue,
+@@ -826,6 +919,10 @@
+         return;
+     }
+ 
++    if !cache.work().spend(tiny_skia_path.points().len(), 50) {
++        return;
++    }
++
+     let visibility: Visibility = node.find_attribute(AId::Visibility).unwrap_or_default();
+     if state.parent_clip_path.is_some() && visibility != Visibility::Visible {
+         return;
+@@ -834,6 +931,7 @@
+     let has_bbox = tiny_skia_path.bounds().width() > 0.0 && tiny_skia_path.bounds().height() > 0.0;
+     let mut fill = super::style::resolve_fill(node, has_bbox, state, cache);
+     let mut stroke = super::style::resolve_stroke(node, has_bbox, state, cache);
++    cache.spend_on_dashes(stroke.as_ref());
+     let mut visible = visibility == Visibility::Visible;
+     let rendering_mode: ShapeRendering = node
+         .find_attribute(AId::ShapeRendering)
+--- original/src/parser/filter.rs
++++ corrected/src/parser/filter.rs
+@@ -50,6 +50,10 @@
+     let mut filters = Vec::new();
+ 
+     for func in svgtypes::FilterValueListParser::from(value) {
++        if !cache.work().spend(1, 500) {
++            return Ok(Vec::new());
++        }
++
+         let func = match func {
+             Ok(v) => v,
+             Err(e) => {
+@@ -89,7 +93,10 @@
+             svgtypes::FilterValue::Saturate(amount) => FilterFunction::Saturate(amount as f32),
+             svgtypes::FilterValue::Url(url) => {
+                 if let Some(link) = node.document().element_by_id(url) {
+-                    if let Ok(res) = convert_url(link, state, object_bbox, cache) {
++                    let result = cache.convert_shared(link, state.opt, |cache| {
++                        Some(convert_url(link, state, object_bbox, cache))
++                    });
++                    if let Some(Ok(res)) = result {
+                         if let Some(f) = res {
+                             filters.push(f);
+                         }
+@@ -122,7 +129,14 @@
+             }
+             _ => NonZeroRect::from_xywh(-0.1, -0.1, 1.2, 1.2).unwrap(),
+         };
+-        let region = convert_rect(region.bbox_transform(object_bbox));
++        let Some(region) = crate::bbox_transform(region, object_bbox) else {
++            log::warn!(
++                "Filter '{}' has an invalid region. Skipped.",
++                node.element_id()
++            );
++            continue;
++        };
++        let region = convert_rect(region);
+ 
+         let mut filter = filtra_types::Filter::from_functions(&[function], region);
+         filter.region = region;
+@@ -207,7 +221,7 @@
+ 
+     if units == Units::ObjectBoundingBox {
+         if let Some(object_bbox) = object_bbox {
+-            rect = rect.bbox_transform(object_bbox);
++            rect = crate::bbox_transform(rect, object_bbox).ok_or(())?;
+         } else {
+             log::warn!("Filters on zero-sized shapes are not allowed.");
+             return Err(());
+@@ -283,6 +297,10 @@
+     let scale = bbox.map_or(Size::from_wh(1.0, 1.0).unwrap(), |bbox| bbox.size());
+ 
+     for child in filter.children() {
++        if !cache.work().spend(1, 500) {
++            break;
++        }
++
+         let tag_name = match child.tag_name() {
+             Some(v) => v,
+             None => continue,
+@@ -383,10 +401,14 @@
+             log::warn!("{} filter input isn't supported and not planed.", s);
+             Input::SourceGraphic
+         }
+-        Some(name) => results
+-            .iter()
+-            .rposition(|result| *result == Some(name))
+-            .map_or_else(previous, Input::Result),
++        Some(name) => {
++            let work = node.document().work();
++            work.spend(results.len(), 1 + name.len() / 64);
++            results
++                .iter()
++                .rposition(|result| *result == Some(name))
++                .map_or_else(previous, Input::Result)
++        }
+         None => previous(),
+     }
+ }
+--- original/src/parser/image.rs
++++ corrected/src/parser/image.rs
+@@ -216,7 +216,8 @@
+     cache: &mut converter::Cache,
+     parent: &mut Group,
+ ) -> Option<()> {
+-    let aligned_size = fit_view_box(actual_size, rect, aspect);
++    let aligned_size = fit_view_box(actual_size, rect, aspect)
++        .log_none(|| log::warn!("Image has an invalid size. Skipped."))?;
+     let (aligned_x, aligned_y) = crate::aligned_pos(
+         aspect.align,
+         rect.x(),
+@@ -310,6 +311,10 @@
+ }
+ 
+ pub(crate) fn get_href_data(href: &str, state: &converter::State) -> Option<ImageKind> {
++    if !state.opt.work.spend(href.len(), 3) {
++        return None;
++    }
++
+     if let Ok(url) = data_url::DataUrl::process(href) {
+         let (data, _) = url.decode_to_vec().ok()?;
+ 
+@@ -359,14 +364,23 @@
+ }
+ 
+ /// Fits size into a viewbox.
+-fn fit_view_box(size: Size, rect: NonZeroRect, aspect: AspectRatio) -> Size {
++///
++/// `Size::expand_to` and `Size::scale_to` panic if the result is too large or too small for a size.
++fn fit_view_box(size: Size, rect: NonZeroRect, aspect: AspectRatio) -> Option<Size> {
+     let s = rect.size();
+-
+     if aspect.align == svgtypes::Align::None {
+-        s
+-    } else if aspect.slice {
+-        size.expand_to(s)
++        return Some(s);
++    }
++
++    let width = s.height() * size.width() / size.height();
++    let fits_width = if aspect.slice {
++        width <= s.width()
++    } else {
++        width >= s.width()
++    };
++    if fits_width {
++        Size::from_wh(s.width(), s.width() * size.height() / size.width())
+     } else {
+-        size.scale_to(s)
++        Size::from_wh(width, s.height())
+     }
+ }
+--- original/src/parser/marker.rs
++++ corrected/src/parser/marker.rs
+@@ -174,7 +174,12 @@
+         MarkerOrientation::Angle(_) => Vec::new(),
+     };
+ 
++    let context_stroke = state.context_element.as_ref().and_then(|(_, s)| s.as_ref());
+     let draw_marker = |p: tiny_skia_path::Point, idx: usize| {
++        if !cache.work().spend(1, 200) || !cache.spend_on_dashes(context_stroke) {
++            return;
++        }
++
+         let mut ts = Transform::from_translate(p.x, p.y);
+ 
+         let angle = match orientation {
+--- original/src/parser/mask.rs
++++ corrected/src/parser/mask.rs
+@@ -18,6 +18,17 @@
+     object_bbox: &dyn Fn() -> Option<NonZeroRect>,
+     cache: &mut converter::Cache,
+ ) -> Option<Arc<Mask>> {
++    cache.convert_shared(node, state.opt, |cache| {
++        convert_impl(node, state, object_bbox, cache)
++    })
++}
++
++fn convert_impl(
++    node: SvgNode,
++    state: &converter::State,
++    object_bbox: &dyn Fn() -> Option<NonZeroRect>,
++    cache: &mut converter::Cache,
++) -> Option<Arc<Mask>> {
+     // A `mask` attribute must reference a `mask` element.
+     if node.tag_name() != Some(EId::Mask) {
+         return None;
+@@ -55,7 +66,7 @@
+     let mut mask_all = false;
+     if units == Units::ObjectBoundingBox {
+         if let Some(bbox) = object_bbox() {
+-            rect = rect.bbox_transform(bbox);
++            rect = crate::bbox_transform(rect, bbox)?;
+         } else {
+             // When mask units are `objectBoundingBox` and bbox is zero-sized - the whole
+             // element should be masked.
+--- original/src/parser/mod.rs
++++ corrected/src/parser/mod.rs
+@@ -9,7 +9,7 @@
+ mod mask;
+ mod options;
+ mod paint_server;
+-mod shapes;
++pub(crate) mod shapes;
+ mod style;
+ mod svgtree;
+ mod switch;
+@@ -21,7 +21,7 @@
+ #[cfg(feature = "text")]
+ pub(crate) use converter::Cache;
+ pub use image::{ImageHrefDataResolverFn, ImageHrefResolver, ImageHrefStringResolverFn};
+-pub use options::{DEFAULT_MAX_DEPTH, Options, Resolvers};
++pub use options::{DEFAULT_MAX_DEPTH, Options, Resolvers, Work};
+ #[cfg(feature = "writer")]
+ pub(crate) use svgtree::{AId, EId};
+ 
+@@ -137,6 +137,7 @@
+             image_rendering: opt.image_rendering,
+             default_size: opt.default_size,
+             max_depth: opt.max_depth,
++            work: opt.work.clone(),
+             ..Options::default()
+         };
+         let nested_resolvers = Resolvers {
+@@ -166,7 +167,8 @@
+         let doc = {
+             let xml = roxmltree::Document::parse_with_options(text, xml_opt)
+                 .map_err(Error::ParsingFailed)?;
+-            svgtree::Document::parse_tree(&xml, opt.style_sheet.as_deref(), opt.max_depth)?
++            let style_sheet = opt.style_sheet.as_deref();
++            svgtree::Document::parse_tree(&xml, style_sheet, opt.max_depth, &opt.work)?
+         };
+ 
+         self::converter::convert_doc(&doc, opt, resolvers)
+@@ -178,7 +180,8 @@
+         opt: &Options,
+         resolvers: &Resolvers,
+     ) -> Result<Self, Error> {
+-        let doc = svgtree::Document::parse_tree(doc, opt.style_sheet.as_deref(), opt.max_depth)?;
++        let style_sheet = opt.style_sheet.as_deref();
++        let doc = svgtree::Document::parse_tree(doc, style_sheet, opt.max_depth, &opt.work)?;
+         self::converter::convert_doc(&doc, opt, resolvers)
+     }
+ }
+--- original/src/parser/options.rs
++++ corrected/src/parser/options.rs
+@@ -1,6 +1,9 @@
+ // Copyright 2018 the Resvg Authors
+ // SPDX-License-Identifier: Apache-2.0 OR MIT
+ 
++use std::sync::Arc;
++use std::sync::atomic::{AtomicI64, Ordering};
++
+ #[cfg(feature = "text")]
+ use crate::{Font, FontData, FontKey, FontResolver};
+ use crate::{ImageHrefResolver, ImageRendering, ShapeRendering, Size, TextRendering};
+@@ -26,6 +29,54 @@
+ /// The default nesting limit when parsing.
+ pub const DEFAULT_MAX_DEPTH: u32 = 1024;
+ 
++/// How much work an SVG may cause. Clones share what is left.
++///
++/// A small file can ask for an enormous amount of work, for example with masks inside each other
++/// that are used twice on each level. So everything that a file can repeat is counted, in units of
++/// very roughly 10 nanoseconds, and the parser gives up when nothing is left.
++///
++/// Parts that several elements share, such as clip paths, are only converted once. But each use
++/// costs as much as the conversion did. That way, everything that goes through the finished tree
++/// can visit them once for each use without taking much longer than the parser did.
++#[derive(Clone, Debug)]
++pub struct Work(Arc<AtomicI64>);
++
++impl Work {
++    /// Allows this much work.
++    pub fn new(limit: u64) -> Self {
++        let limit = i64::try_from(limit).unwrap_or(i64::MAX);
++        Self(Arc::new(AtomicI64::new(limit)))
++    }
++
++    /// Counts the work for some things, and tells whether there was enough left for them.
++    pub fn spend(&self, count: usize, price: usize) -> bool {
++        let [count, price] = [count, price].map(|n| i64::try_from(n).unwrap_or(i64::MAX));
++        self.take(count.saturating_mul(price))
++    }
++
++    /// Whether more was asked for than there was.
++    pub fn is_used_up(&self) -> bool {
++        self.left() < 0
++    }
++
++    /// What is left, which is less than nothing if more was asked for.
++    pub fn left(&self) -> i64 {
++        self.0.load(Ordering::Relaxed)
++    }
++
++    pub(crate) fn take(&self, amount: i64) -> bool {
++        let left = self.left().saturating_sub(amount);
++        self.0.store(left, Ordering::Relaxed);
++        left >= 0
++    }
++}
++
++impl Default for Work {
++    fn default() -> Self {
++        Self::new(u64::MAX)
++    }
++}
++
+ /// Processing options.
+ #[derive(Clone, Debug)]
+ pub struct Options {
+@@ -101,6 +152,11 @@
+     /// The maximum nesting allowed while parsing. If this limit is exceeded,
+     /// the parser will return an error.
+     pub max_depth: u32,
++
++    /// The work that is left. If more is needed, the parser will return an error.
++    ///
++    /// Default: practically without a limit
++    pub work: Work,
+ }
+ 
+ impl Default for Options {
+@@ -118,6 +174,7 @@
+             default_size: Size::from_wh(100.0, 100.0).unwrap(),
+             style_sheet: None,
+             max_depth: DEFAULT_MAX_DEPTH,
++            work: Work::default(),
+         }
+     }
+ }
+--- original/src/parser/paint_server.rs
++++ corrected/src/parser/paint_server.rs
+@@ -23,6 +23,7 @@
+ ) -> Option<ServerOrColor> {
+     // Check for existing.
+     if let Some(paint) = cache.paint.get(node.element_id()) {
++        cache.spend_on_paint(paint);
+         return Some(ServerOrColor::Server(paint.clone()));
+     }
+ 
+@@ -156,6 +157,7 @@
+     cache: &mut converter::Cache,
+ ) -> Option<ServerOrColor> {
+     let node_with_children = find_pattern_with_children(node)?;
++    let work_before = cache.work().left();
+ 
+     let id = NonEmptyString::new(node.element_id().to_string())?;
+ 
+@@ -195,6 +197,7 @@
+         rect,
+         view_box,
+         root: Group::empty(),
++        work: 0,
+     };
+ 
+     // We can apply viewbox transform only for user space coordinates.
+@@ -221,6 +224,7 @@
+     }
+ 
+     update_paint_servers(&mut patt.root, Transform::default(), None, None, cache);
++    patt.work = work_before - cache.work().left();
+ 
+     Some(ServerOrColor::Server(Paint::Pattern(Arc::new(patt))))
+ }
+@@ -329,6 +333,9 @@
+     // offset="0.7" <-- this one should be removed
+     // offset="0.7"
+     // offset="0.9"
++    grad.document()
++        .work()
++        .spend(stops.len(), 500 + stops.len() / 20);
+     if stops.len() >= 3 {
+         let mut i = 0;
+         while i < stops.len() - 2 {
+@@ -905,6 +912,7 @@
+                 rect: pat.rect,
+                 view_box: pat.view_box,
+                 root: pat.root.clone(),
++                work: pat.work,
+             }));
+         }
+     }
+@@ -1031,7 +1039,7 @@
+             }
+             Paint::Pattern(patt) => {
+                 let rect = if patt.units == Units::ObjectBoundingBox {
+-                    patt.rect.bbox_transform(bbox)
++                    crate::bbox_transform(patt.rect, bbox)?
+                 } else {
+                     patt.rect
+                 };
+@@ -1077,6 +1085,7 @@
+                         rect,
+                         view_box: patt.view_box,
+                         root,
++                        work: patt.work,
+                     });
+                 }
+             }
+--- original/src/parser/shapes.rs
++++ corrected/src/parser/shapes.rs
+@@ -3,12 +3,12 @@
+ 
+ use std::sync::Arc;
+ 
+-use kurbo::{ParamCurve, ParamCurveArclen};
++use kurbo::{ParamCurve, ParamCurveArclen, Point};
+ use svgtypes::Length;
+ use tiny_skia_path::Path;
+ 
+ use super::svgtree::{AId, EId, SvgNode};
+-use super::{converter, units};
++use super::{converter, units, Work};
+ use crate::{ApproxEqUlps, IsValidLength, Rect};
+ 
+ pub(crate) fn convert(node: SvgNode, state: &converter::State) -> Option<Arc<Path>> {
+@@ -19,19 +19,31 @@
+         EId::Line => convert_line(node, state),
+         EId::Polyline => convert_polyline(node),
+         EId::Polygon => convert_polygon(node),
+-        EId::Path => convert_path(node),
++        EId::Path => convert_path_data(node.attribute(AId::D)?, &state.opt.work),
+         _ => None,
+     }
+ }
+ 
+-pub(crate) fn convert_path(node: SvgNode) -> Option<Arc<Path>> {
+-    let value: &str = node.attribute(AId::D)?;
+-    convert_path_data(value)
+-}
++/// Reads the data of a path.
++///
++/// `svgtypes::SimplifyingPathParser` does the same, but it calls itself again for each part of the path that turns out to
++/// be nothing, which stops the program if there are thousands of them. It also has no limit for the curves of an arc.
++pub(crate) fn convert_path_data(value: &str, work: &Work) -> Option<Arc<Path>> {
++    use svgtypes::PathSegment::*;
+ 
+-pub(crate) fn convert_path_data(value: &str) -> Option<Arc<Path>> {
+     let mut builder = tiny_skia_path::PathBuilder::new();
+-    for segment in svgtypes::SimplifyingPathParser::from(value) {
++    // Where this part of the path started, and where it has got to.
++    let mut start = Point::ZERO;
++    let mut last = Point::ZERO;
++    let mut is_closed = false;
++    // The second handle of the curve before, if a smooth one can continue it.
++    let mut cubic = None;
++    let mut quadratic = None;
++    for segment in svgtypes::PathParser::from(value) {
++        if !work.spend(1, 100) {
++            return None;
++        }
++
+         let segment = match segment {
+             Ok(v) => v,
+             Err(e) => {
+@@ -40,30 +52,91 @@
+             }
+         };
+ 
++        // Without a MoveTo, the next part starts where the closed one did.
++        if is_closed && !matches!(segment, MoveTo { .. } | ClosePath { .. }) {
++            builder.move_to(start.x as f32, start.y as f32);
++            is_closed = false;
++        }
++
++        let (is_abs, origin) = (segment.is_abs(), last);
++        let at = |x, y| if is_abs { Point::new(x, y) } else { Point::new(x + origin.x, y + origin.y) };
++        let opposite = |handle: Option<Point>| {
++            handle.map_or(origin, |handle| Point::new(origin.x * 2.0 - handle.x, origin.y * 2.0 - handle.y))
++        };
++        let (cubic_before, quadratic_before) = (cubic.take(), quadratic.take());
+         match segment {
+-            svgtypes::SimplePathSegment::MoveTo { x, y } => {
+-                builder.move_to(x as f32, y as f32);
+-            }
+-            svgtypes::SimplePathSegment::LineTo { x, y } => {
+-                builder.line_to(x as f32, y as f32);
+-            }
+-            svgtypes::SimplePathSegment::Quadratic { x1, y1, x, y } => {
+-                builder.quad_to(x1 as f32, y1 as f32, x as f32, y as f32);
+-            }
+-            svgtypes::SimplePathSegment::CurveTo {
+-                x1,
+-                y1,
+-                x2,
+-                y2,
+-                x,
+-                y,
+-            } => {
+-                builder.cubic_to(
+-                    x1 as f32, y1 as f32, x2 as f32, y2 as f32, x as f32, y as f32,
+-                );
++            MoveTo { x, y, .. } => {
++                last = at(x, y);
++                start = last;
++                is_closed = false;
++                builder.move_to(last.x as f32, last.y as f32);
++            }
++            LineTo { x, y, .. } => {
++                last = at(x, y);
++                builder.line_to(last.x as f32, last.y as f32);
++            }
++            HorizontalLineTo { x, .. } => {
++                last.x = at(x, 0.0).x;
++                builder.line_to(last.x as f32, last.y as f32);
++            }
++            VerticalLineTo { y, .. } => {
++                last.y = at(0.0, y).y;
++                builder.line_to(last.x as f32, last.y as f32);
++            }
++            CurveTo { x1, y1, x2, y2, x, y, .. } => {
++                last = at(x, y);
++                cubic = Some(at(x2, y2));
++                push_cubic(&mut builder, at(x1, y1), at(x2, y2), last);
++            }
++            SmoothCurveTo { x2, y2, x, y, .. } => {
++                last = at(x, y);
++                cubic = Some(at(x2, y2));
++                push_cubic(&mut builder, opposite(cubic_before), at(x2, y2), last);
++            }
++            Quadratic { x1, y1, x, y, .. } => {
++                last = at(x, y);
++                quadratic = Some(at(x1, y1));
++                push_quadratic(&mut builder, at(x1, y1), last);
++            }
++            SmoothQuadratic { x, y, .. } => {
++                last = at(x, y);
++                quadratic = Some(opposite(quadratic_before));
++                push_quadratic(&mut builder, opposite(quadratic_before), last);
++            }
++            EllipticalArc { rx, ry, x_axis_rotation, large_arc, sweep, x, y, .. } => {
++                let arc = kurbo::Arc::from_svg_arc(&kurbo::SvgArc {
++                    from: last,
++                    to: at(x, y),
++                    radii: kurbo::Vec2::new(rx, ry),
++                    x_rotation: x_axis_rotation.to_radians(),
++                    large_arc,
++                    sweep,
++                });
++                let mut is_line = true;
++                for curve in arc.iter().flat_map(|arc| arc.append_iter(0.1)) {
++                    if !work.spend(1, 100) {
++                        return None;
++                    }
++
++                    if let kurbo::PathEl::CurveTo(p1, p2, p) = curve {
++                        push_cubic(&mut builder, p1, p2, p);
++                        last = p;
++                        is_line = false;
++                    }
++                }
++                if is_line {
++                    last = at(x, y);
++                    builder.line_to(last.x as f32, last.y as f32);
++                }
+             }
+-            svgtypes::SimplePathSegment::ClosePath => {
+-                builder.close();
++            ClosePath { .. } => {
++                // Markers wouldn't be rendered well if the same part was closed twice.
++                if !is_closed {
++                    builder.close();
++                }
++
++                is_closed = true;
++                last = start;
+             }
+         }
+     }
+@@ -71,11 +144,30 @@
+     builder.finish().map(Arc::new)
+ }
+ 
++fn push_cubic(builder: &mut tiny_skia_path::PathBuilder, p1: Point, p2: Point, p: Point) {
++    builder.cubic_to(
++        p1.x as f32, p1.y as f32, p2.x as f32, p2.y as f32, p.x as f32, p.y as f32,
++    );
++}
++
++fn push_quadratic(builder: &mut tiny_skia_path::PathBuilder, p1: Point, p: Point) {
++    builder.quad_to(p1.x as f32, p1.y as f32, p.x as f32, p.y as f32);
++}
++
+ pub(crate) fn author_path_length(node: SvgNode) -> Option<f32> {
+     node.attribute::<f32>(AId::PathLength)
+         .filter(|length| length.is_finite() && *length >= 0.0)
+ }
+ 
++/// How exactly the length of a curve is worked out. If it's enormous or very far away, half a unit is finer than what
++/// numbers can hold, and trying it would take forever.
++pub(crate) fn accuracy(curve: &kurbo::CubicBez, wanted: f64) -> f64 {
++    let size = (curve.p1 - curve.p0).hypot()
++        + (curve.p2 - curve.p1).hypot()
++        + (curve.p3 - curve.p2).hypot();
++    wanted.max(1e-6 * size + 1e-12 * curve.p0.to_vec2().hypot())
++}
++
+ pub(crate) fn path_length(path: &Path) -> f64 {
+     let mut prev_mx = path.points()[0].x;
+     let mut prev_my = path.points()[0].y;
+@@ -122,7 +214,7 @@
+             }
+         };
+ 
+-        length += curve.arclen(0.5);
++        length += curve.arclen(accuracy(&curve, 0.5));
+         prev_x = curve.p3.x as f32;
+         prev_y = curve.p3.y as f32;
+     }
+@@ -337,6 +429,9 @@
+     builder.finish().map(Arc::new)
+ }
+ 
++/// Arcs are divided into curves, and the larger they are, the more: 1,500 for this radius, and billions without a limit.
++const LARGEST_RADIUS: f64 = 1e18;
++
+ trait PathBuilderExt {
+     fn arc_to(
+         &mut self,
+@@ -376,7 +471,7 @@
+         };
+ 
+         match kurbo::Arc::from_svg_arc(&svg_arc) {
+-            Some(arc) => {
++            Some(arc) if arc.radii.x.max(arc.radii.y) <= LARGEST_RADIUS => {
+                 arc.to_cubic_beziers(0.1, |p1, p2, p| {
+                     self.cubic_to(
+                         p1.x as f32,
+@@ -388,7 +483,7 @@
+                     );
+                 });
+             }
+-            None => {
++            _ => {
+                 self.line_to(x, y);
+             }
+         }
+--- original/src/parser/style.rs
++++ corrected/src/parser/style.rs
+@@ -208,16 +208,18 @@
+     match paint {
+         svgtypes::Paint::None => None,
+         svgtypes::Paint::Inherit => None, // already resolved by svgtree
+-        svgtypes::Paint::ContextFill => state
+-            .context_element
+-            .clone()
+-            .and_then(|(f, _)| f)
+-            .map(|f| (f.paint, f.context_element)),
+-        svgtypes::Paint::ContextStroke => state
+-            .context_element
+-            .clone()
+-            .and_then(|(_, s)| s)
+-            .map(|s| (s.paint, s.context_element)),
++        svgtypes::Paint::ContextFill => {
++            let (fill, _) = state.context_element.as_ref()?;
++            let fill = fill.as_ref()?;
++            cache.spend_on_paint(&fill.paint);
++            Some((fill.paint.clone(), fill.context_element))
++        }
++        svgtypes::Paint::ContextStroke => {
++            let (_, stroke) = state.context_element.as_ref()?;
++            let stroke = stroke.as_ref()?;
++            cache.spend_on_paint(&stroke.paint);
++            Some((stroke.paint.clone(), stroke.context_element))
++        }
+         svgtypes::Paint::CurrentColor => {
+             let svg_color: svgtypes::Color = node
+                 .find_attribute(AId::Color)
+--- original/src/parser/svgtree/mod.rs
++++ corrected/src/parser/svgtree/mod.rs
+@@ -11,6 +11,7 @@
+ 
+ use tiny_skia_path::Transform;
+ 
++use super::options::Work;
+ use crate::{
+     BlendMode, ImageRendering, Opacity, ShapeRendering, SpreadMethod, TextRendering, Units,
+     Visibility,
+@@ -28,6 +29,7 @@
+     // Keyed by the element that uses a reference rather than the one that sets it, so that an
+     // inherited reference stays valid outside the cycle it closes.
+     circular_references: HashSet<(NodeId, AId)>,
++    work: Work,
+ }
+ 
+ impl<'input> Document<'input> {
+@@ -74,6 +76,12 @@
+             doc: self,
+         }
+     }
++
++    /// The work that is left, see `Options::work`.
++    #[inline]
++    pub(crate) fn work(&self) -> &Work {
++        &self.work
++    }
+ }
+ 
+ impl std::fmt::Debug for Document<'_> {
+@@ -240,7 +248,7 @@
+ 
+ impl<'a, 'input: 'a> SvgNode<'a, 'input> {
+     #[inline]
+-    fn id(&self) -> NodeId {
++    pub(crate) fn id(&self) -> NodeId {
+         self.id
+     }
+ 
+@@ -287,12 +295,22 @@
+         self.attribute_impl(aid)
+     }
+ 
+-    fn attribute_impl<T: FromValue<'a, 'input>>(&self, aid: AId) -> Option<T> {
+-        let value = self
+-            .attributes()
++    /// Returns the text of an attribute, and counts the work of reading it.
++    ///
++    /// All elements inside a group can read a long value that they inherit from it.
++    fn attribute_value(&self, aid: AId) -> Option<&'a str> {
++        let attributes = self.attributes();
++        let value = attributes
+             .iter()
+             .find(|a| a.name == aid)
+-            .map(|a| a.value.as_str())?;
++            .map(|a| a.value.as_str());
++        let length = value.map_or(0, str::len);
++        self.doc.work.spend(2 + attributes.len() / 8 + length, 1);
++        value
++    }
++
++    fn attribute_impl<T: FromValue<'a, 'input>>(&self, aid: AId) -> Option<T> {
++        let value = self.attribute_value(aid)?;
+         // These AId have an initial value of none
+         let is_possible_none = matches!(
+             aid,
+@@ -328,12 +346,7 @@
+             return None;
+         }
+ 
+-        let value = self
+-            .attributes()
+-            .iter()
+-            .find(|a| a.name == aid)
+-            .map(|a| a.value.as_str())?;
+-        T::parse(*self, aid, value)
++        T::parse(*self, aid, self.attribute_value(aid)?)
+     }
+ 
+     #[inline]
+@@ -356,7 +369,9 @@
+     /// Checks if an attribute is present.
+     #[inline]
+     pub fn has_attribute(&self, aid: AId) -> bool {
+-        self.attributes().iter().any(|a| a.name == aid)
++        let attributes = self.attributes();
++        self.doc.work.spend(1 + attributes.len() / 8, 1);
++        attributes.iter().any(|a| a.name == aid)
+     }
+ 
+     /// Returns a list of all element's attributes.
+--- original/src/parser/svgtree/parse.rs
++++ corrected/src/parser/svgtree/parse.rs
+@@ -7,7 +7,7 @@
+ use simplecss::Declaration;
+ use svgtypes::FontShorthand;
+ 
+-use super::{AId, Attribute, Document, EId, NodeData, NodeId, NodeKind, ShortRange, SvgNode};
++use super::{AId, Attribute, Document, EId, NodeData, NodeId, NodeKind, ShortRange, SvgNode, Work};
+ 
+ const SVG_NS: &str = "http://www.w3.org/2000/svg";
+ const XLINK_NS: &str = "http://www.w3.org/1999/xlink";
+@@ -19,8 +19,9 @@
+         xml: &roxmltree::Document<'input>,
+         injected_stylesheet: Option<&'input str>,
+         max_depth: u32,
++        work: &Work,
+     ) -> Result<Document<'input>, Error> {
+-        parse(xml, injected_stylesheet, max_depth)
++        parse(xml, injected_stylesheet, max_depth, work)
+     }
+ 
+     pub(crate) fn append(&mut self, parent_id: NodeId, kind: NodeKind) -> NodeId {
+@@ -67,12 +68,14 @@
+     xml: &roxmltree::Document<'input>,
+     injected_stylesheet: Option<&'input str>,
+     max_depth: u32,
++    work: &Work,
+ ) -> Result<Document<'input>, Error> {
+     let mut doc = Document {
+         nodes: Vec::new(),
+         attrs: Vec::new(),
+         links: HashMap::new(),
+         circular_references: HashSet::new(),
++        work: work.clone(),
+     };
+ 
+     // build a map of id -> node for resolve_href
+@@ -92,7 +95,7 @@
+     });
+ 
+     let style_texts = style_texts(xml);
+-    let style_sheet = resolve_css(&style_texts, injected_stylesheet);
++    let style_sheet = resolve_css(&style_texts, injected_stylesheet, work);
+ 
+     parse_xml_node_children(
+         xml.root(),
+@@ -180,7 +183,7 @@
+     doc: &mut Document<'input>,
+     id_map: &HashMap<&str, roxmltree::Node<'_, 'input>>,
+ ) -> Result<(), Error> {
+-    if depth > max_depth {
++    if depth > max_depth || !doc.work.spend(1, 5) {
+         return Err(Error::NodesLimitReached);
+     }
+ 
+@@ -201,7 +204,7 @@
+ 
+     let node_id = parse_svg_element(node, parent_id, tag_name, style_sheet, ignore_ids, doc)?;
+     if tag_name == EId::Text {
+-        super::text::parse_svg_text_element(node, node_id, style_sheet, doc)?;
++        super::text::parse_svg_text_element(node, node_id, style_sheet, depth, max_depth, doc)?;
+     } else if tag_name == EId::Use {
+         parse_svg_use_element(
+             node,
+@@ -240,6 +243,10 @@
+ ) -> Result<NodeId, Error> {
+     let attrs_start_idx = doc.attrs.len();
+     let mut href_idx: Option<usize> = None;
++    let work = doc.work.clone();
++    let count = xml_node.attributes().len();
++    work.spend(10 + count, 50);
++    work.spend(style_sheet.rules.len(), 5 + count / 4);
+ 
+     // Copy presentational attributes first.
+     for attr in xml_node.attributes() {
+@@ -306,6 +313,9 @@
+     }
+ 
+     let mut insert_attribute = |aid, value: roxmltree::StringStorage<'input>, important: bool| {
++        // Values from style sheets are copied for each element, which also takes memory.
++        doc.work.spend(10 + value.len(), 10);
++
+         // Check that attribute already exists.
+         let idx = doc.attrs[attrs_start_idx..]
+             .iter_mut()
+@@ -349,8 +359,13 @@
+ 
+     // Apply CSS.
+     for rule in &style_sheet.rules {
+-        if rule.selector.matches(&XmlNode(xml_node)) {
+-            for declaration in &rule.declarations {
++        if work.is_used_up() {
++            break;
++        }
++
++        if rule.selector.matches(&XmlNode(xml_node, &work)) {
++            work.spend(rule.declarations.len(), 5);
++            for declaration in rule.declarations.iter() {
+                 write_declaration(
+                     declaration,
+                     roxmltree::StringStorage::new_owned,
+@@ -362,6 +377,7 @@
+ 
+     // Split a `style` attribute.
+     if let Some(style) = xml_node.attribute_node("style") {
++        work.spend(style.value().len(), 5);
+         match style.value_storage() {
+             roxmltree::StringStorage::Borrowed(value) => write_declarations(
+                 value,
+@@ -376,7 +392,7 @@
+         }
+     }
+ 
+-    if doc.nodes.len() > 1_000_000 {
++    if doc.nodes.len() > 1_000_000 || work.is_used_up() {
+         return Err(Error::NodesLimitReached);
+     }
+ 
+@@ -662,6 +678,7 @@
+     for link_child in link
+         .descendants()
+         .skip(1)
++        .take_while(|_| doc.work.spend(1, 2))
+         .filter(|n| n.has_tag_name((SVG_NS, "use")))
+     {
+         if let Some(link2) = resolve_href(link_child, id_map) {
+@@ -713,6 +730,7 @@
+ fn resolve_css<'a>(
+     style_texts: &'a [String],
+     style_sheet: Option<&'a str>,
++    work: &Work,
+ ) -> simplecss::StyleSheet<'a> {
+     let mut sheet = simplecss::StyleSheet::new();
+ 
+@@ -723,21 +741,37 @@
+     }
+ 
+     for text in style_texts {
++        // All rules are sorted again after each text.
++        if !work.spend(2 * sheet.rules.len() + text.len(), 5) {
++            break;
++        }
++
+         sheet.parse_more(text);
+     }
+ 
+     sheet
+ }
+ 
+-struct XmlNode<'a, 'input: 'a>(roxmltree::Node<'a, 'input>);
++/// An element that selectors are compared with, and the work that is left for that.
++///
++/// A selector such as `g g g path` can be compared with all combinations of ancestors. So there
++/// are no more relatives when nothing is left.
++struct XmlNode<'a, 'input: 'a>(roxmltree::Node<'a, 'input>, &'a Work);
+ 
+ impl simplecss::Element for XmlNode<'_, '_> {
+     fn parent_element(&self) -> Option<Self> {
+-        self.0.parent_element().map(XmlNode)
++        let parent = self.0.parent_element()?;
++        self.1.spend(1, 5).then_some(XmlNode(parent, self.1))
+     }
+ 
+     fn prev_sibling_element(&self) -> Option<Self> {
+-        self.0.prev_sibling_element().map(XmlNode)
++        let sibling = self
++            .0
++            .prev_siblings()
++            .skip(1)
++            .take_while(|_| self.1.spend(1, 5))
++            .find(|n| n.is_element())?;
++        Some(XmlNode(sibling, self.1))
+     }
+ 
+     fn has_local_name(&self, local_name: &str) -> bool {
+@@ -745,10 +779,10 @@
+     }
+ 
+     fn attribute_matches(&self, local_name: &str, operator: simplecss::AttributeOperator) -> bool {
+-        match self.0.attribute(local_name) {
+-            Some(value) => operator.matches(value),
+-            None => false,
+-        }
++        let value = self.0.attribute(local_name);
++        let length = value.map_or(0, str::len);
++        self.1.spend(5 + self.0.attributes().len() / 4 + length, 1);
++        value.is_some_and(|value| operator.matches(value))
+     }
+ 
+     fn pseudo_class_matches(&self, class: simplecss::PseudoClass) -> bool {
+--- original/src/parser/svgtree/text.rs
++++ corrected/src/parser/svgtree/text.rs
+@@ -13,6 +13,8 @@
+     parent: roxmltree::Node<'_, 'input>,
+     parent_id: NodeId,
+     style_sheet: &simplecss::StyleSheet,
++    depth: u32,
++    max_depth: u32,
+     doc: &mut Document<'input>,
+ ) -> Result<(), Error> {
+     debug_assert_eq!(parent.tag_name().name(), "text");
+@@ -31,7 +33,7 @@
+         }
+     };
+ 
+-    parse_svg_text_element_impl(parent, parent_id, style_sheet, space, doc)?;
++    parse_svg_text_element_impl(parent, parent_id, style_sheet, space, depth, max_depth, doc)?;
+ 
+     trim_text_nodes(parent_id, space, doc);
+     Ok(())
+@@ -42,12 +44,18 @@
+     parent_id: NodeId,
+     style_sheet: &simplecss::StyleSheet,
+     space: XmlSpace,
++    depth: u32,
++    max_depth: u32,
+     doc: &mut Document<'input>,
+ ) -> Result<(), Error> {
++    if depth > max_depth {
++        return Err(Error::NodesLimitReached);
++    }
++
+     for node in parent.children() {
+         if node.is_text() {
+             let text = trim_text(node.text().unwrap(), space);
+-            doc.append(parent_id, NodeKind::Text(text));
++            append_text(text, parent_id, doc)?;
+             continue;
+         }
+ 
+@@ -87,24 +95,44 @@
+                 .or_else(|| node.attribute("href"));
+ 
+             if let Some(href) = link_value {
+-                if let Some(text) = resolve_tref_text(node.document(), href) {
++                if let Some(text) = resolve_tref_text(node.document(), href, doc) {
+                     let text = trim_text(&text, space);
+-                    doc.append(node_id, NodeKind::Text(text));
++                    append_text(text, node_id, doc)?;
+                 }
+             }
+         } else {
+-            parse_svg_text_element_impl(node, node_id, style_sheet, space, doc)?;
++            parse_svg_text_element_impl(
++                node,
++                node_id,
++                style_sheet,
++                space,
++                depth + 1,
++                max_depth,
++                doc,
++            )?;
+         }
+     }
+ 
+     Ok(())
+ }
+ 
+-fn resolve_tref_text(xml: &roxmltree::Document, href: &str) -> Option<String> {
++fn append_text(text: String, parent_id: NodeId, doc: &mut Document) -> Result<(), Error> {
++    if !doc.work.spend(50 + text.len(), 2) {
++        return Err(Error::NodesLimitReached);
++    }
++
++    doc.append(parent_id, NodeKind::Text(text));
++    Ok(())
++}
++
++fn resolve_tref_text(xml: &roxmltree::Document, href: &str, doc: &Document) -> Option<String> {
+     let id = svgtypes::IRI::from_str(href).ok()?.0;
+ 
+     // Find linked element in the original tree.
+-    let node = xml.descendants().find(|n| n.attribute("id") == Some(id))?;
++    let node = xml
++        .descendants()
++        .take_while(|n| doc.work.spend(2 + n.attributes().len() / 4, 1))
++        .find(|n| n.attribute("id") == Some(id))?;
+ 
+     // `tref` should be linked to an SVG element.
+     super::parse::parse_tag_name(node)?;
+@@ -118,6 +146,7 @@
+     // for text nodes in element children therefore we will get duplicates.
+     let text: String = node
+         .descendants()
++        .take_while(|_| doc.work.spend(1, 2))
+         .filter(|n| n.is_text())
+         .filter_map(|n| n.text())
+         .collect();
+--- original/src/parser/text.rs
++++ corrected/src/parser/text.rs
+@@ -222,6 +222,7 @@
+             continue;
+         }
+ 
++        let work_before = cache.work().left();
+         let anchor = parent.find_attribute(AId::TextAnchor).unwrap_or_default();
+ 
+         // TODO: what to do when <= 0? UB?
+@@ -236,6 +237,9 @@
+         };
+ 
+         let font = convert_font(parent, state);
++        cache
++            .work()
++            .spend(font.families.len() + font.variations.len(), 50);
+ 
+         let raw_paint_order: svgtypes::PaintOrder =
+             parent.find_attribute(AId::PaintOrder).unwrap_or_default();
+@@ -301,6 +305,8 @@
+             text_length,
+             length_adjust: parent.find_attribute(AId::LengthAdjust).unwrap_or_default(),
+         };
++        // Each copy of the span costs as much as making it.
++        let work_for_span = work_before - cache.work().left();
+ 
+         let mut is_new_span = true;
+         for c in child.text().chars() {
+@@ -318,6 +324,10 @@
+ 
+             iter_state.split_chunk = false;
+ 
++            if (is_new_chunk || is_new_span) && !cache.work().take(work_for_span) {
++                return;
++            }
++
+             if is_new_chunk {
+                 iter_state.chunk_bytes_count = 0;
+ 
+@@ -367,6 +377,7 @@
+     cache: &mut converter::Cache,
+ ) -> Option<TextFlow> {
+     let (id, path, author_length) = resolve_text_flow_path(node, state, cache)?;
++    cache.work().spend(path.len(), 500);
+ 
+     let start_offset: Length = node.attribute(AId::StartOffset).unwrap_or_default();
+     let start_offset = if start_offset.unit == LengthUnit::Percent {
+@@ -400,7 +411,7 @@
+ ) -> Option<(NonEmptyString, Arc<tiny_skia_path::Path>, Option<f32>)> {
+     // `path` takes precedence over `href`, unless it yields no path data.
+     if let Some(path_data) = node.attribute::<&str>(AId::Path) {
+-        if let Some(path) = super::shapes::convert_path_data(path_data) {
++        if let Some(path) = super::shapes::convert_path_data(path_data, &state.opt.work) {
+             // The writer references text paths by ID, so an inline path needs one too.
+             let id = NonEmptyString::new(node.element_id().to_string())
+                 .unwrap_or_else(|| cache.gen_text_path_id());
+--- original/src/text/layout.rs
++++ corrected/src/text/layout.rs
+@@ -1,7 +1,7 @@
+ // Copyright 2022 the Resvg Authors
+ // SPDX-License-Identifier: Apache-2.0 OR MIT
+ 
+-use std::collections::{HashMap, HashSet};
++use std::collections::HashMap;
+ use std::num::NonZeroU16;
+ use std::sync::Arc;
+ 
+@@ -836,12 +836,13 @@
+             // 1.0 acts as a threshold to prevent division by 0 and/or low accuracy.
+             base_arclen_accuracy / (sx * sy).sqrt().max(1.0)
+         };
++        let arclen_accuracy = crate::parser::shapes::accuracy(&curve, arclen_accuracy as f64);
+ 
+-        let curve_len = curve.arclen(arclen_accuracy as f64);
++        let curve_len = curve.arclen(arclen_accuracy);
+ 
+         for offset in &offsets[normals.len()..] {
+             if *offset >= length && *offset <= length + curve_len {
+-                let mut offset = curve.inv_arclen(offset - length, arclen_accuracy as f64);
++                let mut offset = curve.inv_arclen(offset - length, arclen_accuracy);
+                 // some rounding error may occur, so we give offset a little tolerance
+                 debug_assert!((-1.0e-3..=1.0 + 1.0e-3).contains(&offset));
+                 offset = offset.clamp(0.0, 1.0);
+@@ -885,104 +886,43 @@
+     resolver: &dyn FontResolver,
+     fonts: &mut FontCache,
+ ) -> Vec<GlyphCluster> {
+-    // The way this function works is a bit tricky.
++    // The text is divided wherever its direction, its script or its font changes, because a shaper can only
++    // deal with one of each at a time. It gets to know the text around each piece, so letters are also joined
++    // where only the font changes.
+     //
+-    // The first problem is BIDI reordering.
+-    // We cannot shape text span-by-span, because glyph clusters are not guarantee to be continuous.
+-    //
+-    // For example:
++    // The direction comes first, because spans aren't always continuous on the line. For example:
+     // <text>Hel<tspan fill="url(#lg1)">lo של</tspan>ום.</text>
+     //
+     // Would be shaped as:
+     // H e l l o   ש ל  ו  ם .   (characters)
+     // 0 1 2 3 4 5 12 10 8 6 14  (cluster indices in UTF-8)
+     //       ---         ---     (green span)
+-    //
+-    // As you can see, our continuous `lo של` span was split into two separated one.
+-    // So our 3 spans: black - green - black, become 5 spans: black - green - black - green - black.
+-    // If we shape `Hel`, then `lo של` an then `ום` separately - we would get an incorrect output.
+-    // To properly handle this we simply shape the whole chunk.
+-    //
+-    // But this introduces another issue - what to do when we have multiple fonts?
+-    // The easy solution would be to simply shape text with each font,
+-    // where the first font output is used as a base one and all others overwrite it.
+-    // This way in case of:
+-    // <text font-family="Arial">Hello <tspan font-family="Helvetica">world</tspan></text>
+-    // we would replace Arial glyphs for `world` with Helvetica one. Pretty simple.
+-    //
+-    // Well, it would work most of the time, but not always.
+-    // This is because different fonts can produce different amount of glyphs for the same text.
+-    // The most common example are ligatures. Some fonts can shape `fi` as two glyphs `f` and `i`,
+-    // but some can use `ﬁ` (U+FB01) instead.
+-    // Meaning that during merging we have to overwrite not individual glyphs, but clusters.
+-
+-    // Glyph splitting assigns distinct glyphs to the same index in the original text, we need to
+-    // store previously used indices to make sure we do not re-use the same index while overwriting
+-    // span glyphs.
+-    let mut positions = HashSet::new();
++    let bidi_info = unicode_bidi::BidiInfo::new(&chunk.text, Some(unicode_bidi::Level::ltr()));
++    let paragraph = &bidi_info.paragraphs[0];
++    let (levels, runs) = bidi_info.visual_runs(paragraph, paragraph.range.clone());
+ 
+     let mut glyphs = Vec::new();
+-    for span in &chunk.spans {
+-        let font = match fonts.resolved.get(&span.font) {
+-            Some(v) => v.clone(),
+-            None => continue,
+-        };
+-
+-        let tmp_glyphs = shape_text(
+-            &chunk.text,
+-            font,
+-            span.small_caps,
+-            span.apply_kerning,
+-            &span.font,
+-            span.font_size.get(),
+-            span.font_optical_sizing,
+-            resolver,
+-            fonts,
+-        );
+-
+-        // Do nothing with the first run.
+-        if glyphs.is_empty() {
+-            glyphs = tmp_glyphs;
+-            continue;
++    for run in runs {
++        let is_rtl = levels[run.start].is_rtl();
++        let mut pieces = divide_run(chunk, run);
++        if is_rtl {
++            pieces.reverse();
+         }
+-
+-        positions.clear();
+-
+-        // Overwrite span's glyphs.
+-        let mut iter = tmp_glyphs.into_iter();
+-        while let Some(new_glyph) = iter.next() {
+-            if !span_contains(span, new_glyph.byte_idx) {
++        for piece in pieces {
++            let Some(span) = chunk_span_at(chunk, ByteIndex::new(piece.start)) else {
+                 continue;
+-            }
+-
+-            let Some(idx) = glyphs
+-                .iter()
+-                .position(|g| g.byte_idx == new_glyph.byte_idx)
+-                .filter(|pos| !positions.contains(pos))
+-            else {
++            };
++            let Some(font) = fonts.resolved.get(&span.font).cloned() else {
+                 continue;
+             };
+-
+-            positions.insert(idx);
+-
+-            let prev_cluster_len = glyphs[idx].cluster_len;
+-            if prev_cluster_len < new_glyph.cluster_len {
+-                // If the new font represents the same cluster with fewer glyphs
+-                // then remove remaining glyphs.
+-                for _ in 1..new_glyph.cluster_len {
+-                    glyphs.remove(idx + 1);
+-                }
+-            } else if prev_cluster_len > new_glyph.cluster_len {
+-                // If the new font represents the same cluster with more glyphs
+-                // then insert them after the current one.
+-                for j in 1..prev_cluster_len {
+-                    if let Some(g) = iter.next() {
+-                        glyphs.insert(idx + j, g);
+-                    }
+-                }
+-            }
+-
+-            glyphs[idx] = new_glyph;
++            let mut shaper = Shaper {
++                text: &chunk.text,
++                span,
++                is_rtl,
++                resolver,
++                fonts,
++            };
++            glyphs.extend(shaper.shape(piece, font.clone(), &[font.key]));
+         }
+     }
+ 
+@@ -1311,161 +1251,171 @@
+     })
+ }
+ 
+-/// Text shaping with font fallback.
+-pub(crate) fn shape_text(
+-    text: &str,
+-    font: Arc<ResolvedFont>,
+-    small_caps: bool,
+-    apply_kerning: bool,
+-    span_font: &Font,
+-    font_size: f32,
+-    font_optical_sizing: crate::FontOpticalSizing,
+-    resolver: &dyn FontResolver,
+-    fonts: &mut FontCache,
+-) -> Vec<Glyph> {
+-    let variations = &span_font.variations;
+-    let shaping_variations = with_optical_sizing(variations, font_optical_sizing, font_size);
+-
+-    let mut glyphs = shape_text_with_font(
+-        text,
+-        font.clone(),
+-        small_caps,
+-        apply_kerning,
+-        shaping_variations.clone(),
+-        fonts,
+-    )
+-    .unwrap_or_default();
+-
+-    // Remember all fonts used for shaping.
+-    let mut used_fonts = vec![font.key];
+-
+-    // Loop until all glyphs become resolved or until no more fonts are left.
+-    'outer: loop {
+-        let mut missing = None;
+-        for glyph in &glyphs {
+-            if glyph.is_missing() {
+-                missing = Some(glyph.byte_idx.char_from(text));
+-                break;
+-            }
++/// Divides a part of a text that has a single direction into pieces with a single font and script.
++fn divide_run(chunk: &TextChunk, run: std::ops::Range<usize>) -> Vec<std::ops::Range<usize>> {
++    use unicode_script::Script;
++
++    let is_same_style = |one: Option<&TextSpan>, other: Option<&TextSpan>| match (one, other) {
++        (Some(one), Some(other)) => {
++            one.font == other.font
++                && one.font_size == other.font_size
++                && one.font_optical_sizing == other.font_optical_sizing
++                && one.small_caps == other.small_caps
++                && one.apply_kerning == other.apply_kerning
+         }
++        _ => one.is_none() && other.is_none(),
++    };
+ 
+-        if let Some(c) = missing {
+-            let fallback_font = match resolver
+-                .select_fallback(c, span_font, &used_fonts)
+-                .filter(|key| !used_fonts.contains(key))
+-                .and_then(|key| resolve_font(key, variations, resolver, fonts))
+-            {
+-                Some(v) => Arc::new(v),
+-                None => break 'outer,
+-            };
+-
+-            // Shape again, using a new font.
+-            let fallback_glyphs = shape_text_with_font(
+-                text,
+-                fallback_font.clone(),
+-                small_caps,
+-                apply_kerning,
+-                shaping_variations.clone(),
+-                fonts,
+-            )
+-            .unwrap_or_default();
+-
+-            let all_matched = fallback_glyphs.iter().all(|g| !g.is_missing());
+-            if all_matched {
+-                // Replace all glyphs when all of them were matched.
+-                glyphs = fallback_glyphs;
+-                break 'outer;
+-            }
+-
+-            // We assume, that shaping with an any font will produce the same amount of glyphs.
+-            // This is incorrect, but good enough for now.
+-            if glyphs.len() != fallback_glyphs.len() {
+-                break 'outer;
+-            }
+-
+-            // TODO: Replace clusters and not glyphs. This should be more accurate.
+-
+-            // Copy new glyphs.
+-            for i in 0..glyphs.len() {
+-                if glyphs[i].is_missing() && !fallback_glyphs[i].is_missing() {
+-                    glyphs[i] = fallback_glyphs[i].clone();
+-                }
++    let mut pieces: Vec<std::ops::Range<usize>> = Vec::new();
++    let (mut last_span, mut last_script) = (None, None);
++    for (index, c) in chunk.text[run.clone()].char_indices() {
++        let index = run.start + index;
++        let span = chunk_span_at(chunk, ByteIndex::new(index));
++        // Spaces, digits, marks and the like belong to the letters before them.
++        let script = Some(c.script()).filter(|s| !matches!(s, Script::Common | Script::Inherited));
++        let is_mark = c.script() == Script::Inherited;
++        let is_same_script = script.is_none() || last_script.is_none() || script == last_script;
++        match pieces.last_mut() {
++            Some(piece) if is_mark || is_same_script && is_same_style(span, last_span) => {
++                piece.end = index + c.len_utf8();
++                last_script = last_script.or(script);
++            }
++            _ => {
++                pieces.push(index..index + c.len_utf8());
++                (last_span, last_script) = (span, script);
+             }
+-
+-            // Remember this font.
+-            used_fonts.push(fallback_font.key);
+-        } else {
+-            break 'outer;
+-        }
+-    }
+-
+-    // Warn about missing glyphs.
+-    for glyph in &glyphs {
+-        if glyph.is_missing() {
+-            let c = glyph.byte_idx.char_from(text);
+-            // TODO: print a full grapheme
+-            log::warn!(
+-                "No fonts with a {}/U+{:X} character were found.",
+-                c,
+-                c as u32
+-            );
+         }
+     }
++    pieces
++}
++
++/// Finds the glyphs for pieces of a text.
++struct Shaper<'a> {
++    /// The whole text, because the letters around a piece can have an effect on it.
++    text: &'a str,
++    span: &'a TextSpan,
++    is_rtl: bool,
++    resolver: &'a dyn FontResolver,
++    fonts: &'a mut FontCache,
++}
++
++impl Shaper<'_> {
++    /// Text shaping with font fallback.
++    ///
++    /// Only the parts that a font doesn't have are shaped with another one.
++    fn shape(
++        &mut self,
++        range: std::ops::Range<usize>,
++        font: Arc<ResolvedFont>,
++        used_fonts: &[FontKey],
++    ) -> Vec<Glyph> {
++        let glyphs = self.shape_with_font(range, &font).unwrap_or_default();
++        if !glyphs.iter().any(|glyph| glyph.is_missing()) {
++            return glyphs;
++        }
++
++        // The glyphs of each cluster, its text, and whether something of it is missing.
++        let clusters: Vec<_> = GlyphClusters::new(&glyphs)
++            .map(|(range, start)| {
++                let glyphs = &glyphs[range];
++                let end = start.value() + glyphs[0].cluster_len;
++                let is_missing = glyphs.iter().any(|glyph| glyph.is_missing());
++                (glyphs, start.value()..end, is_missing)
++            })
++            .collect();
+ 
+-    glyphs
+-}
+-
+-/// Converts a text into a list of glyph IDs.
+-///
+-/// This function will do the BIDI reordering and text shaping.
+-fn shape_text_with_font(
+-    text: &str,
+-    font: Arc<ResolvedFont>,
+-    small_caps: bool,
+-    apply_kerning: bool,
+-    variations: impl IntoIterator<Item = crate::FontVariation>,
+-    fonts: &mut FontCache,
+-) -> Option<Vec<Glyph>> {
+-    use harfrust::{Buffer, Feature, ShapePlan, ShapePlanKey, ShaperFont, Tag};
+-
+-    let FontInstance {
+-        font: hr_font,
+-        plans,
+-        ..
+-    } = fonts.get(font.key)?.instance(variations);
+-
+-    let bidi_info = unicode_bidi::BidiInfo::new(text, Some(unicode_bidi::Level::ltr()));
+-    let paragraph = &bidi_info.paragraphs[0];
+-    let line = paragraph.range.clone();
+-
+-    let mut glyphs = Vec::new();
++        let mut result = Vec::new();
++        let mut rest = clusters.as_slice();
++        while let Some((glyphs, first, is_missing)) = rest.first() {
++            if *is_missing {
++                let count = rest.iter().take_while(|(_, _, missing)| *missing).count();
++                let last = &rest[count - 1].1;
++                let missing = first.start.min(last.start)..first.end.max(last.end);
++                if let Some(fallback) = self.select_fallback(first.clone(), &font, used_fonts) {
++                    let used_fonts = [used_fonts, &[fallback.key]].concat();
++                    result.extend(self.shape(missing, fallback, &used_fonts));
++                    rest = &rest[count..];
++                    continue;
++                }
+ 
+-    let shaper = ShaperFont::new(hr_font);
++                // There can still be a font for the ones after it.
++                log::warn!(
++                    "No fonts with all characters of '{}' were found.",
++                    &self.text[first.clone()]
++                );
++            }
++            result.extend_from_slice(glyphs);
++            rest = &rest[1..];
++        }
++        result
++    }
++
++    /// Selects a font for a cluster by the first character that the current font doesn't have.
++    fn select_fallback(
++        &mut self,
++        cluster: std::ops::Range<usize>,
++        font: &ResolvedFont,
++        used_fonts: &[FontKey],
++    ) -> Option<Arc<ResolvedFont>> {
++        let variations = self.span.font.variations.iter().copied();
++        let charmap = self
++            .fonts
++            .get(font.key)?
++            .instance(variations)
++            .font
++            .charmap();
++        let is_unknown = |c: &char| charmap.map_unicode(*c).is_none();
++        let mut characters = self.text[cluster].chars();
++        let first = characters.clone().next()?;
++        let c = characters.find(is_unknown).unwrap_or(first);
++        let key = self
++            .resolver
++            .select_fallback(c, &self.span.font, used_fonts)
++            .filter(|key| !used_fonts.contains(key))?;
++        let variations = &self.span.font.variations;
++        resolve_font(key, variations, self.resolver, self.fonts).map(Arc::new)
++    }
++
++    /// Converts a text into a list of glyph IDs.
++    fn shape_with_font(
++        &mut self,
++        range: std::ops::Range<usize>,
++        font: &Arc<ResolvedFont>,
++    ) -> Option<Vec<Glyph>> {
++        use harfrust::{Buffer, Feature, ShapePlan, ShapePlanKey, ShaperFont, Tag};
++
++        let variations = with_optical_sizing(
++            &self.span.font.variations,
++            self.span.font_optical_sizing,
++            self.span.font_size.get(),
++        );
++        let FontInstance {
++            font: hr_font,
++            plans,
++            ..
++        } = self.fonts.get(font.key)?.instance(variations);
+ 
+-    let mut features = Vec::new();
+-    if small_caps {
+-        features.push(Feature::new(Tag::new(b"smcp"), 1, ..));
+-    }
+-    if !apply_kerning {
+-        features.push(Feature::new(Tag::new(b"kern"), 0, ..));
+-    }
++        let shaper = ShaperFont::new(hr_font);
+ 
+-    let (levels, runs) = bidi_info.visual_runs(paragraph, line);
+-    for run in runs.iter() {
+-        let sub_text = &text[run.clone()];
+-        if sub_text.is_empty() {
+-            continue;
++        let mut features = Vec::new();
++        if self.span.small_caps {
++            features.push(Feature::new(Tag::new(b"smcp"), 1, ..));
++        }
++        if !self.span.apply_kerning {
++            features.push(Feature::new(Tag::new(b"kern"), 0, ..));
+         }
+ 
+-        let ltr = levels[run.start].is_ltr();
+-        let direction = if ltr {
+-            harfrust::Direction::LeftToRight
+-        } else {
++        let direction = if self.is_rtl {
+             harfrust::Direction::RightToLeft
++        } else {
++            harfrust::Direction::LeftToRight
+         };
+ 
++        let sub_text = &self.text[range.clone()];
+         let mut buffer = Buffer::new();
++        buffer.set_pre_context(&self.text[..range.start]);
+         buffer.push_str(sub_text);
++        buffer.set_post_context(&self.text[range.end..]);
+         buffer.set_direction(direction);
+ 
+         // TODO: explicitly set language?
+@@ -1498,25 +1448,22 @@
+         let positions = buffer.glyph_positions();
+         let infos = buffer.glyph_infos();
+ 
+-        for i in 0..buffer.len() {
+-            let pos = positions[i];
+-            let info = infos[i];
+-            let idx = run.start + info.cluster as usize;
++        // Where the clusters end: a cluster can have several glyphs, but the next one starts somewhere else.
++        let mut starts: Vec<_> = infos.iter().map(|info| info.cluster as usize).collect();
++        starts.push(sub_text.len());
++        starts.sort_unstable();
++        starts.dedup();
+ 
++        let mut glyphs = Vec::with_capacity(infos.len());
++        for (info, pos) in infos.iter().zip(positions) {
+             let start = info.cluster as usize;
+-
+-            let end = if ltr {
+-                i.checked_add(1)
+-            } else {
+-                i.checked_sub(1)
+-            }
+-            .and_then(|last| infos.get(last))
+-            .map_or(sub_text.len(), |info| info.cluster as usize);
++            let end = starts[starts.partition_point(|other| *other <= start)];
++            let text = &sub_text[start..end];
+ 
+             glyphs.push(Glyph {
+-                byte_idx: ByteIndex::new(idx),
+-                cluster_len: end.checked_sub(start).unwrap_or(0), // TODO: can fail?
+-                text: sub_text[start..end].to_string(),
++                byte_idx: ByteIndex::new(range.start + start),
++                cluster_len: text.len(),
++                text: text.to_string(),
+                 id: GlyphId(info.glyph_id),
+                 dx: pos.x_offset,
+                 dy: pos.y_offset,
+@@ -1524,9 +1471,9 @@
+                 font: font.clone(),
+             });
+         }
+-    }
+ 
+-    Some(glyphs)
++        Some(glyphs)
++    }
+ }
+ 
+ /// An iterator over glyph clusters.
+--- original/src/text/mod.rs
++++ corrected/src/text/mod.rs
+@@ -3,7 +3,7 @@
+ 
+ use std::sync::Arc;
+ 
+-use crate::{Cache, Font, Text};
++use crate::{Cache, Font, Text, TextFlow, Work};
+ 
+ pub(crate) mod cache;
+ pub(crate) mod flatten;
+@@ -110,6 +110,10 @@
+     resolver: &dyn FontResolver,
+     cache: &mut Cache,
+ ) -> Option<()> {
++    if !spend_on_letters(text, cache.work()) {
++        return None;
++    }
++
+     let (text_fragments, bbox) = layout::layout_text(text, resolver, &mut cache.fonts)?;
+     for glyph in text_fragments
+         .iter()
+@@ -128,3 +132,20 @@
+ 
+     Some(())
+ }
++
++/// Counts the work for the letters of a text.
++///
++/// The layout goes through all letters of a chunk for each of its spans, and through all of a
++/// path for each chunk that follows it.
++fn spend_on_letters(text: &Text, work: &Work) -> bool {
++    text.chunks.iter().all(|chunk| {
++        let letters = chunk.text.chars().count();
++        let variations = chunk.spans.iter().map(|span| span.font.variations.len());
++        let price = 5000 + letters / 10 + 100 * chunk.spans.len() + 10 * variations.sum::<usize>();
++        let segments = match &chunk.text_flow {
++            TextFlow::Linear => 0,
++            TextFlow::Path(path) => path.path.len(),
++        };
++        work.spend(letters, price) && work.spend(segments, 500)
++    })
++}
+--- original/src/tree/geom.rs
++++ corrected/src/tree/geom.rs
+@@ -168,6 +168,18 @@
+     }
+ }
+ 
++/// Places a rectangle that is given in shares of a bounding box.
++///
++/// `NonZeroRect::bbox_transform` panics if the result is too large or too small for a rectangle.
++pub(crate) fn bbox_transform(rect: NonZeroRect, bbox: NonZeroRect) -> Option<NonZeroRect> {
++    NonZeroRect::from_xywh(
++        rect.x() * bbox.width() + bbox.x(),
++        rect.y() * bbox.height() + bbox.y(),
++        rect.width() * bbox.width(),
++        rect.height() * bbox.height(),
++    )
++}
++
+ /// Returns object aligned position.
+ pub(crate) fn aligned_pos(align: Align, x: f32, y: f32, w: f32, h: f32) -> (f32, f32) {
+     match align {
+--- original/src/tree/mod.rs
++++ corrected/src/tree/mod.rs
+@@ -5,6 +5,7 @@
+ mod geom;
+ mod text;
+ 
++use std::collections::HashSet;
+ use std::fmt::Display;
+ use std::sync::{Arc, OnceLock};
+ 
+@@ -482,6 +483,7 @@
+     pub(crate) rect: NonZeroRect,
+     pub(crate) view_box: Option<ViewBox>,
+     pub(crate) root: Group,
++    pub(crate) work: i64, // what converting it cost, used only during parsing
+ }
+ 
+ impl Pattern {
+@@ -1292,20 +1294,16 @@
+     }
+ 
+     fn subroots(&self, f: &mut dyn FnMut(&Group)) {
+-        if let Some(ref clip) = self.clip_path {
++        let mut next = self.clip_path.as_ref();
++        while let Some(clip) = next {
+             f(&clip.root);
+-
+-            if let Some(ref sub_clip) = clip.clip_path {
+-                f(&sub_clip.root);
+-            }
++            next = clip.clip_path.as_ref();
+         }
+ 
+-        if let Some(ref mask) = self.mask {
++        let mut next = self.mask.as_ref();
++        while let Some(mask) = next {
+             f(&mask.root);
+-
+-            if let Some(ref sub_mask) = mask.mask {
+-                f(&sub_mask.root);
+-            }
++            next = mask.mask.as_ref();
+         }
+ 
+         for filter in &self.filters {
+@@ -1518,18 +1516,17 @@
+     }
+ 
+     fn calculate_stroke_bbox(stroke: Option<&Stroke>, path: &tiny_skia_path::Path) -> Option<Rect> {
+-        let mut stroke = stroke?.to_tiny_skia();
+-        // According to the spec, dash should not be accounted during bbox calculation.
+-        stroke.dash = None;
+-
+-        // TODO: avoid for round and bevel caps
+-
+-        // Expensive, but there is not much we can do about it.
+-        if let Some(stroked_path) = path.stroke(&stroke, 1.0) {
+-            return stroked_path.compute_tight_bounds();
+-        }
+-
+-        None
++        let stroke = stroke?;
++        // How far the line can reach. The box can be larger than the line. To know better, one would have to work out
++        // its outline, and that can take minutes for some curves.
++        let reach = match (stroke.linejoin, stroke.linecap) {
++            (LineJoin::Miter | LineJoin::MiterClip, _) => stroke.miterlimit.get().hypot(1.0),
++            (_, LineCap::Square) => std::f32::consts::SQRT_2,
++            _ => 1.0,
++        };
++        // With this limit, sums and squares stay finite.
++        let reach = (reach * stroke.width.get() / 2.0).min(1e18);
++        path.compute_tight_bounds()?.outset(reach, reach)
+     }
+ 
+     fn subroots(&self, f: &mut dyn FnMut(&Group)) {
+@@ -1767,33 +1764,22 @@
+     pub(crate) fn collect_paint_servers(&mut self) {
+         loop_over_paint_servers(&self.root, &mut |paint| match paint {
+             Paint::Color(_) => {}
+-            Paint::LinearGradient(lg) => {
+-                if !self
+-                    .linear_gradients
+-                    .iter()
+-                    .any(|other| Arc::ptr_eq(lg, other))
+-                {
+-                    self.linear_gradients.push(lg.clone());
+-                }
+-            }
+-            Paint::RadialGradient(rg) => {
+-                if !self
+-                    .radial_gradients
+-                    .iter()
+-                    .any(|other| Arc::ptr_eq(rg, other))
+-                {
+-                    self.radial_gradients.push(rg.clone());
+-                }
+-            }
+-            Paint::Pattern(patt) => {
+-                if !self.patterns.iter().any(|other| Arc::ptr_eq(patt, other)) {
+-                    self.patterns.push(patt.clone());
+-                }
+-            }
++            Paint::LinearGradient(lg) => self.linear_gradients.push(lg.clone()),
++            Paint::RadialGradient(rg) => self.radial_gradients.push(rg.clone()),
++            Paint::Pattern(patt) => self.patterns.push(patt.clone()),
+         });
++        keep_first(&mut self.linear_gradients);
++        keep_first(&mut self.radial_gradients);
++        keep_first(&mut self.patterns);
+     }
+ }
+ 
++/// Keeps only the first use of each shared part.
++pub(crate) fn keep_first<T>(uses: &mut Vec<Arc<T>>) {
++    let mut known = HashSet::new();
++    uses.retain(|part| known.insert(Arc::as_ptr(part)));
++}
++
+ fn node_by_id<'a>(parent: &'a Group, id: &str) -> Option<&'a Node> {
+     for child in &parent.children {
+         if child.id() == id {
+@@ -1863,16 +1849,10 @@
+     pub(crate) fn collect_clip_paths(&self, clip_paths: &mut Vec<Arc<ClipPath>>) {
+         for node in self.children() {
+             if let Node::Group(g) = node {
+-                if let Some(clip) = &g.clip_path {
+-                    if !clip_paths.iter().any(|other| Arc::ptr_eq(clip, other)) {
+-                        clip_paths.push(clip.clone());
+-                    }
+-
+-                    if let Some(sub_clip) = &clip.clip_path {
+-                        if !clip_paths.iter().any(|other| Arc::ptr_eq(sub_clip, other)) {
+-                            clip_paths.push(sub_clip.clone());
+-                        }
+-                    }
++                let mut next = g.clip_path.as_ref();
++                while let Some(clip) = next {
++                    clip_paths.push(clip.clone());
++                    next = clip.clip_path.as_ref();
+                 }
+             }
+ 
+@@ -1887,16 +1867,10 @@
+     pub(crate) fn collect_masks(&self, masks: &mut Vec<Arc<Mask>>) {
+         for node in self.children() {
+             if let Node::Group(g) = node {
+-                if let Some(mask) = &g.mask {
+-                    if !masks.iter().any(|other| Arc::ptr_eq(mask, other)) {
+-                        masks.push(mask.clone());
+-                    }
+-
+-                    if let Some(sub_mask) = &mask.mask {
+-                        if !masks.iter().any(|other| Arc::ptr_eq(sub_mask, other)) {
+-                            masks.push(sub_mask.clone());
+-                        }
+-                    }
++                let mut next = g.mask.as_ref();
++                while let Some(mask) = next {
++                    masks.push(mask.clone());
++                    next = mask.mask.as_ref();
+                 }
+             }
+ 
+@@ -1911,11 +1885,7 @@
+     pub(crate) fn collect_filters(&self, filters: &mut Vec<Arc<filter::Filter>>) {
+         for node in self.children() {
+             if let Node::Group(g) = node {
+-                for filter in g.filters() {
+-                    if !filters.iter().any(|other| Arc::ptr_eq(filter, other)) {
+-                        filters.push(filter.clone());
+-                    }
+-                }
++                filters.extend_from_slice(g.filters());
+             }
+ 
+             node.subroots(|subroot| subroot.collect_filters(filters));
+--- original/src/writer.rs
++++ corrected/src/writer.rs
+@@ -1052,18 +1052,6 @@
+                     }
+                 }
+ 
+-                if let Some(mask) = &g.mask {
+-                    if has_xlink(mask.root()) {
+-                        return true;
+-                    }
+-
+-                    if let Some(sub_mask) = &mask.mask {
+-                        if has_xlink(&sub_mask.root) {
+-                            return true;
+-                        }
+-                    }
+-                }
+-
+                 if has_xlink(g) {
+                     return true;
+                 }

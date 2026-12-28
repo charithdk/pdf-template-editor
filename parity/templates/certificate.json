@@ -1,0 +1,163 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Certificate",
+  "language": "en-IE",
+  "page": { "width": 841.89, "height": 595.28, "margins": { "top": 80, "right": 110, "bottom": 56, "left": 110 }, "headerDistance": 36, "footerDistance": 36 },
+  "styles": {
+    "normal": {
+      "name": "Normal",
+      "role": "paragraph",
+      "font": "Caladea",
+      "color": "#22303F",
+      "align": "center",
+      "size": 14,
+      "lineSpacing": 1.1,
+      "spaceAfter": 8
+    },
+    "title": { "name": "Title", "role": "heading1", "font": "Caladea", "color": "#1F3A5F", "align": "center", "size": 46, "lineSpacing": 1, "spaceAfter": 14 },
+    "name": {
+      "name": "Person",
+      "role": "paragraph",
+      "font": "Liberation Serif",
+      "color": "#1F3A5F",
+      "align": "center",
+      "size": 34,
+      "lineSpacing": 1,
+      "italic": true,
+      "spaceBefore": 8,
+      "spaceAfter": 4
+    },
+    "course": {
+      "name": "Course",
+      "role": "paragraph",
+      "font": "Caladea",
+      "color": "#22303F",
+      "align": "center",
+      "size": 22,
+      "bold": true,
+      "lineSpacing": 1.1,
+      "spaceBefore": 2,
+      "spaceAfter": 8
+    },
+    "small": { "name": "Small", "role": "paragraph", "font": "Caladea", "color": "#5F6B7A", "align": "center", "size": 10, "lineSpacing": 1 }
+  },
+  "fallbackFonts": ["Template Symbols"],
+  "inputs": [
+    { "name": "participant", "type": "text", "required": true },
+    { "name": "course.title", "type": "text", "required": true },
+    { "name": "course.hours", "type": "number", "required": true },
+    { "name": "course.from", "type": "date", "required": true },
+    { "name": "course.to", "type": "date", "required": true },
+    { "name": "distinction", "type": "boolean" },
+    { "name": "place", "type": "text", "required": true },
+    { "name": "date", "type": "date", "required": true },
+    { "name": "teacher", "type": "text", "required": true },
+    { "name": "number", "type": "text", "required": true }
+  ],
+  "sample": {
+    "participant": "Siobhán Ní Chonaill",
+    "course": { "title": "Bookbinding by Hand", "hours": 24, "from": "2026-12-04", "to": "2026-12-06" },
+    "distinction": true,
+    "place": "Cork",
+    "date": "2026-12-06",
+    "teacher": "Ciarán Walsh",
+    "number": "C-2026-0087"
+  },
+  "header": [
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "width": 801.89,
+      "height": 555.28,
+      "border": { "color": "#1F3A5F", "width": 3 },
+      "placement": { "wrap": "behind", "origin": "page", "x": 20, "y": 20 }
+    },
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "width": 787.89,
+      "height": 541.28,
+      "border": { "color": "#B98B2E", "width": 1 },
+      "placement": { "wrap": "behind", "origin": "page", "x": 27, "y": 27 }
+    },
+    { "type": "paragraph", "style": "small" }
+  ],
+  "body": [
+    { "type": "image", "source": "images/logo.png", "width": 58, "height": 58, "alt": "Lantern Print Studio", "align": "center", "spaceAfter": 10 },
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Certificate" }] },
+    { "type": "paragraph", "content": [{ "text": "This certifies that" }] },
+    { "type": "paragraph", "style": "name", "content": [{ "variable": "participant" }] },
+    { "type": "shape", "shape": "line", "width": 300, "height": 0, "border": { "color": "#B98B2E", "width": 1 }, "align": "center", "spaceAfter": 14 },
+    { "type": "paragraph", "content": [{ "text": "has completed the course" }, { "text": " with distinction", "when": { "all": [{ "input": "distinction", "is": "yes" }] } }] },
+    { "type": "paragraph", "style": "course", "content": [{ "variable": "course.title" }] },
+    {
+      "type": "paragraph",
+      "spaceAfter": 40,
+      "content": [
+        { "text": "of " },
+        { "variable": "course.hours" },
+        { "text": " hours at the Lantern Print Studio in " },
+        { "variable": "place" },
+        { "text": " from " },
+        { "variable": "course.from", "format": { "type": "date", "pattern": "d MMMM" } },
+        { "text": " to " },
+        { "variable": "course.to", "format": { "type": "date", "pattern": "d MMMM yyyy" } },
+        { "text": "." }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [5, 2, 5],
+      "layout": true,
+      "cellPadding": { "x": 4, "y": 4 },
+      "rows": [
+        {
+          "cells": [
+            {
+              "verticalAlign": "bottom",
+              "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "variable": "place" }, { "text": ", " }, { "variable": "date", "format": { "type": "date", "pattern": "d MMMM yyyy" } }] }]
+            },
+            {
+              "rowspan": 2,
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "small",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "barcode": {
+                        "kind": "qr",
+                        "content": [{ "text": "https://lanternprint.example/check/" }, { "variable": "number" }],
+                        "width": 60,
+                        "height": 60,
+                        "color": "#1F3A5F",
+                        "alt": "Link to check whether this certificate is real"
+                      }
+                    }
+                  ]
+                },
+                { "type": "paragraph", "style": "small", "content": [{ "variable": "number" }] }
+              ]
+            },
+            { "verticalAlign": "bottom", "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "variable": "teacher" }] }] }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "borders": { "top": { "color": "#5F6B7A", "width": 0.75 } },
+              "content": [{ "type": "paragraph", "style": "small", "content": [{ "text": "Place and date" }] }]
+            },
+            {
+              "borders": { "top": { "color": "#5F6B7A", "width": 0.75 } },
+              "content": [{ "type": "paragraph", "style": "small", "content": [{ "text": "Teacher" }] }]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": []
+}

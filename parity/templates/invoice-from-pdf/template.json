@@ -1,0 +1,1193 @@
+{
+ "format": "pdf-template",
+ "version": 5,
+ "title": "Invoice 2026-118",
+ "language": "en",
+ "page": {
+  "width": 594.96,
+  "height": 841.92,
+  "margins": { "top": 72, "right": 72, "bottom": 72, "left": 72 },
+  "headerDistance": 36,
+  "footerDistance": 36
+ },
+ "fallbackFonts": [ "Template Symbols" ],
+ "inputs": [
+  { "name": "invoice.number", "type": "text" },
+  { "name": "invoice.date", "type": "date" },
+  { "name": "customer.name", "type": "text" },
+  {
+   "name": "items",
+   "type": "list",
+   "fields": [
+    { "name": "description", "type": "text" },
+    { "name": "quantity", "type": "text" },
+    { "name": "price", "type": "number" },
+    { "name": "amount", "type": "number" }
+   ]
+  },
+  { "name": "total", "type": "number" }
+ ],
+ "sample": {
+  "invoice": { "number": "2026-118", "date": "2026-12-04" },
+  "customer": { "name": "Harbour Books Ltd" },
+  "items": [
+   { "description": "Oak shelves, oiled, 240 × 30 cm", "quantity": "12", "price": 86, "amount": 1032 },
+   {
+    "description": "Reading bench with a drawer below the seat and a back that folds down",
+    "quantity": "2",
+    "price": 340,
+    "amount": 680
+   },
+   { "description": "Fitting, two days", "quantity": "2", "price": 420, "amount": 840 }
+  ],
+  "total": 3062.4
+ },
+ "styles": {
+  "normal": {
+   "name": "Normal",
+   "role": "paragraph",
+   "font": "Carlito",
+   "color": "#000000",
+   "size": 11,
+   "lineSpacing": 1.08,
+   "spaceAfter": 8
+  },
+  "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Carlito", "color": "#000000", "size": 11, "lineSpacing": 1 },
+  "title": {
+   "name": "Title",
+   "role": "heading1",
+   "font": "Carlito",
+   "color": "#1F3A5F",
+   "bold": true,
+   "lineSpacing": 1,
+   "keepWithNext": true,
+   "size": 26,
+   "spaceAfter": 10
+  },
+  "heading1": {
+   "name": "Heading 1",
+   "role": "heading1",
+   "font": "Carlito",
+   "color": "#1F3A5F",
+   "bold": true,
+   "lineSpacing": 1.08,
+   "keepWithNext": true,
+   "size": 18,
+   "spaceBefore": 16,
+   "spaceAfter": 6
+  },
+  "heading2": {
+   "name": "Heading 2",
+   "role": "heading2",
+   "font": "Carlito",
+   "color": "#1F3A5F",
+   "bold": true,
+   "lineSpacing": 1.08,
+   "keepWithNext": true,
+   "size": 14,
+   "spaceBefore": 12,
+   "spaceAfter": 4
+  },
+  "heading3": {
+   "name": "Heading 3",
+   "role": "heading3",
+   "font": "Carlito",
+   "color": "#1F3A5F",
+   "bold": true,
+   "lineSpacing": 1.08,
+   "keepWithNext": true,
+   "size": 12,
+   "spaceBefore": 10,
+   "spaceAfter": 4
+  },
+  "headerFooter": {
+   "name": "Header and footer",
+   "role": "paragraph",
+   "font": "Carlito",
+   "color": "#5F6B7A",
+   "size": 9,
+   "lineSpacing": 1
+  },
+  "pdf": { "name": "Text from a PDF", "role": "paragraph", "font": "Carlito", "color": "#000000", "size": 11, "lineSpacing": 1 }
+ },
+ "fontSubstitutes": { "Lato (from PDF)": "Liberation Sans" },
+ "header": [],
+ "body": [
+  {
+   "type": "pdf-page",
+   "source": "pdf/098fd1d4246227cc.pdf",
+   "page": 0,
+   "width": 594.96,
+   "height": 841.92,
+   "objects": [
+    {
+     "type": "shape",
+     "shape": "rectangle",
+     "width": 200,
+     "height": 18,
+     "padding": { "x": 0, "y": 0 },
+     "placement": { "wrap": "front", "x": 262, "y": 52, "origin": "page" },
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "content": [
+        { "text": "Copy for our files", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "barcode",
+     "kind": "qr",
+     "content": [
+      { "variable": "invoice.number" }
+     ],
+     "width": 56,
+     "height": 56,
+     "placement": { "wrap": "front", "x": 485, "y": 505 }
+    },
+    {
+     "type": "shape",
+     "shape": "rounded-rectangle",
+     "width": 380,
+     "height": 44,
+     "fill": "#FFF6DA",
+     "placement": { "wrap": "behind", "x": 38, "y": 506 },
+     "content": [
+      { "type": "paragraph" }
+     ]
+    }
+   ],
+   "top": 51,
+   "bottom": 784.5,
+   "shapes": [
+    {
+     "x": 48,
+     "y": 51,
+     "width": 25.5,
+     "height": 25.5,
+     "pieces": [ 5 ],
+     "rigid": true
+    },
+    {
+     "x": 48,
+     "y": 784.5,
+     "width": 498.75,
+     "height": 0.75,
+     "pieces": [ 47 ],
+     "repeat": true
+    }
+   ],
+   "frames": [
+    {
+     "x": 78.6,
+     "y": 51.84,
+     "width": 468.47,
+     "height": 34.95,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "align": "end",
+       "lineHeight": 10.2,
+       "indent": { "start": 128.13 },
+       "content": [
+        { "text": "Unit 4, Mill Lane", "font": "Lato (from PDF)", "size": 8.5, "color": "#5B6670" }
+       ],
+       "original": {
+        "height": 10.2,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 7 ],
+          "to": 17,
+          "width": 60.11,
+          "x": 408.36,
+          "y": 60
+         }
+        ],
+        "y": 51.84
+       }
+      },
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "align": "end",
+       "lineHeight": 10.2,
+       "spaceBefore": 1.8,
+       "indent": { "start": 128.13 },
+       "content": [
+        { "text": "Skipton BD23 1LP", "font": "Lato (from PDF)", "size": 8.5, "color": "#5B6670" }
+       ],
+       "original": {
+        "height": 10.2,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 8 ],
+          "to": 16,
+          "width": 67.95,
+          "x": 400.52,
+          "y": 72
+         }
+        ],
+        "y": 63.84
+       }
+      },
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "align": "end",
+       "lineHeight": 10.2,
+       "spaceBefore": 2.55,
+       "content": [
+        { "text": "hello@northfold.example", "font": "Lato (from PDF)", "size": 8.5, "color": "#5B6670" }
+       ],
+       "original": {
+        "height": 10.2,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 9 ],
+          "to": 23,
+          "width": 93.39,
+          "x": 375.08,
+          "y": 84.75
+         }
+        ],
+        "y": 76.59
+       }
+      }
+     ]
+    },
+    {
+     "x": 82.18,
+     "y": 55.35,
+     "width": 387.94,
+     "height": 18,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 18,
+       "content": [
+        { "text": "Northfold Joinery", "font": "Lato (from PDF)", "size": 15, "color": "#8A4B1F", "bold": true }
+       ],
+       "original": {
+        "height": 18,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 6 ],
+          "to": 17,
+          "width": 119.44,
+          "x": 0,
+          "y": 69.75
+         }
+        ],
+        "y": 55.35
+       }
+      }
+     ]
+    },
+    {
+     "x": 48.19,
+     "y": 128.13,
+     "width": 498.88,
+     "height": 93.27,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 26.4,
+       "content": [
+        { "text": "Invoice", "font": "Lato (from PDF)", "size": 22, "color": "#28323C", "bold": true }
+       ],
+       "original": {
+        "height": 26.4,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 10 ],
+          "to": 7,
+          "width": 71.1,
+          "x": 0,
+          "y": 149.25
+         }
+        ],
+        "y": 128.13
+       }
+      },
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 9.59,
+       "spaceBefore": 14.8,
+       "indent": { "end": 183.53 },
+       "content": [
+        { "text": "BILLED TO", "font": "Lato (from PDF)", "size": 7.99, "color": "#8A4B1F", "bold": true }
+       ],
+       "original": {
+        "height": 9.59,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 11 ],
+          "to": 9,
+          "width": 42.75,
+          "x": 0,
+          "y": 177
+         }
+        ],
+        "y": 169.33
+       }
+      },
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 12,
+       "spaceBefore": 1.98,
+       "indent": { "end": 184.74 },
+       "content": [
+        { "variable": "customer.name", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+       ],
+       "original": { "height": 12, "y": 180.9 }
+      },
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 12,
+       "spaceBefore": 2.25,
+       "indent": { "end": 184.74 },
+       "content": [
+        { "text": "14 Quay Street", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+       ],
+       "original": {
+        "height": 12,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 13 ],
+          "to": 14,
+          "width": 66.27,
+          "x": 0,
+          "y": 204.75
+         }
+        ],
+        "y": 195.15
+       }
+      },
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 12,
+       "spaceBefore": 2.25,
+       "indent": { "end": 184.74 },
+       "content": [
+        { "text": "Whitby YO21 3PU", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+       ],
+       "original": {
+        "height": 12,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 14 ],
+          "to": 15,
+          "width": 81.13,
+          "x": 0,
+          "y": 219
+         }
+        ],
+        "y": 209.4
+       }
+      }
+     ]
+    },
+    {
+     "x": 368.33,
+     "y": 168.73,
+     "width": 181.74,
+     "height": 43.5,
+     "content": [
+      {
+       "type": "table",
+       "columns": [ 85.37, 96.37 ],
+       "cellPadding": { "x": 0, "y": 0 },
+       "original": { "height": 43.5, "y": 168.73 },
+       "rows": [
+        {
+         "height": 14.25,
+         "original": { "height": 14.62, "y": 168.73 },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 0.17,
+             "spaceAfter": 2.45,
+             "indent": { "end": 3, "start": 3 },
+             "content": [
+              { "text": "Invoice number", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 15 ],
+                "to": 14,
+                "width": 67.58,
+                "x": 3,
+                "y": 178.5
+               }
+              ],
+              "y": 168.9
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 0.17,
+             "spaceAfter": 2.45,
+             "indent": { "end": 3, "start": 3.01 },
+             "content": [
+              { "variable": "invoice.number", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": { "height": 12, "y": 168.9 }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "height": 14.25,
+         "original": { "height": 14.63, "y": 183.35 },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 0.55,
+             "spaceAfter": 2.08,
+             "indent": { "end": 3, "start": 3 },
+             "content": [
+              { "text": "Date", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 17 ],
+                "to": 4,
+                "width": 21.56,
+                "x": 3,
+                "y": 193.5
+               }
+              ],
+              "y": 183.9
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 0.55,
+             "spaceAfter": 2.08,
+             "indent": { "end": 3, "start": 3.01 },
+             "content": [
+              {
+               "variable": "invoice.date",
+               "format": { "type": "date", "pattern": "d MMMM yyyy" },
+               "font": "Lato (from PDF)",
+               "size": 10,
+               "color": "#28323C"
+              }
+             ],
+             "original": { "height": 12, "y": 183.9 }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "height": 14.25,
+         "original": { "height": 14.25, "y": 197.98 },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 0.17,
+             "spaceAfter": 2.08,
+             "indent": { "end": 3, "start": 3 },
+             "content": [
+              { "text": "Due", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 19 ],
+                "to": 3,
+                "width": 18.32,
+                "x": 3,
+                "y": 207.75
+               }
+              ],
+              "y": 198.15
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 0.17,
+             "spaceAfter": 2.08,
+             "indent": { "end": 3, "start": 3 },
+             "content": [
+              { "text": "3 January 2027", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 20 ],
+                "to": 14,
+                "width": 67.68,
+                "x": 25.69,
+                "y": 207.75
+               }
+              ],
+              "y": 198.15
+             }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "x": 48.19,
+     "y": 248.1,
+     "width": 355.33,
+     "height": 28.5,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 14.25,
+       "content": [
+        {
+         "text": "Thank you for asking us to fit the new shelves in your shop. This invoice covers the work that we finished this week, as agreed in our offer from October.",
+         "font": "Lato (from PDF)",
+         "size": 10,
+         "color": "#28323C"
+        }
+       ],
+       "original": {
+        "height": 28.5,
+        "y": 248.1,
+        "lines": [
+         {
+          "from": 0,
+          "to": 85,
+          "width": 352.83,
+          "x": 0,
+          "y": 259.5,
+          "pieces": [ 21 ]
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "x": 48,
+     "y": 297.75,
+     "width": 498.75,
+     "height": 104.25,
+     "content": [
+      {
+       "type": "table",
+       "columns": [ 331.96, 64.91, 47.7, 54.18 ],
+       "headerRows": 1,
+       "cellPadding": { "x": 0, "y": 0 },
+       "original": { "y": 297.75, "height": 104.25 },
+       "rows": [
+        {
+         "height": 25.5,
+         "original": {
+          "height": 25.5,
+          "shapes": [ 0 ],
+          "y": 297.75
+         },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 6.15,
+             "spaceAfter": 7.35,
+             "indent": { "end": 5, "start": 7.27 },
+             "content": [
+              { "text": "Description", "font": "Lato (from PDF)", "size": 10, "color": "#FFFFFF", "bold": true }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 23 ],
+                "to": 11,
+                "width": 52.34,
+                "x": 7.27,
+                "y": 313.5
+               }
+              ],
+              "y": 303.9
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.15,
+             "spaceAfter": 7.35,
+             "indent": { "end": 8.2, "start": 5 },
+             "content": [
+              { "text": "Quantity", "font": "Lato (from PDF)", "size": 10, "color": "#FFFFFF", "bold": true }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 24 ],
+                "to": 8,
+                "width": 40.37,
+                "x": 16.34,
+                "y": 313.5
+               }
+              ],
+              "y": 303.9
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.15,
+             "spaceAfter": 7.35,
+             "indent": { "end": 8.4, "start": 5 },
+             "content": [
+              { "text": "Price", "font": "Lato (from PDF)", "size": 10, "color": "#FFFFFF", "bold": true }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 25 ],
+                "to": 5,
+                "width": 23.15,
+                "x": 16.15,
+                "y": 313.5
+               }
+              ],
+              "y": 303.9
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.15,
+             "spaceAfter": 7.35,
+             "indent": { "end": 6.75, "start": 5 },
+             "content": [
+              { "text": "Amount", "font": "Lato (from PDF)", "size": 10, "color": "#FFFFFF", "bold": true }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 26 ],
+                "to": 6,
+                "width": 36.43,
+                "x": 11,
+                "y": 313.5
+               }
+              ],
+              "y": 303.9
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "repeat": "items",
+         "height": 26.25,
+         "original": {
+          "height": 26.25,
+          "shapes": [ 1 ],
+          "y": 323.25
+         },
+         "alternate": {
+          "height": 27,
+          "shapes": [ 2 ],
+          "y": 349.5
+         },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 6.9,
+             "spaceAfter": 7.35,
+             "indent": { "end": 5, "start": 7.27 },
+             "content": [
+              { "variable": "items.description", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": { "height": 12, "y": 330.15 }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.9,
+             "spaceAfter": 7.35,
+             "indent": { "end": 8.2, "start": 5 },
+             "content": [
+              { "variable": "items.quantity", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": { "height": 12, "y": 330.15 }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.9,
+             "spaceAfter": 7.35,
+             "indent": { "end": 8.4, "start": 5 },
+             "content": [
+              {
+               "variable": "items.price",
+               "format": { "type": "number", "decimals": 2, "groupMark": "," },
+               "font": "Lato (from PDF)",
+               "size": 10,
+               "color": "#28323C"
+              }
+             ],
+             "original": { "height": 12, "y": 330.15 }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.9,
+             "spaceAfter": 7.35,
+             "indent": { "end": 6.76, "start": 5 },
+             "content": [
+              {
+               "variable": "items.amount",
+               "format": { "type": "number", "decimals": 2, "groupMark": "," },
+               "font": "Lato (from PDF)",
+               "size": 10,
+               "color": "#28323C"
+              }
+             ],
+             "original": { "height": 12, "y": 330.15 }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "x": 348.75,
+     "y": 418,
+     "width": 198,
+     "height": 68,
+     "content": [
+      {
+       "type": "table",
+       "columns": [ 96.34, 101.66 ],
+       "cellPadding": { "x": 0, "y": 0 },
+       "original": { "height": 68, "y": 418 },
+       "rows": [
+        {
+         "height": 19.97,
+         "original": { "height": 19.98, "y": 418 },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 2.9,
+             "spaceAfter": 5.08,
+             "indent": { "end": 5, "start": 6.98 },
+             "content": [
+              { "text": "Subtotal", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 39 ],
+                "to": 8,
+                "width": 37.09,
+                "x": 6.98,
+                "y": 430.5
+               }
+              ],
+              "y": 420.9
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 2.9,
+             "spaceAfter": 5.08,
+             "indent": { "end": 6.76, "start": 5 },
+             "content": [
+              { "text": "2,552.00", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 40 ],
+                "to": 8,
+                "width": 39.03,
+                "x": 55.87,
+                "y": 430.5
+               }
+              ],
+              "y": 420.9
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "height": 22.52,
+         "original": { "height": 22.52, "y": 437.98 },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 3.17,
+             "spaceAfter": 5.08,
+             "indent": { "end": 5, "start": 6.98 },
+             "content": [
+              { "text": "VAT 20%", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 41 ],
+                "to": 7,
+                "width": 39.54,
+                "x": 6.98,
+                "y": 450.75
+               }
+              ],
+              "y": 441.15
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 3.17,
+             "spaceAfter": 5.08,
+             "indent": { "end": 6.75, "start": 5 },
+             "content": [
+              { "text": "510.40", "font": "Lato (from PDF)", "size": 10, "color": "#28323C" }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 42 ],
+                "to": 6,
+                "width": 31.11,
+                "x": 63.8,
+                "y": 450.75
+               }
+              ],
+              "y": 441.15
+             }
+            }
+           ]
+          }
+         ]
+        },
+        {
+         "height": 19.97,
+         "original": {
+          "height": 25.5,
+          "shapes": [ 4 ],
+          "y": 460.5
+         },
+         "cells": [
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "lineHeight": 12,
+             "spaceBefore": 6.15,
+             "spaceAfter": 7.35,
+             "indent": { "end": 5, "start": 6.98 },
+             "content": [
+              { "text": "Total", "font": "Lato (from PDF)", "size": 10, "color": "#28323C", "bold": true }
+             ],
+             "original": {
+              "height": 12,
+              "lines": [
+               {
+                "from": 0,
+                "pieces": [ 43 ],
+                "to": 5,
+                "width": 22.42,
+                "x": 6.98,
+                "y": 476.25
+               }
+              ],
+              "y": 466.65
+             }
+            }
+           ]
+          },
+          {
+           "content": [
+            {
+             "type": "paragraph",
+             "style": "pdf",
+             "align": "end",
+             "lineHeight": 12,
+             "spaceBefore": 6.15,
+             "spaceAfter": 7.35,
+             "indent": { "end": 6.76, "start": 5 },
+             "content": [
+              {
+               "variable": "total",
+               "format": { "type": "number", "decimals": 2, "groupMark": ",", "prefix": "£" },
+               "font": "Lato (from PDF)",
+               "size": 10,
+               "color": "#28323C",
+               "bold": true
+              }
+             ],
+             "original": { "height": 12, "y": 466.65 }
+            }
+           ]
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "x": 48.19,
+     "y": 513.6,
+     "width": 355.8,
+     "height": 28.5,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 14.25,
+       "content": [
+        {
+         "text": "Please pay within 30 days and mention the invoice number. If something isn’t right with the shelves, tell us, and we’ll come by.",
+         "font": "Lato (from PDF)",
+         "size": 10,
+         "color": "#28323C"
+        }
+       ],
+       "original": {
+        "height": 28.5,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 45 ],
+          "to": 83,
+          "width": 353.3,
+          "x": 0,
+          "y": 525
+         },
+         {
+          "from": 83,
+          "pieces": [ 46 ],
+          "to": 128,
+          "width": 181.53,
+          "x": 0,
+          "y": 539.25
+         }
+        ],
+        "y": 513.6
+       }
+      }
+     ]
+    },
+    {
+     "x": 48.19,
+     "y": 794.83,
+     "width": 354.08,
+     "height": 9.59,
+     "repeat": true,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "lineHeight": 9.59,
+       "content": [
+        { "text": "Northfold Joinery Ltd, registered in England", "font": "Lato (from PDF)", "size": 7.99, "color": "#5B6670" }
+       ],
+       "original": {
+        "height": 9.59,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 48 ],
+          "to": 44,
+          "width": 152.45,
+          "x": 0,
+          "y": 802.5
+         }
+        ],
+        "y": 794.83
+       }
+      }
+     ]
+    },
+    {
+     "x": 205.44,
+     "y": 794.83,
+     "width": 341.63,
+     "height": 9.59,
+     "repeat": true,
+     "content": [
+      {
+       "type": "paragraph",
+       "style": "pdf",
+       "align": "end",
+       "lineHeight": 9.59,
+       "content": [
+        { "text": "Account 1200 4471, sort code 00-00-00", "font": "Lato (from PDF)", "size": 7.99, "color": "#5B6670" }
+       ],
+       "original": {
+        "height": 9.59,
+        "lines": [
+         {
+          "from": 0,
+          "pieces": [ 49 ],
+          "to": 37,
+          "width": 140.01,
+          "x": 201.62,
+          "y": 802.5
+         }
+        ],
+        "y": 794.83
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "footer": []
+}

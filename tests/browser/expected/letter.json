@@ -1,0 +1,577 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Offer",
+  "language": "en-US",
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "margins": {
+      "top": 72,
+      "right": 72,
+      "bottom": 72,
+      "left": 72
+    },
+    "headerDistance": 36,
+    "footerDistance": 36
+  },
+  "fallbackFonts": [
+    "Template Symbols"
+  ],
+  "inputs": [
+    {
+      "name": "recipient.name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "recipient.address",
+      "type": "text"
+    },
+    {
+      "name": "date",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "offers",
+      "type": "list",
+      "fields": [
+        {
+          "name": "what",
+          "type": "text"
+        },
+        {
+          "name": "price",
+          "type": "number"
+        }
+      ]
+    }
+  ],
+  "sample": {
+    "recipient": {
+      "name": "Aoife Brennan",
+      "address": "Harbour Festival\n2 Pier Road, Kinsale"
+    },
+    "date": "23 December 2026",
+    "offers": [
+      {
+        "what": "Posters",
+        "price": "412.50"
+      }
+    ]
+  },
+  "styles": {
+    "normal": {
+      "name": "Normal",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#000000",
+      "size": 11,
+      "lineSpacing": 1.08,
+      "spaceAfter": 8
+    },
+    "noSpacing": {
+      "name": "No spacing",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#000000",
+      "size": 11,
+      "lineSpacing": 1
+    },
+    "title": {
+      "name": "Title",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1,
+      "keepWithNext": true,
+      "size": 26,
+      "spaceAfter": 10
+    },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 18,
+      "spaceBefore": 16,
+      "spaceAfter": 6
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 14,
+      "spaceBefore": 12,
+      "spaceAfter": 4
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "lineSpacing": 1.08,
+      "keepWithNext": true,
+      "size": 12,
+      "spaceBefore": 10,
+      "spaceAfter": 4
+    },
+    "headerFooter": {
+      "name": "Header and footer",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#5F6B7A",
+      "size": 9,
+      "lineSpacing": 1
+    }
+  },
+  "header": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "center",
+      "content": [
+        {
+          "text": "Page "
+        },
+        {
+          "field": "page-number"
+        },
+        {
+          "text": " of "
+        },
+        {
+          "field": "page-count"
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "style": "noSpacing",
+      "content": [
+        {
+          "variable": "recipient.name"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "noSpacing",
+      "content": [
+        {
+          "variable": "recipient.address"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "noSpacing",
+      "align": "end",
+      "content": [
+        {
+          "text": "Cork, "
+        },
+        {
+          "variable": "date"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Our offer"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Dear "
+        },
+        {
+          "variable": "recipient.name"
+        },
+        {
+          "text": ","
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "width": 141.73,
+      "height": 94.49,
+      "source": "images/8c3488f401ae71b1.jpg",
+      "alt": "Green hills under a pale sun",
+      "placement": {
+        "wrap": "square",
+        "x": 309.75,
+        "y": 0
+      }
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "thank you for visiting our workshop last week. This letter says what we suggest, what it costs, and what happens next."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "You also find a first draft of the poster here. It is only meant to show the mood: the hills behind the harbour in the early morning, in quiet colours, with enough room in the sky for the name of the festival and its dates. Our designers are looking forward to hearing what you think of it."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "What we suggest"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "bullet",
+        "level": 0
+      },
+      "content": [
+        {
+          "text": "Posters",
+          "bold": true
+        },
+        {
+          "text": " for shop windows"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "bullet",
+        "level": 0
+      },
+      "content": [
+        {
+          "text": "A programme with"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "bullet",
+        "level": 1
+      },
+      "content": [
+        {
+          "text": "a map and"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "bullet",
+        "level": 1
+      },
+      "content": [
+        {
+          "text": "all concerts"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "bullet",
+        "level": 0
+      },
+      "content": [
+        {
+          "text": "Banners"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "What it costs"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        2,
+        1
+      ],
+      "headerRows": 1,
+      "borders": "grid",
+      "borderColor": "#BFC7D1",
+      "spaceAfter": 8,
+      "rows": [
+        {
+          "cells": [
+            {
+              "background": "#EDF1F5",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "text": "What",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "background": "#EDF1F5",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "text": "Price",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": "offers",
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "variable": "offers.what"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "align": "end",
+                  "content": [
+                    {
+                      "variable": "offers.price"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "These prices are for the numbers that we talked about. If you need more, each further poster costs 0.90 EUR, as long as you tell us before we start to print. The offer is good until the end of January."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "We are a small company with nine people. Everything is printed in our own workshop, so we see every sheet before it leaves the house. If something isn’t right, we print it again without asking for more money."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "The paper comes from forests that are looked after well, and the inks are made from vegetable oil. Since last spring, our machines have been running on electricity from the panels on our own roof whenever the sun shines, and yes, that happens in Cork as well."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "We have printed for the harbour before: the boards on the new pier, the maps for visitors and the menus of three restaurants. You can see all of it in our workshop, together with the paper that we would use for the festival."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "If you like, we also take care of putting up the posters. Two of us go through the town with a ladder and glue, ask in the shops, and send you a list of all places afterwards. That takes a day and costs 180 EUR."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "For the banners, we need your permission to use the lamp posts at both ends of the quay. The harbour office usually answers within a week, so it would be good to ask soon. We can also write to them for you."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Here is what happens next:"
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "width": 200,
+      "height": 36,
+      "fill": "#FFF7CC",
+      "border": {
+        "color": "#BFC7D1",
+        "width": 0.75
+      },
+      "placement": {
+        "wrap": "square",
+        "x": 236.28,
+        "y": 9.54
+      },
+      "content": [
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "text": "Any questions?",
+              "bold": true
+            }
+          ]
+        },
+        {
+          "type": "paragraph",
+          "content": [
+            {
+              "text": "Call 021 555 0142."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "number",
+        "level": 0
+      },
+      "content": [
+        {
+          "text": "You send us your changes."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "list": {
+        "type": "number",
+        "level": 0
+      },
+      "content": [
+        {
+          "text": "We print."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Kind regards,"
+        }
+      ]
+    }
+  ],
+  "footer": [],
+  "firstPage": {
+    "header": [
+      {
+        "type": "image",
+        "width": 39.69,
+        "height": 39.69,
+        "source": "images/43f0c3fedb448923.png",
+        "placement": {
+          "wrap": "square",
+          "x": 0,
+          "y": 0
+        }
+      },
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "content": [
+          {
+            "text": "Lantern Print Studio",
+            "size": 16,
+            "color": "#1F3A5F",
+            "bold": true
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "content": [
+          {
+            "text": "3 Mill Lane, Cork",
+            "size": 16,
+            "color": "#1F3A5F",
+            "bold": true
+          }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "style": "headerFooter"
+      },
+      {
+        "type": "paragraph",
+        "style": "headerFooter"
+      }
+    ],
+    "footer": []
+  }
+}

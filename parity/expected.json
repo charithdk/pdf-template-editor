@@ -1,0 +1,920 @@
+{
+  "invoice": {
+    "sha256": "7bd983c2ec2d4c95d4ba593ac563206085a33bc7fc3731b2d4f51e5d9f276e72"
+  },
+  "invoice-1000-rows": {
+    "sha256": "c35ebc46ab3de23d2a601ab103599af60869af0fc7e2c072249cf56c5b21281e"
+  },
+  "readme": {
+    "sha256": "2de843bbe26bdfc489cdfaf5f629df32d9fbf001679a95f1df3f9b55985b6e96"
+  },
+  "languages": {
+    "sha256": "9d1a42de32e940a164f89d1a0447c4e3d3cf98d50b30c2c689d49e0d0e3c14dc"
+  },
+  "report": {
+    "sha256": "52fee60d2d8e6acc078bd0ae7922bc90ca768be2e884b7aeec1b644b7a96dfb9"
+  },
+  "features": {
+    "sha256": "90c6e1b063418a753fd63688a9ce1f4effce33a720c077a04a31758772b3fe89"
+  },
+  "letter": {
+    "sha256": "15f35f14570f823a6f122c2766fd5e5e1cc3ba0684a80f6376fc09dce4cb2c38"
+  },
+  "certificate": {
+    "sha256": "c294d289ca084898e6ddeec240f6c3b1d1b434f6c9fed19de37fc6d57983730d"
+  },
+  "codes": {
+    "sha256": "65a7ab56c0ebb8b37cc75ef57bef4ee3ed4743555689fe533287f224071c26e5"
+  },
+  "orders": {
+    "sha256": "eef40c6ce3a7da62f3c7cbbcc1d37327646a93728a946b1622598e109ff3e04a"
+  },
+  "orders-many": {
+    "sha256": "fddb4684dc54c6b5bfab67f67cbd172acf110b6c0710cd3cb671747b942b6148"
+  },
+  "values": {
+    "sha256": "9e93bfe0a62515280029c8650911aa80226923ed3017dd50ffdd07cd29d7b641"
+  },
+  "copying": {
+    "sha256": "c18866bc7731dd0ee1d1721d2d0aa1f333157b383ffab9b6ec4f13e433e9f110"
+  },
+  "form": {
+    "sha256": "ff1b10f865e2b085ef7178df2435246203f0bcf05b63a17e32fb5b9f90287968"
+  },
+  "form-new-member": {
+    "sha256": "4230760c97daa839e37b5da9e0f08b0f0a04eb7acdb200e26f94e5d474eac09a"
+  },
+  "manual": {
+    "sha256": "82a94041a7bde18e0e91b9c4a3f5f2ef81040c55af68b4ba29294b543385f000"
+  },
+  "sales": {
+    "sha256": "e4c1172c3426b778e8a4caaf58c125b2ec69147e7e06833b642485b5179b1ef9"
+  },
+  "sales-next-year": {
+    "sha256": "e95472a06706923fa94ab6c294c1d09c3b7d5766cf1fdfc164549b568df7f76d"
+  },
+  "sales-nested-chart": {
+    "sha256": "408dc119a920f68f427eb00f10add6b12436b155badf245298f648368df56c85"
+  },
+  "plain": {
+    "sha256": "b947b79451c0fc18780adb9c182e1e00d523c524d794ff8d26ac919c7d6f4834"
+  },
+  "numbers": {
+    "sha256": "124b8d5b9cd7d223e516311fb95482cd6d1408f0fff3efb595f3f11bb0c1bd39"
+  },
+  "unusual-text": {
+    "sha256": "54cbc3b56a04b02e2d0413b6f9d7e4d227bafdde0d561a58a30bf53a5fe08341"
+  },
+  "pdf-2.0": {
+    "sha256": "85dd175f2868d8266e69fb2f2e4032256ab57cc106cfa1d11da6a81c57c6eb0d"
+  },
+  "invoice-a3a-ua1": {
+    "sha256": "bdadfafb53cd31d0ad681ff0d7d60b974c8c497e9958c185311d403bf1b0f6d4"
+  },
+  "invoice-a4-ua2": {
+    "sha256": "db040258ecd2713168f74e41f043ce9d1d76a7008f0359790f299c18e10b9ede"
+  },
+  "invoice-a4f-ua2": {
+    "sha256": "6bebdccacbeae143dbe371883f49a47da2612dbe7c018a9fb516f23eb12acd5a"
+  },
+  "languages-a3a-ua1": {
+    "sha256": "9db09864fdaa6a2a2889a027026a9bd11810f663433e0a9b5f2d11b7c417c75d"
+  },
+  "languages-a4-ua2": {
+    "sha256": "9a68d7c738fcf14a41c56e3c51283e5f0cf5945a6809accf05e767199381347c"
+  },
+  "languages-a4f-ua2": {
+    "sha256": "28cbf879c2c450739906fc73625c8142cedd98ac43cd51fd4995668f7ae22ec4"
+  },
+  "report-a3a-ua1": {
+    "sha256": "3ad8796782df7ab7c1de143d374ded0380ae890dbe8c6eb60e6e19f96576b9ba"
+  },
+  "report-a4-ua2": {
+    "sha256": "3ce437c0f0f786f3d0a46471f06d605452121f6662e28e091c909c08c8d349fc"
+  },
+  "report-a4f-ua2": {
+    "sha256": "41a9d29789fc3ce92b7b4eacbe02b7ae380c023f1ae84a2d9f2fa5eb23680598"
+  },
+  "features-a3a-ua1": {
+    "sha256": "fc20aed77640d6105c3d0026ab33c73790f91bf28cc0e23c1693f2eff070c289"
+  },
+  "features-a4-ua2": {
+    "sha256": "32cc2a75b7dceaf627257479acc2fbbd3527007d07cc49f71e55f57c99765eab"
+  },
+  "features-a4f-ua2": {
+    "sha256": "0b1cab694f5c0368eef0fa21a44dfcb2cc961147638ebfc0612216fdc95d15fa"
+  },
+  "letter-a3a-ua1": {
+    "sha256": "c5d053428ca095acafee07d841cb2ab954d441fbfdc07e11b40d889ae4cfd6d2"
+  },
+  "letter-a4-ua2": {
+    "sha256": "0dbf7324478e66b9a3187bdea81af0799f5fa232dbdcdb0cb9f709eed60e13f5"
+  },
+  "certificate-a3a-ua1": {
+    "sha256": "272daa6a0a3d89a29ee2794ffbdd4cdb3e553ae9658593816e77bf94097de166"
+  },
+  "certificate-a4-ua2": {
+    "sha256": "aa8d3c93a3636993a33019fc899b8f631593de9588f9dfcfbf77702efc4514ab"
+  },
+  "codes-a3a-ua1": {
+    "sha256": "299d6a11129a9403f0c47375ace876fb02948dd095a60f296a5c61dd4d684421"
+  },
+  "codes-a4-ua2": {
+    "sha256": "127d4db066ea4fd1f1754ebcd1bf5114c543a433c1ea4efaa69063a18d0a9dfa"
+  },
+  "orders-a3a-ua1": {
+    "sha256": "e06fe0e5c38282e1b1e5d60f4295c84e1e20fa2988fa932ad37e587343c48d52"
+  },
+  "orders-a4-ua2": {
+    "sha256": "1467753b15477508ec618e37d24978e6f64c81f6721b62dba5e01a70e4955008"
+  },
+  "values-a3a-ua1": {
+    "sha256": "0e01a8c5a1b3d939446107849f4c6c249b603c8ce9e8d75bb52eaa3c3c19337d"
+  },
+  "values-a4-ua2": {
+    "sha256": "b9cd1aa93e8cd2b3d43b4ed0a559a64a3255a1524a8c46af54565c4958802c03"
+  },
+  "copying-a3a-ua1": {
+    "sha256": "b2db66bb73adcb3f1eb47075f8dd7b4930c5dc01d347829a985a2b6786a41263"
+  },
+  "copying-a4-ua2": {
+    "sha256": "6d03194d1fc794e759c2ea1c432e7390491cb1c5f25521e2bf7ed3b5adec4491"
+  },
+  "form-a3a-ua1": {
+    "sha256": "a9525064d94493bfacf3674abb6cd6c25847ffcfd0fd3737c239722296de6dc1"
+  },
+  "form-a4-ua2": {
+    "sha256": "a0a84a1b5ef8b0785479a05b5cede32e253ab3d602537334a512b6010e2e37a6"
+  },
+  "form-a4f-ua2": {
+    "sha256": "8d9939d1177197a3824cd860e778e304a7ee0e9bd3801a4252f9c4d80ccbc481"
+  },
+  "manual-a3a-ua1": {
+    "sha256": "f9b61132b6d551dd6ea64e3ec70ee368c5275f602ef24eef012e0db6d5f2f1a2"
+  },
+  "manual-a4f-ua2": {
+    "sha256": "529cb20be6f6554e0e74f7d78d0eaa678599ab36dde972fb34b7e7d6a5fa640e"
+  },
+  "sales-a3a-ua1": {
+    "sha256": "73a860afccfffc93e8cfa18af572f7c834031351e9d955817452a5701c19246c"
+  },
+  "sales-a4-ua2": {
+    "sha256": "14104d9833d514bcb92422decd6f10e69db2997b35ff55b3db33a33753dba43a"
+  },
+  "invoice-with-data-a3a-ua1": {
+    "sha256": "65cd8b44384c5909d86f0f54064de3e35725d7095e367fd7a391c42034fcaac8"
+  },
+  "invoice-with-data-a4f-ua2": {
+    "sha256": "e436ac32779aaa66194f67239000e9e427a5e3dd9718068cf4378c0877205ef6"
+  },
+  "invoice-from-pdf": {
+    "sha256": "d0fc71cc1b038cf6681ffbaeebfa806158d8ad7df2beee6ee9a08d80ec8a94b7"
+  },
+  "invoice-from-pdf-25-rows": {
+    "sha256": "28ac6de35cd773f6c5df6ea6ad9838b36f790c02d5ab0c0a3ab5b27507c55d52"
+  },
+  "invoice-from-pdf-1000-rows": {
+    "sha256": "8bdc39f1836193bd51972f41dc89be6298309bc106decc513f892ab007d98fae"
+  },
+  "invoice-from-pdf-2.0": {
+    "sha256": "7abfde1fc8f4c1df24d8f12e5ad1090f66e97a69ccc7cef5d1739582cddfb19d"
+  },
+  "invoice-from-pdf-a3a": {
+    "error": {
+      "code": "invalid-options",
+      "message": "A PDF with pages of an existing PDF can't claim to follow PDF/A or PDF/UA.",
+      "problems": []
+    }
+  },
+  "invoices-from-pdf": {
+    "sha256": "b95ebe6608c0b6719e27d1f646cf4e79e8b56d0d386e9906e9b3ae6943852e81"
+  },
+  "statement-from-pdf": {
+    "sha256": "a9c8b3c9e2dabd01d668007fd794ab7d8f242a41d1a45a5f6443a276a2af59a5"
+  },
+  "statement-from-pdf-long-note": {
+    "sha256": "a95a12e2648fa80646d6f24e3264fb852a4b1813f688d700ec3179e243d62ed7"
+  },
+  "letters-cut-in-half": {
+    "sha256": "8acb900366b5a6c22e30c868dabccc2f665215225dd3e3855e0c0e73105da6a7"
+  },
+  "no-data": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data doesn't fit this template. invoice.number is missing. invoice.date is missing. customer.name is missing. items needs at least one entry. total is missing.",
+      "problems": [
+        {
+          "path": "invoice.number",
+          "code": "missing",
+          "message": "invoice.number is missing"
+        },
+        {
+          "path": "invoice.date",
+          "code": "missing",
+          "message": "invoice.date is missing"
+        },
+        {
+          "path": "customer.name",
+          "code": "missing",
+          "message": "customer.name is missing"
+        },
+        {
+          "path": "items",
+          "code": "missing",
+          "message": "items needs at least one entry"
+        },
+        {
+          "path": "total",
+          "code": "missing",
+          "message": "total is missing"
+        }
+      ]
+    }
+  },
+  "wrong-data": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data doesn't fit this template. invoice.number must be text, but it is true. invoice.date must be text, but it is a list. customer.name is missing. items[0].quantity must be a number, but it is \"two\". items[0].price must be a number, but it is \"1,250.00\". items[1] must be an object with a value for each field, but it is the number 1.5. items[2] must be an object with a value for each field, but it is empty. total must be a number, but it is an object.",
+      "problems": [
+        {
+          "path": "invoice.number",
+          "code": "wrong-type",
+          "message": "invoice.number must be text, but it is true"
+        },
+        {
+          "path": "invoice.date",
+          "code": "wrong-type",
+          "message": "invoice.date must be text, but it is a list"
+        },
+        {
+          "path": "customer.name",
+          "code": "missing",
+          "message": "customer.name is missing"
+        },
+        {
+          "path": "items[0].quantity",
+          "code": "wrong-type",
+          "message": "items[0].quantity must be a number, but it is \"two\""
+        },
+        {
+          "path": "items[0].price",
+          "code": "wrong-type",
+          "message": "items[0].price must be a number, but it is \"1,250.00\""
+        },
+        {
+          "path": "items[1]",
+          "code": "wrong-type",
+          "message": "items[1] must be an object with a value for each field, but it is the number 1.5"
+        },
+        {
+          "path": "items[2]",
+          "code": "wrong-type",
+          "message": "items[2] must be an object with a value for each field, but it is empty"
+        },
+        {
+          "path": "total",
+          "code": "wrong-type",
+          "message": "total must be a number, but it is an object"
+        }
+      ]
+    }
+  },
+  "missing-letters": {
+    "error": {
+      "code": "invalid-data",
+      "message": "Some of the data can't be printed. customer.name contains \"日\" (U+65E5), which none of the template's fonts has. customer.name contains \"本\" (U+672C), which none of the template's fonts has. customer.name contains \"👩‍👩‍👧\" (U+1F469 U+200D U+1F469 U+200D U+1F467), which none of the template's fonts has. items[0].description contains \"日\" (U+65E5), which none of the template's fonts has.",
+      "problems": [
+        {
+          "path": "customer.name",
+          "code": "missing-letter",
+          "message": "customer.name contains \"日\" (U+65E5), which none of the template's fonts has"
+        },
+        {
+          "path": "customer.name",
+          "code": "missing-letter",
+          "message": "customer.name contains \"本\" (U+672C), which none of the template's fonts has"
+        },
+        {
+          "path": "customer.name",
+          "code": "missing-letter",
+          "message": "customer.name contains \"👩‍👩‍👧\" (U+1F469 U+200D U+1F469 U+200D U+1F467), which none of the template's fonts has"
+        },
+        {
+          "path": "items[0].description",
+          "code": "missing-letter",
+          "message": "items[0].description contains \"日\" (U+65E5), which none of the template's fonts has"
+        }
+      ]
+    }
+  },
+  "wrong-codes": {
+    "error": {
+      "code": "invalid-data",
+      "message": "Some of the data can't be printed. The ITF-14 barcode with carton must have 14 digits, not \"7\". The EAN-13 barcode with items[0].ean has the wrong check digit: \"4006381333932\" should end with 1. The Code 39 barcode with items[0].sku can't contain \"s\". The EAN-13 barcode with items[1].ean must have 13 digits, not \"036000291452\". The Code 128 barcode with delivery can't contain \"ö\".",
+      "problems": [
+        {
+          "path": "carton",
+          "code": "bad-barcode",
+          "message": "The ITF-14 barcode with carton must have 14 digits, not \"7\""
+        },
+        {
+          "path": "items[0].ean",
+          "code": "bad-barcode",
+          "message": "The EAN-13 barcode with items[0].ean has the wrong check digit: \"4006381333932\" should end with 1"
+        },
+        {
+          "path": "items[0].sku",
+          "code": "bad-barcode",
+          "message": "The Code 39 barcode with items[0].sku can't contain \"s\""
+        },
+        {
+          "path": "items[1].ean",
+          "code": "bad-barcode",
+          "message": "The EAN-13 barcode with items[1].ean must have 13 digits, not \"036000291452\""
+        },
+        {
+          "path": "delivery",
+          "code": "bad-barcode",
+          "message": "The Code 128 barcode with delivery can't contain \"ö\""
+        }
+      ]
+    }
+  },
+  "wrong-dates-answers-and-photos": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data doesn't fit this template. customer.member must be true or false, but it is \"maybe\". from must be a date like 2026-12-24, but it is \"24.12.2026\". to must be a date like 2026-12-24, but it is \"2026-02-30\". orders[0].date must be a date like 2026-12-24, but it is \"2026-12-24T25:00\". orders[0].sent must be a date like 2026-12-24, but it is the number 20261224. orders[0].gift must be true or false, but it is the number 1. orders[0].items[0].photo must be the content of a PNG, JPEG or SVG image, but it is \"images/lamp.png\". orders[0].items[0].quantity must be a number, but it is \"1 1/2\". orders[0].items[0].price is missing. orders[0].items[1].photo must be the content of a PNG, JPEG or SVG image, but it is \"bm90IGFuIGltYWdl\". And 9 more.",
+      "problems": [
+        {
+          "path": "customer.member",
+          "code": "wrong-type",
+          "message": "customer.member must be true or false, but it is \"maybe\""
+        },
+        {
+          "path": "from",
+          "code": "wrong-type",
+          "message": "from must be a date like 2026-12-24, but it is \"24.12.2026\""
+        },
+        {
+          "path": "to",
+          "code": "wrong-type",
+          "message": "to must be a date like 2026-12-24, but it is \"2026-02-30\""
+        },
+        {
+          "path": "orders[0].date",
+          "code": "wrong-type",
+          "message": "orders[0].date must be a date like 2026-12-24, but it is \"2026-12-24T25:00\""
+        },
+        {
+          "path": "orders[0].sent",
+          "code": "wrong-type",
+          "message": "orders[0].sent must be a date like 2026-12-24, but it is the number 20261224"
+        },
+        {
+          "path": "orders[0].gift",
+          "code": "wrong-type",
+          "message": "orders[0].gift must be true or false, but it is the number 1"
+        },
+        {
+          "path": "orders[0].items[0].photo",
+          "code": "wrong-type",
+          "message": "orders[0].items[0].photo must be the content of a PNG, JPEG or SVG image, but it is \"images/lamp.png\""
+        },
+        {
+          "path": "orders[0].items[0].quantity",
+          "code": "wrong-type",
+          "message": "orders[0].items[0].quantity must be a number, but it is \"1 1/2\""
+        },
+        {
+          "path": "orders[0].items[0].price",
+          "code": "missing",
+          "message": "orders[0].items[0].price is missing"
+        },
+        {
+          "path": "orders[0].items[1].photo",
+          "code": "wrong-type",
+          "message": "orders[0].items[1].photo must be the content of a PNG, JPEG or SVG image, but it is \"bm90IGFuIGltYWdl\""
+        },
+        {
+          "path": "orders[0].items[1].amount",
+          "code": "missing",
+          "message": "orders[0].items[1].amount is missing"
+        },
+        {
+          "path": "orders[0].items[2]",
+          "code": "wrong-type",
+          "message": "orders[0].items[2] must be an object with a value for each field, but it is \"C\""
+        },
+        {
+          "path": "orders[1].items",
+          "code": "missing",
+          "message": "orders[1].items needs at least one entry"
+        },
+        {
+          "path": "orders[1].total",
+          "code": "wrong-type",
+          "message": "orders[1].total must be a number, but it is false"
+        },
+        {
+          "path": "orders[2].items",
+          "code": "wrong-type",
+          "message": "orders[2].items must be a list, but it is an object"
+        },
+        {
+          "path": "orders[3].number",
+          "code": "missing",
+          "message": "orders[3].number is missing"
+        },
+        {
+          "path": "orders[3].date",
+          "code": "missing",
+          "message": "orders[3].date is missing"
+        },
+        {
+          "path": "orders[3].items",
+          "code": "missing",
+          "message": "orders[3].items needs at least one entry"
+        },
+        {
+          "path": "orders[3].total",
+          "code": "missing",
+          "message": "orders[3].total is missing"
+        }
+      ]
+    }
+  },
+  "wrong-charts": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data doesn't fit this template. chart can't be printed completely. It has a part in HTML, which PDFs can't have. chart can't be printed completely. It has a picture that isn't in the file itself. chart contains \"漢\" (U+6F22), which none of the template's fonts has. coffees[0].sold can't be printed. This SVG image can't be read: expected 'path' tag, not 'svg' at 1:56. coffees[1].sold can't be printed. Images have to be PNG, JPEG or SVG files. coffees[2].sold can't be printed. This SVG image has no size. coffees[3].sold must be the content of a PNG, JPEG or SVG image, but it is \"%3Csvg%3E\".",
+      "problems": [
+        {
+          "path": "chart",
+          "code": "bad-image",
+          "message": "chart can't be printed completely. It has a part in HTML, which PDFs can't have"
+        },
+        {
+          "path": "chart",
+          "code": "bad-image",
+          "message": "chart can't be printed completely. It has a picture that isn't in the file itself"
+        },
+        {
+          "path": "chart",
+          "code": "missing-letter",
+          "message": "chart contains \"漢\" (U+6F22), which none of the template's fonts has"
+        },
+        {
+          "path": "coffees[0].sold",
+          "code": "bad-image",
+          "message": "coffees[0].sold can't be printed. This SVG image can't be read: expected 'path' tag, not 'svg' at 1:56"
+        },
+        {
+          "path": "coffees[1].sold",
+          "code": "bad-image",
+          "message": "coffees[1].sold can't be printed. Images have to be PNG, JPEG or SVG files"
+        },
+        {
+          "path": "coffees[2].sold",
+          "code": "bad-image",
+          "message": "coffees[2].sold can't be printed. This SVG image has no size"
+        },
+        {
+          "path": "coffees[3].sold",
+          "code": "wrong-type",
+          "message": "coffees[3].sold must be the content of a PNG, JPEG or SVG image, but it is \"%3Csvg%3E\""
+        }
+      ]
+    }
+  },
+  "damaged-photo": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data doesn't fit this template. orders[0].items[0].photo can't be printed. This PNG image is damaged.",
+      "problems": [
+        {
+          "path": "orders[0].items[0].photo",
+          "code": "bad-image",
+          "message": "orders[0].items[0].photo can't be printed. This PNG image is damaged"
+        }
+      ]
+    }
+  },
+  "missing-letters-in-lists": {
+    "error": {
+      "code": "invalid-data",
+      "message": "Some of the data can't be printed. The Code 128 barcode with orders[1].number can't contain \"ö\". orders[1].items[1].name contains \"日\" (U+65E5), which none of the template's fonts has.",
+      "problems": [
+        {
+          "path": "orders[1].number",
+          "code": "bad-barcode",
+          "message": "The Code 128 barcode with orders[1].number can't contain \"ö\""
+        },
+        {
+          "path": "orders[1].items[1].name",
+          "code": "missing-letter",
+          "message": "orders[1].items[1].name contains \"日\" (U+65E5), which none of the template's fonts has"
+        }
+      ]
+    }
+  },
+  "broken-data": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data isn't valid JSON: EOF while parsing a value at line 1 column 13.",
+      "problems": []
+    }
+  },
+  "list-as-data": {
+    "error": {
+      "code": "invalid-data",
+      "message": "The data must be an object with a value for each input.",
+      "problems": []
+    }
+  },
+  "standards-that-do-not-mix": {
+    "error": {
+      "code": "invalid-options",
+      "message": "PDF/A-3a and PDF/UA-2 can't be combined, because they need different versions of PDF.",
+      "problems": []
+    }
+  },
+  "locked": {
+    "sha256": "01616e2f49c22189e3c546ca7ad851d3c7243bc4937a960df0b65cddbc2678b8"
+  },
+  "locked-ua1": {
+    "sha256": "0b55edbcaff8e25466456c37d5408650d927a681d04f9bf7b5de47ea256e14f5"
+  },
+  "locked-ua2": {
+    "sha256": "2103050cbcebf1675934d1e19d882032dc822537331dd53623e51961fb5b5d70"
+  },
+  "locked-with-template": {
+    "sha256": "eac30d0a13c473fa618a63343d25c7269ff5e089f3ab58a323d7396967b83e15"
+  },
+  "locked-pdf-a": {
+    "error": {
+      "code": "invalid-options",
+      "message": "PDF/A allows no passwords and no permissions, because everybody has to be able to use the file.",
+      "problems": []
+    }
+  },
+  "letters-in-passwords": {
+    "error": {
+      "code": "invalid-options",
+      "message": "The password has a character that doesn't work in every PDF program: \"ﬁ\". Latin, Greek and Cyrillic letters, digits and the usual signs do.",
+      "problems": []
+    }
+  },
+  "attachments-in-pdf-a4": {
+    "error": {
+      "code": "invalid-options",
+      "message": "PDF/A-4 doesn't allow attachments. Use PDF/A-4f.",
+      "problems": []
+    }
+  },
+  "pdf-a4f-without-attachments": {
+    "error": {
+      "code": "invalid-options",
+      "message": "PDF/A-4f is for files with attachments. Attach something, for example the template, or use PDF/A-4.",
+      "problems": []
+    }
+  },
+  "two-attachments-with-one-name": {
+    "error": {
+      "code": "invalid-options",
+      "message": "There are two attachments called declaration.txt.",
+      "problems": []
+    }
+  },
+  "faults": {
+    "sha256": "d3a3baeca809fa30db59e67664e2118cf09e29fd9c397639f5d118a5a3fc4774"
+  },
+  "faults-with-sample": {
+    "error": {
+      "code": "invalid-data",
+      "message": "Some of the data can't be printed. The EAN-13 barcode with ticket must have 13 digits, not \"12345\". guide contains \"漢\" (U+6F22), which none of the template's fonts has.",
+      "problems": [
+        {
+          "path": "ticket",
+          "code": "bad-barcode",
+          "message": "The EAN-13 barcode with ticket must have 13 digits, not \"12345\""
+        },
+        {
+          "path": "guide",
+          "code": "missing-letter",
+          "message": "guide contains \"漢\" (U+6F22), which none of the template's fonts has"
+        }
+      ]
+    }
+  },
+  "faults-ua1": {
+    "error": {
+      "code": "invalid-template",
+      "message": "The PDF wouldn't meet the requested standard. An accessible PDF needs a title, and the template has none. An accessible PDF needs a description of every image, or a note that it's decorative. images/hills.jpg has neither. An accessible PDF needs a description of every image, or a note that it's decorative. images/logo.png has neither. An accessible PDF needs a label for every field, which says what to fill in. tour has none. An accessible PDF needs a label for every field, which says what to fill in. people has none.",
+      "problems": [
+        {
+          "path": "title",
+          "code": "missing-title",
+          "message": "An accessible PDF needs a title, and the template has none"
+        },
+        {
+          "path": "body",
+          "code": "missing-description",
+          "message": "An accessible PDF needs a description of every image, or a note that it's decorative. images/hills.jpg has neither"
+        },
+        {
+          "path": "body",
+          "code": "missing-description",
+          "message": "An accessible PDF needs a description of every image, or a note that it's decorative. images/logo.png has neither"
+        },
+        {
+          "path": "body",
+          "code": "missing-label",
+          "message": "An accessible PDF needs a label for every field, which says what to fill in. tour has none"
+        },
+        {
+          "path": "body",
+          "code": "missing-label",
+          "message": "An accessible PDF needs a label for every field, which says what to fill in. people has none"
+        }
+      ]
+    }
+  },
+  "mistakes": {
+    "error": {
+      "code": "invalid-template",
+      "message": "The image images/broken.png is damaged.",
+      "problems": []
+    }
+  },
+  "review-faults": {
+    "review": {
+      "standards": [
+        "PDF/A-3a",
+        "PDF/A-4",
+        "PDF/A-4f"
+      ],
+      "findings": [
+        {
+          "path": "title",
+          "code": "missing-title",
+          "message": "An accessible PDF needs a title, and the template has none",
+          "level": "error",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        },
+        {
+          "path": "body[3]",
+          "code": "missing-description",
+          "message": "An accessible PDF needs a description of every image, or a note that it's decorative. images/hills.jpg has neither",
+          "level": "error",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        },
+        {
+          "path": "body[4].content[3]",
+          "code": "missing-description",
+          "message": "An accessible PDF needs a description of every image, or a note that it's decorative. images/logo.png has neither",
+          "level": "error",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        },
+        {
+          "path": "body[8].content[1]",
+          "code": "missing-label",
+          "message": "An accessible PDF needs a label for every field, which says what to fill in. tour has none",
+          "level": "error",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ],
+          "alsoAt": [
+            "body[8].content[3]"
+          ]
+        },
+        {
+          "path": "body[5]",
+          "code": "missing-description",
+          "message": "The description of photo is empty if the data has no caption, but an accessible PDF needs one for every image",
+          "level": "warning",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        },
+        {
+          "path": "body[9]",
+          "code": "missing-label",
+          "message": "The label of people is empty if the data has no caption, but an accessible PDF needs one for every field",
+          "level": "warning",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        },
+        {
+          "path": "body[7]",
+          "code": "missing-table-heading",
+          "message": "The table has no heading row and no heading column, so people who can't see it won't know what a cell is about. If it only puts things next to each other, it should be marked as layout",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "body",
+          "code": "missing-headings",
+          "message": "The document has 3 pages and no headings, so people can't jump to what they are looking for. Headings are paragraphs in the style of a heading",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "body[11]",
+          "code": "hard-to-scan",
+          "message": "The barcode is hard to scan. Its bars have to be much darker than what is behind them, also in the red light that many scanners use",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "body[12]",
+          "code": "hard-to-scan",
+          "message": "The QR code is hard to scan. Its squares have to be much darker than what is behind them",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "body[13]",
+          "code": "bad-barcode",
+          "message": "The EAN-13 barcode must have 13 digits, not \"12345\". That is because of the sample data",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "header[1].content[0]",
+          "code": "low-contrast",
+          "message": "\"Open day at the lighthouse\" is hard to read. Its contrast to what is behind it is 1.6 : 1, and people with weak eyesight need 4.5 : 1. The colour #72777A would do",
+          "level": "warning",
+          "standards": [],
+          "suggestedColor": "#72777A"
+        },
+        {
+          "path": "body[1].content[1]",
+          "code": "low-contrast",
+          "message": "\"Tickets are nearly gone!\" is hard to read. Its contrast to what is behind it is 2 : 1, and people with weak eyesight need 4.5 : 1. The colour #A16C00 would do",
+          "level": "warning",
+          "standards": [],
+          "suggestedColor": "#A16C00"
+        },
+        {
+          "path": "body[2].content[0]",
+          "code": "low-contrast",
+          "message": "Text in the style \"Note\" is hard to read. Its contrast to what is behind it is 2.2 : 1, and people with weak eyesight need 4.5 : 1. The colour #70777D would do",
+          "level": "warning",
+          "standards": [],
+          "suggestedColor": "#70777D",
+          "style": "note"
+        },
+        {
+          "path": "body[4].content[1]",
+          "code": "missing-letter",
+          "message": "The sample data contains \"漢\" (U+6F22), which none of the template's fonts has",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "body[7].rows[0].cells[0].content[0].content[0]",
+          "code": "low-contrast",
+          "message": "\"Tour\" is hard to read. Its contrast to what is behind it is 1.5 : 1, and people with weak eyesight need 4.5 : 1. The colour #B1B4B9 would do",
+          "level": "warning",
+          "standards": [],
+          "suggestedColor": "#B1B4B9"
+        },
+        {
+          "path": "body[14].content[0]",
+          "code": "private-sign",
+          "message": "Signs such as U+F8FF mean nothing without the font Carlito, so screen readers skip them. Anything that people have to know should also be there in words",
+          "level": "warning",
+          "standards": []
+        },
+        {
+          "path": "body[15].content[0].content[0]",
+          "code": "low-contrast",
+          "message": "\"See you there!\" is hard to read. Its contrast to what is behind it is 1.5 : 1, and people with weak eyesight need 4.5 : 1. The colour #B1B4B9 would do",
+          "level": "warning",
+          "standards": [],
+          "suggestedColor": "#B1B4B9"
+        }
+      ]
+    }
+  },
+  "review-mistakes": {
+    "review": {
+      "standards": [],
+      "findings": [
+        {
+          "path": "body[1]",
+          "code": "bad-image",
+          "message": "The image images/broken.png is damaged",
+          "level": "error",
+          "standards": [],
+          "alsoAt": [
+            "body[2].content[0]"
+          ]
+        },
+        {
+          "path": "body[4]",
+          "code": "too-long",
+          "message": "The text in this text box is longer than a page",
+          "level": "error",
+          "standards": []
+        },
+        {
+          "path": "body[0].content[0]",
+          "code": "missing-letter",
+          "message": "The template's text contains \"欢\" (U+6B22), \"迎\" (U+8FCE), \"よ\" (U+3088), \"う\" (U+3046), \"こ\" (U+3053) and \"そ\" (U+305D), which none of the template's fonts has",
+          "level": "error",
+          "standards": [],
+          "alsoAt": [
+            "body[2].content[1]"
+          ]
+        },
+        {
+          "path": "title",
+          "code": "missing-title",
+          "message": "The title is empty if the data has no event, but an accessible PDF needs one",
+          "level": "warning",
+          "standards": [
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        }
+      ]
+    }
+  },
+  "review-sales": {
+    "review": {
+      "standards": [
+        "PDF/A-3a",
+        "PDF/A-4",
+        "PDF/A-4f",
+        "PDF/UA-1",
+        "PDF/UA-2"
+      ],
+      "findings": []
+    }
+  },
+  "review-manual": {
+    "review": {
+      "standards": [
+        "PDF/A-3a",
+        "PDF/A-4f",
+        "PDF/UA-1",
+        "PDF/UA-2"
+      ],
+      "findings": []
+    }
+  },
+  "review-codes": {
+    "review": {
+      "standards": [
+        "PDF/A-3a",
+        "PDF/A-4",
+        "PDF/A-4f",
+        "PDF/UA-1",
+        "PDF/UA-2"
+      ],
+      "findings": [
+        {
+          "path": "body[7]",
+          "code": "bad-barcode",
+          "message": "The Code 128 barcode has no content",
+          "level": "warning",
+          "standards": []
+        }
+      ]
+    }
+  },
+  "review-invoice-from-pdf": {
+    "review": {
+      "standards": [],
+      "findings": [
+        {
+          "path": "body[0]",
+          "code": "existing-pages",
+          "message": "A PDF with pages of an existing PDF can't claim to follow PDF/A or PDF/UA",
+          "level": "error",
+          "standards": [
+            "PDF/A-3a",
+            "PDF/A-4",
+            "PDF/A-4f",
+            "PDF/UA-1",
+            "PDF/UA-2"
+          ]
+        }
+      ]
+    }
+  }
+}

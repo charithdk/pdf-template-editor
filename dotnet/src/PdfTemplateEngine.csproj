@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <DebugType>embedded</DebugType>
+
+    <Description>Makes PDFs from templates written with pdf-template-editor.</Description>
+    <Authors>charithdk</Authors>
+    <PackageTags>pdf;template;generator;pdf-a;pdf-ua</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/charithdk/pdf-template-editor</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/charithdk/pdf-template-editor.git</RepositoryUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+
+    <EngineSource>$(MSBuildThisFileDirectory)../../engine/pkg/engine.wasm</EngineSource>
+    <Engine>$(MSBuildThisFileDirectory)obj/engine/PdfTemplateEngine.Wasm.dll</Engine>
+    <TargetsForTfmSpecificBuildOutput>$(TargetsForTfmSpecificBuildOutput);AddEngineToPackage</TargetsForTfmSpecificBuildOutput>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The converted engine uses its classes for memory and tables. -->
+    <PackageReference Include="WebAssembly" Version="[$(WebAssemblyVersion),3)" />
+    <Reference Include="PdfTemplateEngine.Wasm" HintPath="$(Engine)" />
+    <ProjectReference Include="../convert/convert.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" UndefineProperties="TargetFramework" OutputItemType="Converter" />
+    <None Include="../README.md;../../LICENSE;../../engine/pkg/THIRD-PARTY-NOTICES.txt" Pack="true" PackagePath="/" Visible="false" />
+    <InternalsVisibleTo Include="PdfTemplateEngine.Tests" />
+    <SupportedPlatform Remove="browser" />
+  </ItemGroup>
+
+  <Target Name="ConvertEngine" DependsOnTargets="ResolveProjectReferences" BeforeTargets="ResolveAssemblyReferences" Inputs="$(EngineSource);@(Converter)" Outputs="$(Engine)">
+    <Error Condition="!Exists('$(EngineSource)')" Text="There is no engine yet. This makes it: pnpm build:engine" />
+    <MakeDir Directories="$([System.IO.Path]::GetDirectoryName('$(Engine)'))" />
+    <Exec Command="dotnet exec &quot;@(Converter)&quot; &quot;$(EngineSource)&quot; &quot;$(Engine)&quot;" />
+  </Target>
+
+  <Target Name="AddEngineToPackage">
+    <ItemGroup>
+      <BuildOutputInPackage Include="$(Engine)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

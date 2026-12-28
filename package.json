@@ -1,0 +1,20 @@
+{
+  "name": "pdf-template",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "build:engine": "node scripts/build-engine.mjs",
+    "build": "pnpm --filter pdf-template-editor build",
+    "dev": "pnpm build && pnpm --filter demo dev",
+    "test": "pnpm --filter pdf-template-editor test",
+    "parity": "node parity/run.mjs",
+    "standards": "node parity/check-standards.mjs",
+    "collection": "pnpm --filter collection-tests test",
+    "check": "pnpm -r check"
+  },
+  "devDependencies": {
+    "pdf-template-editor": "workspace:*"
+  }
+}

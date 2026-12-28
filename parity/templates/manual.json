@@ -1,0 +1,224 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Care guide",
+  "language": "en-GB",
+  "details": {
+    "title": [{ "text": "Care guide for " }, { "variable": "product.name" }],
+    "author": "Harbour Kitchens Ltd",
+    "subject": [
+      { "text": "How to use and clean the model " },
+      { "variable": "product.model" },
+      { "text": " from " },
+      { "variable": "product.made", "format": { "type": "date", "pattern": "yyyy" } }
+    ],
+    "keywords": "coffee, grinder, cleaning, spare parts"
+  },
+  "bookmarks": "shown",
+  "attachments": [
+    { "file": "attachments/parts.csv", "name": "Spare parts – Ersatzteile für Mühlen.csv", "description": "All spare parts with their prices", "relationship": "data" },
+    { "file": "attachments/declaration.txt", "description": "Declaration of conformity", "relationship": "supplement" }
+  ],
+  "page": { "width": 595.28, "height": 841.89, "margins": { "top": 72, "right": 56.7, "bottom": 72, "left": 56.7 } },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 26, "color": "#1F3A5F", "lineSpacing": 1, "bold": true, "spaceAfter": 10, "keepWithNext": true },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 18,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 16,
+      "spaceAfter": 6,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "size": 14,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 12,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "size": 12,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 10,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 }
+  },
+  "fallbackFonts": ["Template Symbols"],
+  "inputs": [
+    { "name": "product.name", "type": "text", "required": true },
+    { "name": "product.model", "type": "text", "required": true },
+    { "name": "product.made", "type": "date", "required": true },
+    {
+      "name": "parts",
+      "type": "list",
+      "fields": [
+        { "name": "name", "type": "text", "required": true },
+        { "name": "number", "type": "text", "required": true },
+        { "name": "text", "type": "text" },
+        { "name": "steps", "type": "list", "fields": [{ "name": "text", "type": "text", "required": true }] }
+      ]
+    },
+    { "name": "warranty", "type": "number" }
+  ],
+  "sample": {
+    "product": { "name": "Harbour One", "model": "K-250", "made": "2026-11-01" },
+    "parts": [
+      {
+        "name": "Steel burrs",
+        "number": "250-11",
+        "text": "They last for about 300 kilograms of beans.",
+        "steps": [
+          { "text": "Take off the lid." },
+          { "text": "Turn the ring to the left until it comes off, and lift out the upper burr." },
+          { "text": "Put in the new one, and turn the ring to the right." }
+        ]
+      },
+      { "name": "Lid with seal", "number": "250-14", "text": "It keeps the beans fresh for longer." }
+    ],
+    "warranty": 5
+  },
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Care guide for " }, { "variable": "product.name" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Model " },
+        { "variable": "product.model", "bold": true },
+        { "text": ", made in " },
+        { "variable": "product.made", "format": { "type": "date", "pattern": "MMMM yyyy" } },
+        { "text": ". Please keep this guide. The list of spare parts comes along with this file." }
+      ]
+    },
+    { "type": "paragraph", "style": "heading1", "list": { "type": "number", "level": 0 }, "content": [{ "text": "Before you start" }] },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "What is in the box" }] },
+    { "type": "paragraph", "list": { "type": "bullet", "level": 0 }, "spaceAfter": 2, "content": [{ "text": "The grinder with its lid" }] },
+    { "type": "paragraph", "list": { "type": "bullet", "level": 0 }, "spaceAfter": 2, "content": [{ "text": "A brush for cleaning" }] },
+    { "type": "paragraph", "list": { "type": "bullet", "level": 0 }, "content": [{ "text": "This guide" }] },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Where it should stand,\nand where it should not" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "On something flat and dry, with a hand’s width of air around it. The motor gets warm, so it needs a break of five minutes after every three rounds. Steam from a kettle or a pan makes the beans stick to the burrs."
+        }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "width": 160,
+      "height": 96,
+      "placement": { "wrap": "square", "x": 321.88, "y": 6 },
+      "fill": "#EDF1F5",
+      "border": { "color": "#1F3A5F", "width": 1 },
+      "padding": { "x": 8, "y": 8 },
+      "content": [
+        { "type": "paragraph", "style": "heading3", "spaceBefore": 0, "content": [{ "text": "Careful" }] },
+        { "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Pull out the plug before you open the lid." }] }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "The first round" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Fill in a few beans that you can do without, and grind them. That takes the last dust from the factory out of the grinder. Throw that coffee away, and wipe out the drawer with a dry cloth. After that, choose how fine the coffee should be with the ring below the lid. One step at a time is enough to taste a difference."
+        }
+      ]
+    },
+    { "type": "page-break" },
+    { "type": "paragraph", "style": "heading1", "list": { "type": "number", "level": 0 }, "spaceBefore": 0, "content": [{ "text": "Cleaning" }] },
+    { "type": "paragraph", "content": [{ "text": "Coffee has oil in it, which goes stale. How often to clean depends on how much you grind." }] },
+    {
+      "type": "table",
+      "columns": [1, 1],
+      "borders": "grid",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 8, "y": 6 },
+      "spaceAfter": 10,
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                { "type": "paragraph", "style": "heading2", "spaceBefore": 0, "content": [{ "text": "Every week" }] },
+                { "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Empty the drawer, and brush out what is left between the burrs." }] }
+              ]
+            },
+            {
+              "content": [
+                { "type": "paragraph", "style": "heading2", "spaceBefore": 0, "content": [{ "text": "Every month" }] },
+                {
+                  "type": "paragraph",
+                  "spaceAfter": 0,
+                  "content": [{ "text": "Take out the upper burr, and clean it without water. The number on it is " }, { "variable": "product.model" }, { "text": "." }]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading1", "list": { "type": "number", "level": 0 }, "content": [{ "text": "Spare parts" }] },
+    {
+      "type": "section",
+      "repeat": "parts",
+      "content": [
+        { "type": "paragraph", "style": "heading2", "content": [{ "variable": "parts.name" }, { "text": " (" }, { "variable": "parts.number" }, { "text": ")" }] },
+        { "type": "paragraph", "content": [{ "variable": "parts.text" }] },
+        { "type": "paragraph", "style": "heading3", "when": { "all": [{ "input": "parts.steps", "is": "given" }] }, "content": [{ "text": "How to change it" }] },
+        {
+          "type": "section",
+          "repeat": "parts.steps",
+          "content": [{ "type": "paragraph", "list": { "type": "number", "level": 0 }, "spaceAfter": 2, "content": [{ "variable": "parts.steps.text" }] }]
+        }
+      ]
+    },
+    { "type": "page-break" },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "list": { "type": "number", "level": 0 },
+      "spaceBefore": 0,
+      "when": { "all": [{ "input": "warranty", "is": "given" }] },
+      "content": [{ "text": "Warranty" }]
+    },
+    {
+      "type": "paragraph",
+      "when": { "all": [{ "input": "warranty", "is": "given" }] },
+      "content": [{ "text": "We repair the grinder for free for " }, { "variable": "warranty" }, { "text": " years." }]
+    },
+    { "type": "paragraph", "style": "heading1", "list": { "type": "number", "level": 0 }, "content": [{ "text": "Where to ask" }] },
+    {
+      "type": "paragraph",
+      "content": [{ "text": "Write to us at " }, { "text": "care@harbour.example", "link": "mailto:care@harbour.example" }, { "text": ", and tell us the model." }]
+    }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "center",
+      "content": [{ "text": "Care guide for " }, { "variable": "product.name" }, { "text": ", page " }, { "field": "page-number" }, { "text": " of " }, { "field": "page-count" }]
+    }
+  ]
+}

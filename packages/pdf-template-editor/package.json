@@ -1,0 +1,42 @@
+{
+  "name": "pdf-template-editor",
+  "version": "1.0.0",
+  "description": "A Word-like React editor for PDF templates, and a generator that fills them in with data. Runs in the browser and in Node.js.",
+  "keywords": ["pdf", "template", "editor", "wysiwyg", "react", "generator", "pdf/a", "pdf/ua"],
+  "license": "MIT",
+  "repository": { "type": "git", "url": "git+https://github.com/charithdk/pdf-template-editor.git", "directory": "packages/pdf-template-editor" },
+  "type": "module",
+  "sideEffects": ["**/*.css"],
+  "exports": {
+    ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" },
+    "./generate": { "types": "./dist/generate.d.ts", "default": "./dist/generate.js" },
+    "./styles.css": "./dist/styles.css"
+  },
+  "files": ["dist", "THIRD-PARTY-NOTICES.txt"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "pnpm generate && tsdown",
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "dependencies": {
+    "prosemirror-history": "^1.5.3",
+    "prosemirror-keymap": "^1.2.3",
+    "prosemirror-model": "^1.26.0",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-tables": "^1.8.5",
+    "prosemirror-view": "^1.45.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.3.0",
+    "react": "^19.3.1",
+    "tsdown": "^0.23.11",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

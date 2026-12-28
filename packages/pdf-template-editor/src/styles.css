@@ -1,0 +1,1691 @@
+.pte-root {
+  --pte-accent: #2563eb;
+  --pte-text: #1f2937;
+  --pte-muted: #5b6675;
+  --pte-line: #dfe3e8;
+  --pte-surface: #ffffff;
+  --pte-desk: #eceff3;
+  --pte-input: #7c3aed;
+  --pte-condition: #a84c06;
+  --pte-danger: #c81e1e;
+  /* The border of what people fill in, which has to be easier to see than other lines. */
+  --pte-field-line: #818b99;
+  /* What is switched on or chosen, and what the mouse is on. */
+  --pte-chosen: #1d4ed8;
+  --pte-chosen-ground: #e3ecfd;
+  --pte-chosen-line: #5f8aeb;
+  --pte-hover: #edf0f4;
+
+  container: pte / inline-size;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  max-height: 100vh;
+  overflow: hidden;
+  color: var(--pte-text);
+  color-scheme: light;
+  background: var(--pte-surface);
+  font: 13px/1.4 system-ui, sans-serif;
+  text-align: start;
+}
+
+.pte-root,
+.pte-root *,
+.pte-root ::before,
+.pte-root ::after {
+  box-sizing: border-box;
+}
+
+.pte-root [hidden] {
+  display: none;
+}
+
+/* `:where` lets all later rules win. */
+.pte-root :where(button, input, select, textarea) {
+  margin: 0;
+  font: inherit;
+  color: inherit;
+}
+
+.pte-root :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--pte-accent);
+  outline-offset: 1px;
+}
+
+/* Toolbar */
+
+.pte-toolbar {
+  flex: none;
+  min-height: 77px;
+  border-bottom: 1px solid var(--pte-line);
+}
+
+.pte-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 38px;
+  padding: 0 10px;
+  overflow: auto hidden;
+  scrollbar-width: thin;
+}
+
+.pte-tools > * {
+  flex: none;
+}
+
+.pte-tools + .pte-tools {
+  border-top: 1px solid var(--pte-line);
+}
+
+.pte-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.pte-button:hover {
+  background: var(--pte-hover);
+}
+
+.pte-button[aria-pressed='true'],
+.pte-menu-item[aria-checked='true'],
+.pte-choices [aria-checked='true'],
+.pte-on {
+  color: var(--pte-chosen);
+  background: var(--pte-chosen-ground);
+  box-shadow: inset 0 0 0 1px var(--pte-chosen-line);
+}
+
+.pte-button:disabled {
+  opacity: 0.4;
+  background: none;
+  cursor: default;
+}
+
+.pte-icon {
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pte-faint {
+  stroke-width: 1.1;
+  opacity: 0.4;
+}
+
+/* A button and a list that belong together. */
+.pte-joined {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* It's as wide as a finger needs. */
+.pte-narrow {
+  min-width: 24px;
+  padding: 0;
+}
+
+.pte-dropdown-button {
+  gap: 4px;
+}
+
+.pte-cut {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pte-style,
+.pte-font {
+  justify-content: space-between;
+  width: 152px;
+  border: 1px solid var(--pte-field-line);
+}
+
+.pte-font {
+  width: 138px;
+}
+
+.pte-font-size {
+  width: 42px;
+  margin-left: 4px;
+}
+
+.pte-font-size .pte-unit {
+  display: none;
+}
+
+.pte-font-size .pte-text-input {
+  padding: 0 4px;
+  text-align: center;
+}
+
+.pte-color-button {
+  position: relative;
+}
+
+.pte-color-bar {
+  position: absolute;
+  left: 7px;
+  bottom: 4px;
+  width: 16px;
+  height: 3px;
+  border-radius: 1px;
+}
+
+.pte-color-button .pte-icon {
+  margin-bottom: 4px;
+}
+
+.pte-insert,
+.pte-data,
+.pte-page-tools,
+.pte-context,
+.pte-places,
+.pte-place-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pte-context {
+  margin-left: 6px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: #f3f0fb;
+}
+
+/* A warning that something is missing which some people need. */
+.pte-missing::before {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c26405;
+  content: '';
+}
+
+.pte-arrow {
+  width: 0;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+
+.pte-separator {
+  width: 1px;
+  height: 18px;
+  margin: 0 6px;
+  background: var(--pte-line);
+}
+
+.pte-select,
+.pte-text-input {
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--pte-field-line);
+  border-radius: 6px;
+  background: var(--pte-surface);
+}
+
+.pte-text-input {
+  width: 100%;
+}
+
+textarea.pte-text-input {
+  height: auto;
+  padding: 5px 7px;
+  resize: vertical;
+}
+
+.pte-switch {
+  display: flex;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--pte-hover);
+}
+
+.pte-tools :is(.pte-places, .pte-switch) {
+  margin-left: auto;
+}
+
+/* It stays in sight when the other tools need more room. */
+.pte-tools .pte-switch {
+  position: sticky;
+  right: 0;
+  box-shadow: 0 0 0 6px var(--pte-surface);
+}
+
+.pte-tools .pte-places + .pte-switch {
+  margin-left: 8px;
+}
+
+/*
+ * What is left out if the tools of a row need more room than there is, one after the other (see ToolRow.tsx). First the words
+ * next to icons that everybody knows and the room for long names, then the other words, then what can't be used at the
+ * moment, and in the end all words that have an icon.
+ */
+.pte-tools[data-without~='known'] .pte-known,
+.pte-tools[data-without~='words'] :is(.pte-insert, .pte-data) .pte-text:not(.pte-needed),
+.pte-tools[data-without~='unusable'] .pte-insert .pte-button:disabled,
+.pte-tools[data-without~='places'] .pte-places .pte-text,
+.pte-tools[data-without~='all'] .pte-text {
+  display: none;
+}
+
+.pte-tools[data-without~='known'] .pte-style {
+  width: 124px;
+}
+
+.pte-tools[data-without~='known'] .pte-font {
+  width: 112px;
+}
+
+.pte-switch .pte-button {
+  height: 24px;
+}
+
+.pte-switch .pte-button[aria-pressed='true'] {
+  color: inherit;
+  background: var(--pte-surface);
+  box-shadow: 0 0 0 1px var(--pte-field-line);
+}
+
+.pte-popover {
+  inset: auto;
+  margin: 0;
+  padding: 6px;
+  overflow: auto;
+  border: 1px solid var(--pte-line);
+  border-radius: 8px;
+  color: inherit;
+  background: var(--pte-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+.pte-menu {
+  display: flex;
+  flex-direction: column;
+}
+
+.pte-menu-item {
+  justify-content: flex-start;
+  padding: 0 10px;
+}
+
+.pte-hint {
+  margin-left: auto;
+  padding-left: 16px;
+  color: var(--pte-muted);
+}
+
+.pte-below {
+  justify-content: flex-start;
+  width: 100%;
+  margin-top: 6px;
+  border-top: 1px solid var(--pte-line);
+  border-radius: 0 0 6px 6px;
+}
+
+.pte-choices {
+  display: flex;
+  gap: 2px;
+}
+
+.pte-border-choices {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.pte-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  padding: 6px;
+}
+
+.pte-form p {
+  margin: 0;
+}
+
+.pte-form .pte-form {
+  padding: 0;
+}
+
+.pte-wide {
+  width: 320px;
+}
+
+/* A sentence for each part of a condition, such as "total", "is more than" and "100". */
+.pte-condition {
+  width: 440px;
+}
+
+.pte-condition p .pte-select {
+  height: 26px;
+  margin-left: 2px;
+}
+
+.pte-test {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) 28px;
+  align-items: start;
+  gap: 6px;
+}
+
+/* What the fields are for is clear from the sentence. */
+.pte-test label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* As long as there is less to choose, that gets more room. */
+.pte-test-one > .pte-field {
+  grid-column: 1 / 4;
+}
+
+.pte-test-two > .pte-field + .pte-field {
+  grid-column: 2 / 4;
+}
+
+.pte-remove-test {
+  grid-column: -2;
+}
+
+/* These have no border, so the words line up with those of the fields. */
+.pte-form > :is(.pte-add, .pte-more) {
+  align-self: flex-start;
+  margin-left: -7px;
+}
+
+.pte-more {
+  color: var(--pte-accent);
+}
+
+.pte-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(118px, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+.pte-popover .pte-columns {
+  width: 320px;
+}
+
+.pte-popover .pte-wide .pte-columns {
+  width: auto;
+}
+
+.pte-columns > .pte-button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.pte-columns > .pte-beside {
+  grid-column: auto;
+}
+
+.pte-columns > .pte-check {
+  grid-column: 1 / -1;
+}
+
+.pte-form-buttons,
+.pte-line-choice {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+
+.pte-line-choice .pte-field {
+  flex: 1;
+}
+
+.pte-colors {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 4px;
+}
+
+.pte-colors p {
+  margin: 4px 0 0;
+  color: var(--pte-muted);
+}
+
+.pte-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 22px);
+  gap: 3px;
+}
+
+.pte-swatch {
+  height: 22px;
+  padding: 0;
+  border: 1px solid rgb(0 0 0 / 0.18);
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.pte-swatch[aria-pressed='true'] {
+  box-shadow: 0 0 0 2px var(--pte-surface), 0 0 0 4px var(--pte-accent);
+}
+
+.pte-other-color {
+  padding-left: 0;
+}
+
+.pte-other-color input {
+  width: 26px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.pte-grid {
+  display: grid;
+  grid-template-columns: repeat(8, 20px);
+  gap: 4px;
+}
+
+.pte-grid button {
+  height: 20px;
+  padding: 0;
+  border: 1px solid var(--pte-field-line);
+  border-radius: 3px;
+  background: none;
+  cursor: pointer;
+}
+
+.pte-grid .pte-chosen {
+  border-color: var(--pte-accent);
+  background: var(--pte-chosen-ground);
+}
+
+.pte-grid-size {
+  margin: 6px 0 0;
+  text-align: center;
+}
+
+/* Pages */
+
+.pte-main {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.pte-scroller {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: auto scroll;
+  overflow-anchor: none;
+  background: var(--pte-desk);
+}
+
+.pte-sheet {
+  position: relative;
+  margin: 0 auto;
+  cursor: text;
+}
+
+/* As layers of their own, pages stay as they are when others change. WebKit would paint all of them again. It would
+   also paint a soft shadow again with every letter, which takes longer than everything else. */
+.pte-page {
+  position: absolute;
+  left: 0;
+  background: #ffffff;
+  outline: 1px solid #d3d9e0;
+  will-change: transform;
+}
+
+.pte-page > svg {
+  display: block;
+  max-width: none;
+}
+
+.pte-selection {
+  fill: var(--pte-accent);
+  fill-opacity: 0.28;
+}
+
+.pte-scroller:not([data-focused]) .pte-selection {
+  fill: #5b6573;
+  fill-opacity: 0.22;
+}
+
+.pte-found {
+  fill: #f2c200;
+  fill-opacity: 0.35;
+}
+
+.pte-chip {
+  fill: var(--pte-input);
+  fill-opacity: 0.13;
+}
+
+.pte-chip-problem {
+  fill: var(--pte-danger);
+  fill-opacity: 0.24;
+}
+
+.pte-chip-field {
+  fill: #5b6573;
+}
+
+/* The input that has an image, if there is none in the sample. */
+.pte-image-name {
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--pte-input);
+}
+
+/* Fields to fill in. In the PDF, the program that shows it marks them in its own way. */
+.pte-fill-in {
+  fill: #4b7bec;
+  fill-opacity: 0.12;
+  pointer-events: none;
+}
+
+.pte-fill-in-sign {
+  fill: var(--pte-muted);
+}
+
+.pte-fill-in-name {
+  font-size: 9px;
+  text-anchor: middle;
+  dominant-baseline: central;
+  fill: var(--pte-muted);
+}
+
+/* What isn't being edited is pale, as in Word. */
+.pte-scroller[data-editing='body'] :is(.pte-in-header, .pte-in-footer),
+.pte-scroller:not([data-editing='body']) .pte-in-body {
+  opacity: 0.45;
+}
+
+.pte-caret {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  background: #111827;
+  pointer-events: none;
+  animation: pte-blink 1.06s step-end infinite;
+}
+
+@keyframes pte-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.pte-scroller:not([data-focused], [data-dragging]) .pte-caret {
+  display: none;
+}
+
+.pte-scroller[data-dragging] .pte-caret {
+  animation: none;
+}
+
+/* Around the selected image or shape. */
+.pte-frame {
+  position: absolute;
+  pointer-events: none;
+}
+
+.pte-frame-object {
+  outline: 1px solid var(--pte-accent);
+}
+
+.pte-frame-text {
+  outline: 1px dashed var(--pte-accent);
+}
+
+.pte-frame-page,
+.pte-frame-part {
+  outline: 2px solid var(--pte-accent);
+}
+
+/* It can be a thin line. */
+.pte-frame-part {
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--pte-accent) 10%, transparent);
+}
+
+/* The room of a text on a page of a PDF. */
+.pte-frame-block {
+  outline: 1px dashed color-mix(in srgb, var(--pte-accent) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.pte-handle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px;
+  border: 1px solid var(--pte-accent);
+  border-radius: 2px;
+  background: var(--pte-surface);
+  pointer-events: auto;
+}
+
+/* It's easier to hit than it looks. */
+.pte-handle::after {
+  position: absolute;
+  inset: -4px;
+  content: '';
+}
+
+.pte-handle:is(.pte-handle-nw, .pte-handle-n, .pte-handle-ne) {
+  top: 0;
+}
+
+.pte-handle:is(.pte-handle-sw, .pte-handle-s, .pte-handle-se) {
+  top: 100%;
+}
+
+.pte-handle:is(.pte-handle-nw, .pte-handle-w, .pte-handle-sw) {
+  left: 0;
+}
+
+.pte-handle:is(.pte-handle-ne, .pte-handle-e, .pte-handle-se) {
+  left: 100%;
+}
+
+.pte-handle:is(.pte-handle-nw, .pte-handle-se) {
+  cursor: nwse-resize;
+}
+
+.pte-handle:is(.pte-handle-ne, .pte-handle-sw) {
+  cursor: nesw-resize;
+}
+
+.pte-handle:is(.pte-handle-n, .pte-handle-s) {
+  cursor: ns-resize;
+}
+
+.pte-handle:is(.pte-handle-e, .pte-handle-w) {
+  cursor: ew-resize;
+}
+
+.pte-frame-line .pte-handle {
+  border-radius: 50%;
+}
+
+/* It would cover most of the object. */
+.pte-frame-tiny .pte-handle {
+  margin: 0;
+}
+
+.pte-scroller[data-dragging] .pte-handle {
+  display: none;
+}
+
+/* Where the border of a column would go. */
+.pte-guide {
+  position: absolute;
+  border-left: 1px solid var(--pte-accent);
+  pointer-events: none;
+}
+
+/* Text boxes without a border or a fill, and objects that are only there sometimes. */
+.pte-outline {
+  --pte-mark: #b4bcc7;
+  outline: 1px dashed var(--pte-mark);
+}
+
+/* The text field that takes the typing. It has to be there and visible for the browser, but nobody sees it. */
+.pte-input {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.pte-input .ProseMirror {
+  position: absolute;
+  width: 100%;
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+/* The paragraph with the cursor has the same lines as on the page, and screen readers read one after the other. */
+.pte-input .pte-lines {
+  white-space: pre;
+}
+
+.pte-lines[data-label]::before {
+  content: attr(data-label) ' ';
+}
+
+/* A page of a PDF can have hundreds of cells. Browsers leave out what is far from the cursor. The height doesn't depend on
+   what is in it, so nothing moves when a page comes back. */
+.pte-input section {
+  height: 4000px;
+  content-visibility: auto;
+}
+
+.pte-not-shown {
+  text-anchor: middle;
+  fill: var(--pte-muted);
+}
+
+.pte-hints,
+.pte-hints-on-page {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  font-size: 11px;
+}
+
+.pte-hints-on-page {
+  overflow: hidden;
+}
+
+/* What repeats, or is only there sometimes, has a line beside it, or below it if it's a piece of text. */
+.pte-mark,
+.pte-mark-names,
+.pte-mark-text,
+.pte-outline {
+  position: absolute;
+}
+
+.pte-for-repeat {
+  --pte-mark: var(--pte-input);
+}
+
+.pte-for-condition {
+  --pte-mark: var(--pte-condition);
+}
+
+.pte-mark,
+.pte-mark-name {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.pte-mark::before {
+  position: absolute;
+  inset: 1px 0 1px -2px;
+  width: 3px;
+  background: var(--pte-mark);
+  content: '';
+}
+
+.pte-mark.pte-for-condition::before {
+  background: repeating-linear-gradient(var(--pte-mark) 0 5px, transparent 5px 8px);
+}
+
+/* The line is easier to hit than it looks. */
+.pte-mark::after {
+  position: absolute;
+  inset: 0 0 0 -3px;
+  width: 6px;
+  content: '';
+}
+
+.pte-mark-names {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+  line-height: 15px;
+  white-space: nowrap;
+}
+
+.pte-mark-names-two {
+  flex-wrap: wrap;
+  align-content: flex-start;
+}
+
+.pte-mark-name {
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--pte-mark);
+  text-overflow: ellipsis;
+}
+
+/* What is repeated matters more if there's no room for both. */
+.pte-mark-name.pte-for-repeat {
+  flex: none;
+}
+
+.pte-mark-name:hover {
+  text-decoration: underline;
+}
+
+/* On pages of PDFs, there may be something behind them. */
+.pte-mark-names-after {
+  min-width: max-content;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.9);
+}
+
+.pte-mark-text {
+  border-bottom: 2px dotted var(--pte-mark);
+}
+
+.pte-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: none;
+  border-top: 1px dashed var(--pte-accent);
+  color: var(--pte-accent);
+}
+
+.pte-scroller[data-editing='header'] .pte-edge-header,
+.pte-scroller[data-editing='footer'] .pte-edge-footer {
+  display: block;
+}
+
+.pte-edge-name {
+  position: absolute;
+  left: 12px;
+  padding: 1px 8px;
+  border-radius: 0 0 5px 5px;
+  color: var(--pte-chosen);
+  background: var(--pte-chosen-ground);
+}
+
+.pte-edge-footer .pte-edge-name {
+  bottom: 1px;
+  border-radius: 5px 5px 0 0;
+}
+
+/* Panel */
+
+.pte-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: 292px;
+  border-left: 1px solid var(--pte-line);
+}
+
+.pte-tabs {
+  display: flex;
+  flex: none;
+  gap: 4px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--pte-line);
+}
+
+.pte-tabs button {
+  height: 38px;
+  padding: 2px 8px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: var(--pte-muted);
+  background: none;
+  cursor: pointer;
+}
+
+.pte-tabs [aria-selected='true'] {
+  border-color: var(--pte-accent);
+  color: inherit;
+  font-weight: 600;
+}
+
+.pte-tab-content {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px;
+  overflow-y: auto;
+}
+
+.pte-root h2 {
+  margin: 10px 0 -2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pte-settings,
+.pte-details {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.pte-details {
+  margin: 2px 0 8px;
+  padding: 10px;
+  border: 1px solid var(--pte-line);
+  border-radius: 8px;
+  background: #f8f9fb;
+}
+
+.pte-details > .pte-button {
+  align-self: flex-start;
+  margin-left: -7px;
+  color: var(--pte-accent);
+}
+
+/* Buttons that follow each other belong together. */
+.pte-details > .pte-button ~ .pte-button {
+  margin-top: -8px;
+}
+
+.pte-details > .pte-explanation {
+  margin: 0;
+}
+
+.pte-details .pte-danger {
+  color: var(--pte-danger);
+}
+
+.pte-details .pte-swatch {
+  flex: none;
+  width: 18px;
+  height: 18px;
+}
+
+.pte-input-name.pte-file-name .pte-icon {
+  color: var(--pte-muted);
+}
+
+.pte-file-tools {
+  display: flex;
+  justify-content: space-between;
+}
+
+:is(.pte-settings, .pte-details) .pte-columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pte-row {
+  display: flex;
+  align-items: end;
+  gap: 10px;
+}
+
+.pte-row > .pte-field {
+  flex: 1;
+}
+
+.pte-buttons {
+  display: flex;
+}
+
+.pte-sample-image {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pte-sample-image img {
+  max-width: 100%;
+  max-height: 60px;
+  margin-right: 4px;
+  border: 1px solid var(--pte-line);
+  background: var(--pte-surface);
+}
+
+.pte-explanation {
+  margin: 0 0 8px;
+  color: var(--pte-muted);
+}
+
+.pte-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.pte-field > label,
+.pte-field-name {
+  color: var(--pte-muted);
+}
+
+/* What stands next to the name comes after the field for the keyboard. */
+.pte-with-aside {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 10px;
+}
+
+.pte-with-aside > :not(label, .pte-field-aside) {
+  grid-column: 1 / 3;
+}
+
+.pte-field-aside {
+  display: flex;
+  grid-area: 1 / 2;
+}
+
+/* It's higher than the line with the name of its field. */
+.pte-add-input {
+  height: 24px;
+  margin: -3px 0;
+  padding: 0 4px;
+  color: var(--pte-accent);
+}
+
+.pte-field .pte-select {
+  width: 100%;
+}
+
+.pte-value {
+  position: relative;
+  display: block;
+}
+
+.pte-unit {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  color: var(--pte-muted);
+  pointer-events: none;
+  translate: 0 -50%;
+}
+
+.pte-text-input[aria-invalid='true'] {
+  border-color: var(--pte-danger);
+}
+
+.pte-problem {
+  margin: 0;
+  color: var(--pte-danger);
+}
+
+.pte-make {
+  width: 100%;
+  margin-bottom: 8px;
+  border: 1px solid var(--pte-line);
+}
+
+.pte-inputs {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pte-inputs .pte-inputs {
+  margin-left: 8px;
+  padding-left: 8px;
+  border-left: 1px solid var(--pte-line);
+}
+
+.pte-input-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+}
+
+.pte-input-name {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  cursor: pointer;
+}
+
+.pte-input-name:hover {
+  background: var(--pte-hover);
+}
+
+.pte-input-name .pte-icon {
+  color: var(--pte-input);
+}
+
+.pte-input-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pte-input-name .pte-required {
+  margin-left: -4px;
+  color: var(--pte-danger);
+}
+
+.pte-input-row .pte-button {
+  color: var(--pte-accent);
+}
+
+.pte-styles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pte-style-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 34px;
+}
+
+.pte-style-name {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  height: 32px;
+}
+
+.pte-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pte-add {
+  color: var(--pte-accent);
+}
+
+/* Checks */
+
+.pte-standards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 0 0 12px;
+  border-bottom: 1px solid var(--pte-line);
+  list-style: none;
+}
+
+.pte-standards li {
+  display: grid;
+  grid-template-columns: 16px 1fr;
+  column-gap: 8px;
+}
+
+.pte-standards .pte-subject {
+  grid-column: 2;
+}
+
+.pte-found-count {
+  margin: 0;
+}
+
+.pte-found-hint {
+  margin: 12px 0;
+}
+
+.pte-error {
+  color: var(--pte-danger);
+}
+
+.pte-warning {
+  color: var(--pte-condition);
+}
+
+.pte-done {
+  color: #15803d;
+}
+
+/* The icons stand below the headings, and what shows where the mouse is goes a little beyond them. */
+.pte-found-name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: calc(100% + 12px);
+  min-height: 30px;
+  margin: 0 -6px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pte-found-name:hover {
+  background: var(--pte-hover);
+}
+
+.pte-found-name > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.pte-found-name img {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+.pte-reading-order .pte-explanation {
+  margin-top: 6px;
+}
+
+.pte-reading {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: reading;
+}
+
+.pte-reading li {
+  display: flex;
+  align-items: center;
+  min-height: 30px;
+}
+
+.pte-reading li:not(.pte-skipped) {
+  counter-increment: reading;
+}
+
+.pte-reading li::before {
+  flex: none;
+  width: 22px;
+  color: var(--pte-muted);
+  content: '–';
+}
+
+.pte-reading li:not(.pte-skipped)::before {
+  content: counter(reading);
+}
+
+.pte-reading-text {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+
+.pte-reading-text:hover {
+  background: var(--pte-hover);
+}
+
+.pte-reading-text .pte-icon {
+  flex: none;
+  color: var(--pte-muted);
+}
+
+.pte-reading-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Only screen readers get this. */
+.pte-root .pte-only-read {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.pte-subject {
+  overflow: hidden;
+  display: block;
+  color: var(--pte-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Problems */
+
+.pte-failure {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 48px max(24px, calc(50% - 260px));
+  overflow: auto;
+  background: rgb(255 255 255 / 0.94);
+}
+
+.pte-failure ul {
+  padding-left: 18px;
+}
+
+.pte-primary,
+.pte-primary:hover {
+  padding: 0 14px;
+  color: #ffffff;
+  background: var(--pte-accent);
+}
+
+/* Search */
+
+.pte-text-area {
+  position: relative;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* A message about the whole document. */
+.pte-banner {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 8px 6px 14px;
+  border-bottom: 1px solid #f3d9a4;
+  background: #fff8e8;
+}
+
+.pte-banner p {
+  flex: 1;
+  margin: 5px 0;
+}
+
+.pte-find {
+  position: absolute;
+  top: 8px;
+  right: 24px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  max-width: calc(100% - 32px);
+  padding: 8px;
+  border: 1px solid var(--pte-line);
+  border-radius: 8px;
+  background: var(--pte-surface);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.16);
+}
+
+.pte-find-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.pte-find-row .pte-text-input {
+  width: 190px;
+}
+
+.pte-find-count {
+  width: 68px;
+  color: var(--pte-muted);
+  text-align: center;
+}
+
+/* Below the pages */
+
+.pte-status {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 8px 0 14px;
+  border-top: 1px solid var(--pte-line);
+}
+
+.pte-page-number {
+  white-space: nowrap;
+}
+
+.pte-notice {
+  flex: 1;
+  margin: 0 12px;
+  overflow: hidden;
+  color: #9a4b00;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pte-zoom {
+  min-width: 66px;
+}
+
+/* The list of keyboard shortcuts */
+
+.pte-shortcuts {
+  width: min(860px, 100vw - 32px);
+  max-height: min(680px, 100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--pte-line);
+  border-radius: 10px;
+  color: inherit;
+  background: var(--pte-surface);
+  box-shadow: 0 12px 40px rgb(0 0 0 / 0.24);
+}
+
+.pte-shortcuts[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.pte-shortcuts::backdrop {
+  background: rgb(31 41 55 / 0.32);
+}
+
+.pte-shortcuts-top {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 8px 20px;
+  border-bottom: 1px solid var(--pte-line);
+}
+
+.pte-shortcuts h2 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.pte-shortcuts-list {
+  columns: 2 340px;
+  column-gap: 32px;
+  padding: 16px 20px 6px;
+  overflow: auto;
+}
+
+.pte-popover:focus-visible,
+.pte-shortcuts-list:focus-visible {
+  outline: 2px solid var(--pte-accent);
+  outline-offset: -2px;
+}
+
+.pte-shortcuts section {
+  margin-bottom: 14px;
+  break-inside: avoid;
+}
+
+.pte-shortcuts h3 {
+  margin: 0 0 4px;
+  font-size: inherit;
+}
+
+.pte-shortcuts table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.pte-shortcuts :is(th, td) {
+  padding: 4px 0;
+  border-top: 1px solid var(--pte-line);
+  font-weight: inherit;
+  text-align: start;
+  vertical-align: baseline;
+}
+
+.pte-shortcuts td {
+  padding-left: 12px;
+  color: var(--pte-muted);
+  text-align: end;
+}
+
+.pte-shortcuts kbd {
+  color: var(--pte-text);
+  font: inherit;
+  white-space: nowrap;
+}
+
+@container pte (max-width: 760px) {
+  .pte-main {
+    flex-direction: column;
+  }
+
+  .pte-panel {
+    width: auto;
+    max-height: 40%;
+    border-top: 1px solid var(--pte-line);
+    border-left: 0;
+  }
+}
+
+/* People can ask for more contrast without choosing colours, such as on a Mac. */
+@media (prefers-contrast: more) {
+  .pte-root {
+    --pte-muted: #3f4956;
+    --pte-line: #818b99;
+    --pte-field-line: #3f4956;
+    --pte-chosen-line: #1d4ed8;
+  }
+}
+
+/*
+ * In contrast themes, such as those of Windows, the browser replaces most colours by a few that people have chosen, and
+ * leaves out shadows and what is behind things. Pages keep theirs, because they show what the PDF looks like.
+ */
+@media (forced-colors: active) {
+  .pte-sheet,
+  .pte-sheet text,
+  .pte-color-bar,
+  .pte-swatch {
+    forced-color-adjust: none;
+  }
+
+  .pte-page {
+    outline-color: CanvasText;
+  }
+
+  /* A part of these can be beside the page. */
+  .pte-mark-name,
+  .pte-edge-name {
+    background: Canvas;
+    forced-color-adjust: auto;
+  }
+
+  .pte-toolbar,
+  .pte-panel {
+    --pte-muted: CanvasText;
+    --pte-input: CanvasText;
+    --pte-condition: CanvasText;
+    --pte-danger: CanvasText;
+  }
+
+  .pte-done {
+    color: CanvasText;
+  }
+
+  .pte-button[aria-pressed='true'],
+  .pte-switch .pte-button[aria-pressed='true'],
+  .pte-menu-item[aria-checked='true'],
+  .pte-choices [aria-checked='true'],
+  .pte-on,
+  .pte-grid .pte-chosen {
+    --pte-accent: ButtonText;
+
+    color: HighlightText;
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .pte-root :is(button, summary):hover:not(:focus-visible) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+
+  .pte-swatch {
+    --pte-accent: ButtonText;
+
+    border-color: ButtonBorder;
+  }
+
+  .pte-swatch[aria-pressed='true'] {
+    box-shadow: 0 0 0 2px Canvas, 0 0 0 4px Highlight;
+  }
+
+  .pte-color-bar {
+    box-shadow: 0 0 0 1px ButtonText;
+  }
+
+  /* Chrome doesn't draw a button again if only the colour changes that the browser itself has for this. */
+  .pte-button:disabled {
+    border-color: GrayText;
+    color: GrayText;
+    opacity: 1;
+    forced-color-adjust: none;
+  }
+
+  .pte-separator {
+    background: ButtonBorder;
+  }
+
+  .pte-missing::before {
+    background: ButtonText;
+  }
+
+  /* Transparent borders get a colour, too. */
+  .pte-tabs button:not([aria-selected='true']) {
+    border-color: Canvas;
+  }
+
+  .pte-tabs [aria-selected='true'] {
+    border-color: Highlight;
+  }
+
+  .pte-arrow {
+    border-color: ButtonText transparent transparent;
+    forced-color-adjust: none;
+  }
+
+  :disabled > .pte-arrow {
+    border-top-color: GrayText;
+  }
+
+  .pte-on > .pte-arrow {
+    border-top-color: HighlightText;
+  }
+}

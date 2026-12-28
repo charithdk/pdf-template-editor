@@ -1,0 +1,491 @@
+// Copyright 2018 the Resvg Authors
+// SPDX-License-Identifier: Apache-2.0 OR MIT
+
+use std::sync::Arc;
+
+use kurbo::{ParamCurve, ParamCurveArclen, Point};
+use svgtypes::Length;
+use tiny_skia_path::Path;
+
+use super::svgtree::{AId, EId, SvgNode};
+use super::{converter, units, Work};
+use crate::{ApproxEqUlps, IsValidLength, Rect};
+
+pub(crate) fn convert(node: SvgNode, state: &converter::State) -> Option<Arc<Path>> {
+    match node.tag_name()? {
+        EId::Rect => convert_rect(node, state),
+        EId::Circle => convert_circle(node, state),
+        EId::Ellipse => convert_ellipse(node, state),
+        EId::Line => convert_line(node, state),
+        EId::Polyline => convert_polyline(node),
+        EId::Polygon => convert_polygon(node),
+        EId::Path => convert_path_data(node.attribute(AId::D)?, &state.opt.work),
+        _ => None,
+    }
+}
+
+/// Reads the data of a path.
+///
+/// `svgtypes::SimplifyingPathParser` does the same, but it calls itself again for each part of the path that turns out to
+/// be nothing, which stops the program if there are thousands of them. It also has no limit for the curves of an arc.
+pub(crate) fn convert_path_data(value: &str, work: &Work) -> Option<Arc<Path>> {
+    use svgtypes::PathSegment::*;
+
+    let mut builder = tiny_skia_path::PathBuilder::new();
+    // Where this part of the path started, and where it has got to.
+    let mut start = Point::ZERO;
+    let mut last = Point::ZERO;
+    let mut is_closed = false;
+    // The second handle of the curve before, if a smooth one can continue it.
+    let mut cubic = None;
+    let mut quadratic = None;
+    for segment in svgtypes::PathParser::from(value) {
+        if !work.spend(1, 100) {
+            return None;
+        }
+
+        let segment = match segment {
+            Ok(v) => v,
+            Err(e) => {
+                log::warn!("Error during path parsing: {e}");
+                break;
+            }
+        };
+
+        // Without a MoveTo, the next part starts where the closed one did.
+        if is_closed && !matches!(segment, MoveTo { .. } | ClosePath { .. }) {
+            builder.move_to(start.x as f32, start.y as f32);
+            is_closed = false;
+        }
+
+        let (is_abs, origin) = (segment.is_abs(), last);
+        let at = |x, y| if is_abs { Point::new(x, y) } else { Point::new(x + origin.x, y + origin.y) };
+        let opposite = |handle: Option<Point>| {
+            handle.map_or(origin, |handle| Point::new(origin.x * 2.0 - handle.x, origin.y * 2.0 - handle.y))
+        };
+        let (cubic_before, quadratic_before) = (cubic.take(), quadratic.take());
+        match segment {
+            MoveTo { x, y, .. } => {
+                last = at(x, y);
+                start = last;
+                is_closed = false;
+                builder.move_to(last.x as f32, last.y as f32);
+            }
+            LineTo { x, y, .. } => {
+                last = at(x, y);
+                builder.line_to(last.x as f32, last.y as f32);
+            }
+            HorizontalLineTo { x, .. } => {
+                last.x = at(x, 0.0).x;
+                builder.line_to(last.x as f32, last.y as f32);
+            }
+            VerticalLineTo { y, .. } => {
+                last.y = at(0.0, y).y;
+                builder.line_to(last.x as f32, last.y as f32);
+            }
+            CurveTo { x1, y1, x2, y2, x, y, .. } => {
+                last = at(x, y);
+                cubic = Some(at(x2, y2));
+                push_cubic(&mut builder, at(x1, y1), at(x2, y2), last);
+            }
+            SmoothCurveTo { x2, y2, x, y, .. } => {
+                last = at(x, y);
+                cubic = Some(at(x2, y2));
+                push_cubic(&mut builder, opposite(cubic_before), at(x2, y2), last);
+            }
+            Quadratic { x1, y1, x, y, .. } => {
+                last = at(x, y);
+                quadratic = Some(at(x1, y1));
+                push_quadratic(&mut builder, at(x1, y1), last);
+            }
+            SmoothQuadratic { x, y, .. } => {
+                last = at(x, y);
+                quadratic = Some(opposite(quadratic_before));
+                push_quadratic(&mut builder, opposite(quadratic_before), last);
+            }
+            EllipticalArc { rx, ry, x_axis_rotation, large_arc, sweep, x, y, .. } => {
+                let arc = kurbo::Arc::from_svg_arc(&kurbo::SvgArc {
+                    from: last,
+                    to: at(x, y),
+                    radii: kurbo::Vec2::new(rx, ry),
+                    x_rotation: x_axis_rotation.to_radians(),
+                    large_arc,
+                    sweep,
+                });
+                let mut is_line = true;
+                for curve in arc.iter().flat_map(|arc| arc.append_iter(0.1)) {
+                    if !work.spend(1, 100) {
+                        return None;
+                    }
+
+                    if let kurbo::PathEl::CurveTo(p1, p2, p) = curve {
+                        push_cubic(&mut builder, p1, p2, p);
+                        last = p;
+                        is_line = false;
+                    }
+                }
+                if is_line {
+                    last = at(x, y);
+                    builder.line_to(last.x as f32, last.y as f32);
+                }
+            }
+            ClosePath { .. } => {
+                // Markers wouldn't be rendered well if the same part was closed twice.
+                if !is_closed {
+                    builder.close();
+                }
+
+                is_closed = true;
+                last = start;
+            }
+        }
+    }
+
+    builder.finish().map(Arc::new)
+}
+
+fn push_cubic(builder: &mut tiny_skia_path::PathBuilder, p1: Point, p2: Point, p: Point) {
+    builder.cubic_to(
+        p1.x as f32, p1.y as f32, p2.x as f32, p2.y as f32, p.x as f32, p.y as f32,
+    );
+}
+
+fn push_quadratic(builder: &mut tiny_skia_path::PathBuilder, p1: Point, p: Point) {
+    builder.quad_to(p1.x as f32, p1.y as f32, p.x as f32, p.y as f32);
+}
+
+pub(crate) fn author_path_length(node: SvgNode) -> Option<f32> {
+    node.attribute::<f32>(AId::PathLength)
+        .filter(|length| length.is_finite() && *length >= 0.0)
+}
+
+/// How exactly the length of a curve is worked out. If it's enormous or very far away, half a unit is finer than what
+/// numbers can hold, and trying it would take forever.
+pub(crate) fn accuracy(curve: &kurbo::CubicBez, wanted: f64) -> f64 {
+    let size = (curve.p1 - curve.p0).hypot()
+        + (curve.p2 - curve.p1).hypot()
+        + (curve.p3 - curve.p2).hypot();
+    wanted.max(1e-6 * size + 1e-12 * curve.p0.to_vec2().hypot())
+}
+
+pub(crate) fn path_length(path: &Path) -> f64 {
+    let mut prev_mx = path.points()[0].x;
+    let mut prev_my = path.points()[0].y;
+    let mut prev_x = prev_mx;
+    let mut prev_y = prev_my;
+
+    fn create_curve_from_line(px: f32, py: f32, x: f32, y: f32) -> kurbo::CubicBez {
+        let line = kurbo::Line::new(
+            kurbo::Point::new(px as f64, py as f64),
+            kurbo::Point::new(x as f64, y as f64),
+        );
+        let p1 = line.eval(0.33);
+        let p2 = line.eval(0.66);
+        kurbo::CubicBez::new(line.p0, p1, p2, line.p1)
+    }
+
+    let mut length = 0.0;
+    for seg in path.segments() {
+        let curve = match seg {
+            tiny_skia_path::PathSegment::MoveTo(p) => {
+                prev_mx = p.x;
+                prev_my = p.y;
+                prev_x = p.x;
+                prev_y = p.y;
+                continue;
+            }
+            tiny_skia_path::PathSegment::LineTo(p) => {
+                create_curve_from_line(prev_x, prev_y, p.x, p.y)
+            }
+            tiny_skia_path::PathSegment::QuadTo(p1, p) => kurbo::QuadBez::new(
+                kurbo::Point::new(prev_x as f64, prev_y as f64),
+                kurbo::Point::new(p1.x as f64, p1.y as f64),
+                kurbo::Point::new(p.x as f64, p.y as f64),
+            )
+            .raise(),
+            tiny_skia_path::PathSegment::CubicTo(p1, p2, p) => kurbo::CubicBez::new(
+                kurbo::Point::new(prev_x as f64, prev_y as f64),
+                kurbo::Point::new(p1.x as f64, p1.y as f64),
+                kurbo::Point::new(p2.x as f64, p2.y as f64),
+                kurbo::Point::new(p.x as f64, p.y as f64),
+            ),
+            tiny_skia_path::PathSegment::Close => {
+                create_curve_from_line(prev_x, prev_y, prev_mx, prev_my)
+            }
+        };
+
+        length += curve.arclen(accuracy(&curve, 0.5));
+        prev_x = curve.p3.x as f32;
+        prev_y = curve.p3.y as f32;
+    }
+
+    length
+}
+
+fn convert_rect(node: SvgNode, state: &converter::State) -> Option<Arc<Path>> {
+    // 'width' and 'height' attributes must be positive and non-zero.
+    let width = node.convert_user_length(AId::Width, state, Length::zero());
+    let height = node.convert_user_length(AId::Height, state, Length::zero());
+    if !width.is_valid_length() {
+        log::warn!(
+            "Rect '{}' has an invalid 'width' value. Skipped.",
+            node.element_id()
+        );
+        return None;
+    }
+    if !height.is_valid_length() {
+        log::warn!(
+            "Rect '{}' has an invalid 'height' value. Skipped.",
+            node.element_id()
+        );
+        return None;
+    }
+
+    let x = node.convert_user_length(AId::X, state, Length::zero());
+    let y = node.convert_user_length(AId::Y, state, Length::zero());
+
+    let (mut rx, mut ry) = resolve_rx_ry(node, state);
+
+    // Clamp rx/ry to the half of the width/height.
+    //
+    // Should be done only after resolving.
+    if rx > width / 2.0 {
+        rx = width / 2.0;
+    }
+    if ry > height / 2.0 {
+        ry = height / 2.0;
+    }
+
+    // Conversion according to https://www.w3.org/TR/SVG11/shapes.html#RectElement
+    let path = if rx.approx_eq_ulps(&0.0, 4) {
+        tiny_skia_path::PathBuilder::from_rect(Rect::from_xywh(x, y, width, height)?)
+    } else {
+        let mut builder = tiny_skia_path::PathBuilder::new();
+        builder.move_to(x + rx, y);
+
+        builder.line_to(x + width - rx, y);
+        builder.arc_to(rx, ry, 0.0, false, true, x + width, y + ry);
+
+        builder.line_to(x + width, y + height - ry);
+        builder.arc_to(rx, ry, 0.0, false, true, x + width - rx, y + height);
+
+        builder.line_to(x + rx, y + height);
+        builder.arc_to(rx, ry, 0.0, false, true, x, y + height - ry);
+
+        builder.line_to(x, y + ry);
+        builder.arc_to(rx, ry, 0.0, false, true, x + rx, y);
+
+        builder.close();
+
+        builder.finish()?
+    };
+
+    Some(Arc::new(path))
+}
+
+fn resolve_rx_ry(node: SvgNode, state: &converter::State) -> (f32, f32) {
+    let mut rx_opt = node.attribute::<Length>(AId::Rx);
+    let mut ry_opt = node.attribute::<Length>(AId::Ry);
+
+    // Remove negative values first.
+    if let Some(v) = rx_opt {
+        if v.number.is_sign_negative() {
+            rx_opt = None;
+        }
+    }
+    if let Some(v) = ry_opt {
+        if v.number.is_sign_negative() {
+            ry_opt = None;
+        }
+    }
+
+    // Resolve.
+    match (rx_opt, ry_opt) {
+        (None, None) => (0.0, 0.0),
+        (Some(rx), None) => {
+            let rx = units::convert_user_length(rx, node, AId::Rx, state);
+            (rx, rx)
+        }
+        (None, Some(ry)) => {
+            let ry = units::convert_user_length(ry, node, AId::Ry, state);
+            (ry, ry)
+        }
+        (Some(rx), Some(ry)) => {
+            let rx = units::convert_user_length(rx, node, AId::Rx, state);
+            let ry = units::convert_user_length(ry, node, AId::Ry, state);
+            (rx, ry)
+        }
+    }
+}
+
+fn convert_line(node: SvgNode, state: &converter::State) -> Option<Arc<Path>> {
+    let x1 = node.convert_user_length(AId::X1, state, Length::zero());
+    let y1 = node.convert_user_length(AId::Y1, state, Length::zero());
+    let x2 = node.convert_user_length(AId::X2, state, Length::zero());
+    let y2 = node.convert_user_length(AId::Y2, state, Length::zero());
+
+    let mut builder = tiny_skia_path::PathBuilder::new();
+    builder.move_to(x1, y1);
+    builder.line_to(x2, y2);
+    builder.finish().map(Arc::new)
+}
+
+fn convert_polyline(node: SvgNode) -> Option<Arc<Path>> {
+    let builder = points_to_path(node, "Polyline")?;
+    builder.finish().map(Arc::new)
+}
+
+fn convert_polygon(node: SvgNode) -> Option<Arc<Path>> {
+    let mut builder = points_to_path(node, "Polygon")?;
+    builder.close();
+    builder.finish().map(Arc::new)
+}
+
+fn points_to_path(node: SvgNode, eid: &str) -> Option<tiny_skia_path::PathBuilder> {
+    use svgtypes::PointsParser;
+
+    let mut builder = tiny_skia_path::PathBuilder::new();
+    match node.attribute::<&str>(AId::Points) {
+        Some(text) => {
+            for (x, y) in PointsParser::from(text) {
+                if builder.is_empty() {
+                    builder.move_to(x as f32, y as f32);
+                } else {
+                    builder.line_to(x as f32, y as f32);
+                }
+            }
+        }
+        _ => {
+            log::warn!(
+                "{} '{}' has an invalid 'points' value. Skipped.",
+                eid,
+                node.element_id()
+            );
+            return None;
+        }
+    };
+
+    // 'polyline' and 'polygon' elements must contain at least 2 points.
+    if builder.len() < 2 {
+        log::warn!(
+            "{} '{}' has less than 2 points. Skipped.",
+            eid,
+            node.element_id()
+        );
+        return None;
+    }
+
+    Some(builder)
+}
+
+fn convert_circle(node: SvgNode, state: &converter::State) -> Option<Arc<Path>> {
+    let cx = node.convert_user_length(AId::Cx, state, Length::zero());
+    let cy = node.convert_user_length(AId::Cy, state, Length::zero());
+    let r = node.convert_user_length(AId::R, state, Length::zero());
+
+    if !r.is_valid_length() {
+        log::warn!(
+            "Circle '{}' has an invalid 'r' value. Skipped.",
+            node.element_id()
+        );
+        return None;
+    }
+
+    ellipse_to_path(cx, cy, r, r)
+}
+
+fn convert_ellipse(node: SvgNode, state: &converter::State) -> Option<Arc<Path>> {
+    let cx = node.convert_user_length(AId::Cx, state, Length::zero());
+    let cy = node.convert_user_length(AId::Cy, state, Length::zero());
+    let (rx, ry) = resolve_rx_ry(node, state);
+
+    if !rx.is_valid_length() {
+        log::warn!(
+            "Ellipse '{}' has an invalid 'rx' value. Skipped.",
+            node.element_id()
+        );
+        return None;
+    }
+
+    if !ry.is_valid_length() {
+        log::warn!(
+            "Ellipse '{}' has an invalid 'ry' value. Skipped.",
+            node.element_id()
+        );
+        return None;
+    }
+
+    ellipse_to_path(cx, cy, rx, ry)
+}
+
+fn ellipse_to_path(cx: f32, cy: f32, rx: f32, ry: f32) -> Option<Arc<Path>> {
+    let mut builder = tiny_skia_path::PathBuilder::new();
+    builder.move_to(cx + rx, cy);
+    builder.arc_to(rx, ry, 0.0, false, true, cx, cy + ry);
+    builder.arc_to(rx, ry, 0.0, false, true, cx - rx, cy);
+    builder.arc_to(rx, ry, 0.0, false, true, cx, cy - ry);
+    builder.arc_to(rx, ry, 0.0, false, true, cx + rx, cy);
+    builder.close();
+    builder.finish().map(Arc::new)
+}
+
+/// Arcs are divided into curves, and the larger they are, the more: 1,500 for this radius, and billions without a limit.
+const LARGEST_RADIUS: f64 = 1e18;
+
+trait PathBuilderExt {
+    fn arc_to(
+        &mut self,
+        rx: f32,
+        ry: f32,
+        x_axis_rotation: f32,
+        large_arc: bool,
+        sweep: bool,
+        x: f32,
+        y: f32,
+    );
+}
+
+impl PathBuilderExt for tiny_skia_path::PathBuilder {
+    fn arc_to(
+        &mut self,
+        rx: f32,
+        ry: f32,
+        x_axis_rotation: f32,
+        large_arc: bool,
+        sweep: bool,
+        x: f32,
+        y: f32,
+    ) {
+        let prev = match self.last_point() {
+            Some(v) => v,
+            None => return,
+        };
+
+        let svg_arc = kurbo::SvgArc {
+            from: kurbo::Point::new(prev.x as f64, prev.y as f64),
+            to: kurbo::Point::new(x as f64, y as f64),
+            radii: kurbo::Vec2::new(rx as f64, ry as f64),
+            x_rotation: (x_axis_rotation as f64).to_radians(),
+            large_arc,
+            sweep,
+        };
+
+        match kurbo::Arc::from_svg_arc(&svg_arc) {
+            Some(arc) if arc.radii.x.max(arc.radii.y) <= LARGEST_RADIUS => {
+                arc.to_cubic_beziers(0.1, |p1, p2, p| {
+                    self.cubic_to(
+                        p1.x as f32,
+                        p1.y as f32,
+                        p2.x as f32,
+                        p2.y as f32,
+                        p.x as f32,
+                        p.y as f32,
+                    );
+                });
+            }
+            _ => {
+                self.line_to(x, y);
+            }
+        }
+    }
+}

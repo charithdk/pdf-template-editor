@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+  <title>Invoice 2026-118</title>
+  <style>
+    @page { size: A4; margin: 0 }
+    * { box-sizing: border-box; margin: 0 }
+    body { width: 210mm; height: 296mm; padding: 18mm 17mm; position: relative; font: 10pt/1.45 Lato; color: #28323c }
+    header { display: flex; justify-content: space-between; align-items: flex-start }
+    .name { display: flex; gap: 3mm; align-items: center; font: 700 15pt/1.2 Lato; color: #8a4b1f }
+    .sender { text-align: right; font-size: 8.5pt; color: #5b6670 }
+    h1 { margin: 14mm 0 5mm; font: 700 22pt/1.2 Lato }
+    .facts { display: flex; justify-content: space-between; margin-bottom: 9mm }
+    .facts b { display: block; font-size: 8pt; letter-spacing: 0.06em; color: #8a4b1f }
+    .dates { width: 62mm }
+    .dates div { display: flex; justify-content: space-between }
+    .intro { width: 128mm; margin-bottom: 7mm }
+    table { width: 100%; border-collapse: collapse }
+    th { padding: 2mm 2.5mm; text-align: left; font-weight: 700; color: white; background: #8a4b1f }
+    td { padding: 2mm 2.5mm; border-bottom: 0.25mm solid #d8cfc7; vertical-align: top }
+    .number { text-align: right }
+    .sums { width: 70mm; margin: 5mm 0 0 auto }
+    .sums div { display: flex; justify-content: space-between; padding: 1mm 2.5mm }
+    .sums .total { margin-top: 1mm; padding: 2mm 2.5mm; font-weight: 700; background: #f3e9e0 }
+    .note { width: 128mm; margin-top: 10mm }
+    footer { position: absolute; left: 17mm; right: 17mm; bottom: 12mm; padding-top: 3mm; border-top: 0.25mm solid #d8cfc7;
+      display: flex; justify-content: space-between; font-size: 8pt; color: #5b6670 }
+  </style>
+  <header>
+    <div class="name">
+      <svg width="34" height="34" viewBox="0 0 34 34"><rect width="34" height="34" rx="6" fill="#8a4b1f" /><path d="M8 25V9l18 16V9" fill="none" stroke="#fff" stroke-width="3" /></svg>
+      Northfold Joinery
+    </div>
+    <div class="sender">Unit 4, Mill Lane<br />Skipton BD23 1LP<br />hello@northfold.example</div>
+  </header>
+  <h1>Invoice</h1>
+  <div class="facts">
+    <div><b>BILLED TO</b>Harbour Books Ltd<br />14 Quay Street<br />Whitby YO21 3PU</div>
+    <div class="dates">
+      <div><span>Invoice number</span><span>2026-118</span></div>
+      <div><span>Date</span><span>4 December 2026</span></div>
+      <div><span>Due</span><span>3 January 2027</span></div>
+    </div>
+  </div>
+  <p class="intro">Thank you for asking us to fit the new shelves in your shop. This invoice covers the work that we finished last week, as agreed in our offer from October.</p>
+  <table>
+    <tr><th>Description</th><th class="number">Quantity</th><th class="number">Price</th><th class="number">Amount</th></tr>
+    <tr><td>Oak shelves, oiled, 240 × 30 cm</td><td class="number">12</td><td class="number">86.00</td><td class="number">1,032.00</td></tr>
+    <tr><td>Reading bench with a drawer below the seat and a back that folds down</td><td class="number">2</td><td class="number">340.00</td><td class="number">680.00</td></tr>
+    <tr><td>Fitting, two days</td><td class="number">2</td><td class="number">420.00</td><td class="number">840.00</td></tr>
+  </table>
+  <div class="sums">
+    <div><span>Subtotal</span><span>2,552.00</span></div>
+    <div><span>VAT 20%</span><span>510.40</span></div>
+    <div class="total"><span>Total</span><span>£3,062.40</span></div>
+  </div>
+  <p class="note">Please pay within 30 days and mention the invoice number. If something isn’t right with the shelves, tell us, and we’ll come by.</p>
+  <footer><span>Northfold Joinery Ltd, registered in England</span><span>Account 1200 4471, sort code 00-00-00</span></footer>
+</html>

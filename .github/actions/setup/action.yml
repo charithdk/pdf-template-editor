@@ -1,0 +1,24 @@
+name: Setup
+description: >-
+  Installs the JavaScript packages, gives all libraries the engine that the engine job made, and builds the npm package.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: 22
+    - name: Install packages
+      shell: bash
+      run: |
+        npm install --global "$(node -p 'require("./package.json").packageManager')"
+        pnpm install --frozen-lockfile
+    - uses: actions/download-artifact@v8
+      with:
+        name: engine
+        path: engine/pkg
+    - name: Give the engine to the libraries for Python and Go
+      shell: bash
+      run: node scripts/copy-engine.mjs
+    - name: Build the npm package
+      shell: bash
+      run: pnpm build

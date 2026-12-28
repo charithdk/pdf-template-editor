@@ -1,0 +1,415 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "Membership form",
+  "language": "en-IE",
+  "page": { "width": 595.28, "height": 841.89, "margins": { "top": 60, "right": 56, "bottom": 60, "left": 56 }, "headerDistance": 28, "footerDistance": 28 },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Liberation Sans", "color": "#1C2733", "size": 10, "lineSpacing": 1.2, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Liberation Sans", "color": "#1C2733", "size": 10, "lineSpacing": 1 },
+    "title": { "name": "Title", "role": "heading1", "font": "Liberation Sans", "color": "#0B4F6C", "bold": true, "lineSpacing": 1.1, "keepWithNext": true, "size": 22, "spaceAfter": 8 },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Liberation Sans",
+      "color": "#0B4F6C",
+      "bold": true,
+      "lineSpacing": 1.1,
+      "keepWithNext": true,
+      "size": 13,
+      "spaceBefore": 12,
+      "spaceAfter": 6
+    },
+    "label": { "name": "Label", "role": "paragraph", "font": "Liberation Sans", "color": "#5F6B7A", "size": 8.5, "lineSpacing": 1, "spaceAfter": 2, "keepWithNext": true },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Liberation Sans", "color": "#5F6B7A", "size": 8, "lineSpacing": 1 }
+  },
+  "fallbackFonts": ["Template Symbols"],
+  "inputs": [
+    { "name": "year", "type": "number", "required": true },
+    { "name": "deadline", "type": "date", "required": true },
+    { "name": "member.name", "type": "text", "required": true },
+    { "name": "member.email", "type": "text" },
+    { "name": "member.birthday", "type": "date" },
+    { "name": "member.country", "type": "text" },
+    { "name": "plan", "type": "text" },
+    { "name": "newsletter", "type": "boolean" },
+    {
+      "name": "children",
+      "type": "list",
+      "fields": [{ "name": "name", "type": "text", "required": true }, { "name": "birthday", "type": "date" }, { "name": "swims", "type": "boolean" }]
+    }
+  ],
+  "sample": {
+    "year": 2027,
+    "deadline": "2027-02-28",
+    "member": { "name": "Niamh Byrne", "email": "niamh.byrne@mail.example", "birthday": "1988-04-17", "country": "IE" },
+    "plan": "family",
+    "newsletter": true,
+    "children": [{ "name": "Oisín", "birthday": "2016-05-02", "swims": true }, { "name": "Aoife", "birthday": "2019-09-21", "swims": false }]
+  },
+  "header": [],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Membership for " }, { "variable": "year", "format": { "type": "number", "groupMark": "" } }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Dear " },
+        { "variable": "member.name" },
+        { "text": ", please check what we know about you, fill in what is missing and sign the form. Send it back by " },
+        { "variable": "deadline", "format": { "type": "date", "pattern": "d MMMM yyyy" }, "bold": true },
+        { "text": ", and your place on the water is safe." }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "About you" }] },
+    {
+      "type": "table",
+      "columns": [1, 1],
+      "cellPadding": { "x": 0, "y": 0 },
+      "layout": true,
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                { "type": "paragraph", "style": "label", "content": [{ "text": "Full name" }] },
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "text",
+                        "name": "member.name",
+                        "label": "Full name",
+                        "width": 232,
+                        "height": 20,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "required": true,
+                        "value": [{ "variable": "member.name" }]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                { "type": "paragraph", "style": "label", "content": [{ "text": "Email" }] },
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "text",
+                        "name": "member.email",
+                        "label": "Email",
+                        "width": 232,
+                        "height": 20,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "required": true,
+                        "value": [{ "variable": "member.email" }]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "content": [
+                { "type": "paragraph", "style": "label", "content": [{ "text": "Date of birth" }] },
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "text",
+                        "name": "member.birthday",
+                        "label": "Date of birth, as day, month and year",
+                        "width": 232,
+                        "height": 20,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "maxLength": 10,
+                        "value": [{ "variable": "member.birthday", "format": { "type": "date", "pattern": "dd/MM/yyyy" } }]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                { "type": "paragraph", "style": "label", "content": [{ "text": "Country" }] },
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "dropdown",
+                        "name": "member.country",
+                        "label": "Country",
+                        "width": 232,
+                        "height": 20,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "editable": true,
+                        "options": [
+                          { "text": "Ireland", "value": "IE" },
+                          { "text": "United Kingdom", "value": "GB" },
+                          { "text": "France", "value": "FR" },
+                          { "text": "Germany", "value": "DE" }
+                        ],
+                        "value": [{ "variable": "member.country" }]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Your membership" }] },
+    {
+      "type": "paragraph",
+      "spaceAfter": 3,
+      "content": [
+        {
+          "formField": {
+            "kind": "radio",
+            "name": "plan",
+            "label": "Kind of membership",
+            "width": 11,
+            "height": 11,
+            "fill": "#F3F7F9",
+            "border": { "color": "#9DB2BD", "width": 0.75 },
+            "option": "single",
+            "checked": { "all": [{ "input": "plan", "is": "equal-to", "value": "single" }] }
+          }
+        },
+        { "text": "  For one person, €140 a year" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spaceAfter": 3,
+      "content": [
+        {
+          "formField": {
+            "kind": "radio",
+            "name": "plan",
+            "label": "Kind of membership",
+            "width": 11,
+            "height": 11,
+            "fill": "#F3F7F9",
+            "border": { "color": "#9DB2BD", "width": 0.75 },
+            "option": "family",
+            "checked": { "all": [{ "input": "plan", "is": "equal-to", "value": "family" }] }
+          }
+        },
+        { "text": "  For the whole family, €260 a year" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spaceAfter": 3,
+      "content": [
+        {
+          "formField": {
+            "kind": "radio",
+            "name": "plan",
+            "label": "Kind of membership",
+            "width": 11,
+            "height": 11,
+            "fill": "#F3F7F9",
+            "border": { "color": "#9DB2BD", "width": 0.75 },
+            "option": "student",
+            "checked": { "all": [{ "input": "plan", "is": "equal-to", "value": "student" }] }
+          }
+        },
+        { "text": "  For students, €70 a year" }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spaceBefore": 6,
+      "content": [
+        {
+          "formField": {
+            "kind": "checkbox",
+            "name": "newsletter",
+            "label": "Send me the newsletter",
+            "width": 11,
+            "height": 11,
+            "fill": "#F3F7F9",
+            "border": { "color": "#9DB2BD", "width": 0.75 },
+            "checked": { "all": [{ "input": "newsletter", "is": "yes" }] }
+          }
+        },
+        { "text": "  Send me the newsletter, about once a month" }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "when": { "all": [{ "input": "children", "is": "given" }] }, "content": [{ "text": "Children" }] },
+    {
+      "type": "table",
+      "columns": [3, 2, 1],
+      "headerRows": 1,
+      "headerColumns": 1,
+      "borders": "rows",
+      "borderColor": "#C9D5DC",
+      "cellPadding": { "x": 4, "y": 4 },
+      "spaceAfter": 6,
+      "when": { "all": [{ "input": "children", "is": "given" }] },
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Name", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Date of birth", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Can swim", "bold": true }] }] }
+          ]
+        },
+        {
+          "repeat": "children",
+          "cells": [
+            { "verticalAlign": "middle", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "children.name" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "text",
+                        "name": "child.birthday",
+                        "label": [{ "text": "Date of birth" }, { "text": " of " }, { "variable": "children.name" }],
+                        "width": 120,
+                        "height": 18,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "maxLength": 10,
+                        "value": [{ "variable": "children.birthday", "format": { "type": "date", "pattern": "dd/MM/yyyy" } }]
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "verticalAlign": "middle",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "checkbox",
+                        "name": "child.swims",
+                        "label": [{ "text": "Swimming skills" }, { "text": " of " }, { "variable": "children.name" }],
+                        "width": 11,
+                        "height": 11,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "checked": { "all": [{ "input": "children.swims", "is": "yes" }] }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Anything we should know?" }] },
+    {
+      "type": "form-field",
+      "kind": "text",
+      "name": "notes",
+      "label": "Anything we should know?",
+      "width": 483.28,
+      "height": 54,
+      "fill": "#F3F7F9",
+      "border": { "color": "#9DB2BD", "width": 0.75 },
+      "multiline": true,
+      "size": 9.5,
+      "spaceAfter": 6
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Signature" }] },
+    {
+      "type": "table",
+      "columns": [1, 1],
+      "cellPadding": { "x": 0, "y": 0 },
+      "layout": true,
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                { "type": "paragraph", "style": "label", "content": [{ "text": "Place and date" }] },
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "text",
+                        "name": "signed",
+                        "label": "Place and date",
+                        "width": 232,
+                        "height": 20,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 },
+                        "required": true
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                { "type": "paragraph", "style": "label", "content": [{ "text": "Signature" }] },
+                {
+                  "type": "paragraph",
+                  "style": "noSpacing",
+                  "spaceAfter": 4,
+                  "content": [
+                    {
+                      "formField": {
+                        "kind": "signature",
+                        "name": "signature",
+                        "label": "Signature",
+                        "width": 232,
+                        "height": 46,
+                        "fill": "#F3F7F9",
+                        "border": { "color": "#9DB2BD", "width": 0.75 }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": [{ "type": "paragraph", "style": "headerFooter", "align": "center", "content": [{ "text": "Harbour Sailing Club, 4 Pier Road, Kinsale P17 X2Y3, Ireland" }] }]
+}

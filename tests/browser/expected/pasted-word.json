@@ -1,0 +1,243 @@
+[
+  {
+    "type": "paragraph",
+    "style": "heading1",
+    "content": [
+      {
+        "text": "Quarterly report"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "Sales went "
+      },
+      {
+        "text": "up",
+        "bold": true
+      },
+      {
+        "text": " by "
+      },
+      {
+        "text": "four",
+        "italic": true
+      },
+      {
+        "text": " percent, "
+      },
+      {
+        "text": "again",
+        "underline": true
+      },
+      {
+        "text": ". See form B‑7. "
+      },
+      {
+        "text": "Costs did not.",
+        "color": "#C00000"
+      },
+      {
+        "text": " "
+      },
+      {
+        "text": "Please read this.",
+        "highlight": "#FFFF00"
+      },
+      {
+        "text": " H"
+      },
+      {
+        "text": "2",
+        "position": "subscript"
+      },
+      {
+        "text": "O and x"
+      },
+      {
+        "text": "2",
+        "position": "superscript"
+      },
+      {
+        "text": ", "
+      },
+      {
+        "text": "gone",
+        "strike": true
+      },
+      {
+        "text": "."
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "align": "center",
+    "content": [
+      {
+        "text": "In the middle, in another font",
+        "font": "Liberation Serif",
+        "size": 14
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "bullet",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Bricks"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "bullet",
+      "level": 1
+    },
+    "content": [
+      {
+        "text": "Red ones"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "bullet",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Mortar"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "Then:"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "number",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Mix it"
+      }
+    ]
+  },
+  {
+    "type": "paragraph",
+    "list": {
+      "type": "number",
+      "level": 0
+    },
+    "content": [
+      {
+        "text": "Build "
+      },
+      {
+        "text": "a wall",
+        "link": "https://example.com/wall",
+        "color": "#0563C1",
+        "underline": true
+      }
+    ]
+  },
+  {
+    "type": "table",
+    "columns": [
+      233.8,
+      233.8
+    ],
+    "borders": "grid",
+    "borderWidth": 1,
+    "cellPadding": {
+      "x": 5.4,
+      "y": 0
+    },
+    "spaceAfter": 8,
+    "rows": [
+      {
+        "cells": [
+          {
+            "background": "#D9E2F3",
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Item",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "background": "#D9E2F3",
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "align": "end",
+                "content": [
+                  {
+                    "text": "Price",
+                    "bold": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "cells": [
+          {
+            "colspan": 2,
+            "content": [
+              {
+                "type": "paragraph",
+                "style": "noSpacing",
+                "content": [
+                  {
+                    "text": "Both columns"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "paragraph"
+  },
+  {
+    "type": "page-break"
+  },
+  {
+    "type": "paragraph",
+    "content": [
+      {
+        "text": "On the next page"
+      }
+    ]
+  }
+]

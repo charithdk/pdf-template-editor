@@ -1,0 +1,856 @@
+{
+  "format": "pdf-template",
+  "version": 1,
+  "title": "Annual report",
+  "language": "en-GB",
+  "page": {
+    "width": 612,
+    "height": 792,
+    "margins": {
+      "top": 72,
+      "right": 72,
+      "bottom": 72,
+      "left": 72
+    },
+    "headerDistance": 36,
+    "footerDistance": 36
+  },
+  "styles": {
+    "normal": {
+      "name": "Normal",
+      "role": "paragraph",
+      "font": "Carlito",
+      "size": 11,
+      "color": "#000000",
+      "lineSpacing": 1.08,
+      "spaceAfter": 8
+    },
+    "noSpacing": {
+      "name": "No spacing",
+      "role": "paragraph",
+      "font": "Carlito",
+      "size": 11,
+      "color": "#000000",
+      "lineSpacing": 1
+    },
+    "title": {
+      "name": "Title",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 26,
+      "color": "#1F3A5F",
+      "lineSpacing": 1,
+      "bold": true,
+      "spaceAfter": 10,
+      "keepWithNext": true
+    },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 18,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 16,
+      "spaceAfter": 6,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "size": 14,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 12,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "size": 12,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 10,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "headerFooter": {
+      "name": "Header and footer",
+      "role": "paragraph",
+      "font": "Carlito",
+      "size": 9,
+      "color": "#5F6B7A",
+      "lineSpacing": 1
+    }
+  },
+  "inputs": [
+    {
+      "name": "year",
+      "type": "number",
+      "required": true
+    },
+    {
+      "name": "areas",
+      "type": "list",
+      "fields": [
+        {
+          "name": "name",
+          "type": "text"
+        },
+        {
+          "name": "notes",
+          "type": "text"
+        }
+      ]
+    }
+  ],
+  "sample": {
+    "year": 2026,
+    "areas": [
+      {
+        "name": "Library",
+        "notes": "New shelves"
+      }
+    ]
+  },
+  "header": [
+    {
+      "type": "paragraph",
+      "style": "noSpacing",
+      "align": "center",
+      "content": [
+        {
+          "text": "Annual report "
+        },
+        {
+          "variable": "year"
+        },
+        {
+          "text": "\nA header with three lines pushes the text down\nand has "
+        },
+        {
+          "text": "a link",
+          "link": "https://example.com"
+        }
+      ]
+    }
+  ],
+  "body": [
+    {
+      "type": "paragraph",
+      "style": "title",
+      "content": [
+        {
+          "text": "Annual report "
+        },
+        {
+          "variable": "year"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Chapter 1"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 1.1"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 1.2"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "start",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "normal",
+      "content": []
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 1.3"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Chapter 2"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 2.1"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 2.2"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "start",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "normal",
+      "content": []
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 2.3"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "page-break"
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Chapter 3"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 3.1"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 3.2"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "start",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "normal",
+      "content": []
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 3.3"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Chapter 4"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 4.1"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 4.2"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "start",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "normal",
+      "content": []
+    },
+    {
+      "type": "paragraph",
+      "style": "heading2",
+      "content": [
+        {
+          "text": "Part 4.3"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. The committee read every reply and wrote a short answer to each of them. "
+        },
+        {
+          "text": "See also "
+        },
+        {
+          "text": "the full report with all the figures, tables and notes that were collected over the year",
+          "link": "https://example.com/report?year=2026&part=all",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": ". "
+        },
+        {
+          "text": "Important: ",
+          "bold": true,
+          "italic": true
+        },
+        {
+          "text": "The committee read every reply and wrote a short answer to each of them."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Notes by area"
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        1,
+        3
+      ],
+      "headerRows": 1,
+      "borders": "grid",
+      "borderColor": "#9AA5B1",
+      "cellPadding": {
+        "x": 5.4,
+        "y": 3
+      },
+      "spaceAfter": 12,
+      "rows": [
+        {
+          "cells": [
+            {
+              "background": "#E8EDF3",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "Area",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "background": "#E8EDF3",
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "Notes, with ",
+                      "bold": true
+                    },
+                    {
+                      "text": "a link in the heading row",
+                      "bold": true,
+                      "link": "https://example.com/notes"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "repeat": "areas",
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "variable": "areas.name"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "variable": "areas.notes"
+                    }
+                  ]
+                },
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "Checked twice.",
+                      "italic": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "content": []
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "The end"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "After the table."
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "table",
+      "columns": [
+        1,
+        1
+      ],
+      "cellPadding": {
+        "x": 0,
+        "y": 0
+      },
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "headerFooter",
+                  "content": [
+                    {
+                      "text": "Confidential"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "headerFooter",
+                  "align": "end",
+                  "content": [
+                    {
+                      "text": "Page "
+                    },
+                    {
+                      "field": "page-number"
+                    },
+                    {
+                      "text": " of "
+                    },
+                    {
+                      "field": "page-count"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "format": "pdf-template",
+  "version": 5,
+  "title": "",
+  "language": "en-IE",
+  "page": { "width": 419.53, "height": 595.28, "margins": { "top": 60, "right": 50, "bottom": 50, "left": 50 } },
+  "styles": {
+    "normal": { "name": "Normal", "font": "Carlito", "size": 11, "color": "#1F2937", "lineSpacing": 1.15, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "font": "Carlito", "size": 11, "color": "#1F2937", "lineSpacing": 1.15, "spaceAfter": 0 },
+    "title": { "name": "Title", "font": "Carlito", "size": 26, "color": "#0F4C5C", "lineSpacing": 1.15, "spaceAfter": 12, "bold": true },
+    "note": { "name": "Note", "font": "Carlito", "size": 9, "color": "#A3ADB5", "lineSpacing": 1.15, "spaceAfter": 8 }
+  },
+  "fallbackFonts": ["Template Symbols"],
+  "inputs": [
+    { "name": "guide", "type": "text", "required": true },
+    { "name": "photo", "type": "image" },
+    { "name": "caption", "type": "text" },
+    { "name": "ticket", "type": "text" },
+    { "name": "tours", "type": "list", "fields": [{ "name": "time", "type": "text" }, { "name": "price", "type": "number" }] }
+  ],
+  "sample": { "guide": "Marín Ó Súilleabháin 漢", "photo": "images/hills.jpg", "ticket": "12345", "tours": [{ "time": "10:00", "price": 12 }, { "time": "14:00", "price": 9.5 }] },
+  "header": [
+    {
+      "type": "shape",
+      "shape": "rectangle",
+      "width": 320,
+      "height": 90,
+      "placement": { "wrap": "behind", "x": 50, "y": 250, "origin": "page" },
+      "content": [{ "type": "paragraph", "align": "center", "content": [{ "text": "Draft", "size": 70, "color": "#EEF1F3" }] }]
+    },
+    { "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Open day at the lighthouse", "color": "#C5CDD3" }] }
+  ],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Open day at the lighthouse" }] },
+    { "type": "paragraph", "content": [{ "text": "Everything here is hard for somebody. " }, { "text": "Tickets are nearly gone!", "bold": true, "color": "#F4A300" }] },
+    { "type": "paragraph", "style": "note", "content": [{ "text": "Prices include a cup of tea." }] },
+    { "type": "image", "source": "images/hills.jpg", "width": 240, "height": 90 },
+    {
+      "type": "paragraph",
+      "content": [{ "text": "Your guide is " }, { "variable": "guide" }, { "text": " " }, { "image": { "source": "images/logo.png", "width": 40, "height": 14 } }]
+    },
+    { "type": "image", "variable": "photo", "width": 120, "height": 60, "alt": [{ "variable": "caption" }] },
+    { "type": "page-break" },
+    {
+      "type": "table",
+      "columns": [2, 1],
+      "borders": "grid",
+      "borderColor": "#C5CDD3",
+      "rows": [
+        {
+          "cells": [
+            { "background": "#0F4C5C", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Tour" }] }] },
+            { "background": "#0F4C5C", "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Price", "color": "#FFFFFF" }] }] }
+          ]
+        },
+        {
+          "repeat": "tours",
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "tours.time" }] }] },
+            { "content": [{ "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "tours.price" }] }] }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "spaceBefore": 12,
+      "content": [
+        { "text": "Which tour? " },
+        { "formField": { "kind": "radio", "name": "tour", "option": "morning", "width": 12, "height": 12, "border": { "color": "#1F2937", "width": 1 } } },
+        { "text": " in the morning " },
+        { "formField": { "kind": "radio", "name": "tour", "option": "afternoon", "width": 12, "height": 12, "border": { "color": "#1F2937", "width": 1 } } },
+        { "text": " in the afternoon" }
+      ]
+    },
+    { "type": "form-field", "kind": "text", "name": "people", "label": [{ "variable": "caption" }], "width": 120, "height": 20, "border": { "color": "#1F2937", "width": 1 } },
+    { "type": "page-break" },
+    { "type": "barcode", "kind": "code-128", "width": 160, "height": 50, "color": "#D8342B", "content": [{ "text": "TOUR-2027" }] },
+    { "type": "barcode", "kind": "qr", "width": 70, "height": 70, "color": "#C9CFD4", "content": [{ "text": "https://lighthouse.example" }] },
+    { "type": "barcode", "kind": "ean-13", "width": 160, "height": 50, "showText": true, "content": [{ "variable": "ticket" }] },
+    { "type": "paragraph", "content": [{ "text": "", "size": 20 }, { "text": " Follow the signs from the harbour." }] },
+    {
+      "type": "shape",
+      "shape": "ellipse",
+      "width": 200,
+      "height": 90,
+      "fill": "#0F4C5C",
+      "verticalAlign": "middle",
+      "content": [{ "type": "paragraph", "align": "center", "content": [{ "text": "See you there!", "size": 16 }] }]
+    }
+  ]
+}

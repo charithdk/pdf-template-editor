@@ -1,0 +1,193 @@
+name: Release
+
+# Publishes all packages when a release is published on GitHub. Started by hand, it does the same up to the last step and
+# publishes nothing. docs/releasing.md says how to use it.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  IS_TRIAL: ${{ github.event_name != 'release' }}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: The packages have the version of the release
+        if: github.event_name == 'release'
+        run: node scripts/version.mjs --check "${GITHUB_REF_NAME#v}"
+
+  checks:
+    needs: version
+    uses: ./.github/workflows/ci.yml
+
+  npm:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Shows npm that it's this workflow that wants to publish. So there's no need for a token.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter pdf-template-editor pack
+      - uses: actions/upload-artifact@v7
+        with:
+          name: npm
+          path: pdf-template-editor-*.tgz
+          if-no-files-found: error
+      # npm needs a newer version for this than the one that comes with Node.js 22.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Publish
+        run: |
+          version="$(node -p 'require("./packages/pdf-template-editor/package.json").version')"
+          # The first version has to be published by hand. Then it's already there.
+          npm view "pdf-template-editor@$version" version ||
+            npm publish "./pdf-template-editor-$version.tgz" "--dry-run=$IS_TRIAL"
+
+  maven:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm parity
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+          server-id: central
+          server-username: MAVEN_CENTRAL_USERNAME
+          server-password: MAVEN_CENTRAL_PASSWORD
+      - name: Publish
+        working-directory: java
+        # A trial also works before there is a key.
+        run: >-
+          mvn --batch-mode deploy -P release "-DskipUpload=$IS_TRIAL"
+          "-Dgpg.skip=${{ github.event_name != 'release' && secrets.GPG_PRIVATE_KEY == '' }}"
+        env:
+          MAVEN_CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          MAVEN_CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          MAVEN_GPG_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          MAVEN_GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: maven-central
+          path: java/target/central-publishing/central-bundle.zip
+          if-no-files-found: error
+
+  pypi:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Shows PyPI that it's this workflow that wants to publish.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install build twine
+      - run: python -m build python
+      - run: python -m twine check --strict python/dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pypi
+          path: python/dist
+          if-no-files-found: error
+      - name: Publish
+        if: github.event_name == 'release'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist
+          # So that this job can be started again.
+          skip-existing: true
+
+  nuget:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Shows NuGet that it's this workflow that wants to publish.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet pack dotnet/src --output nuget
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nuget
+          path: nuget
+          if-no-files-found: error
+      # Gives us a key that works for an hour. A trial does this, too, if there is an account.
+      - uses: NuGet/login@v1
+        if: vars.NUGET_USER != ''
+        id: login
+        with:
+          user: ${{ vars.NUGET_USER }}
+      - name: Publish
+        if: github.event_name == 'release'
+        run: >-
+          dotnet nuget push nuget/*.nupkg --source https://api.nuget.org/v3/index.json --api-key "$NUGET_API_KEY"
+          --skip-duplicate
+        env:
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
+
+  # A Go module is what Git has under its tag. The engine isn't in Git, so the tag gets a commit of its own with it, which
+  # isn't on any branch.
+  go:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - name: Make the tag
+        run: |
+          tag="go/pdftemplate/v$(node -p 'require("./packages/pdf-template-editor/package.json").version')"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add --force go/pdftemplate
+          git commit --quiet --message "The Go library with its engine"
+          git tag "$tag"
+          git show --stat "$tag"
+      # Afterwards it's too late, because Go keeps every version forever.
+      - name: Others can use it
+        run: |
+          pnpm parity
+          cp -r examples/go "$RUNNER_TEMP/example"
+          cd "$RUNNER_TEMP/example"
+          go mod edit -dropreplace github.com/charithdk/pdf-template-editor/go/pdftemplate
+          go mod tidy
+          go run . "$GITHUB_WORKSPACE"/parity/out/{invoice.pdftemplate,code/open/invoice.json} invoice.pdf 2026-12-23T10:00:00Z
+          cmp invoice.pdf "$GITHUB_WORKSPACE/parity/out/invoice.pdf"
+        env:
+          # Go takes it from this folder instead of GitHub.
+          GIT_CONFIG_COUNT: 1
+          GIT_CONFIG_KEY_0: url.file://${{ github.workspace }}.insteadOf
+          GIT_CONFIG_VALUE_0: https://github.com/charithdk/pdf-template-editor
+          GOPRIVATE: github.com/charithdk/pdf-template-editor
+      - name: Publish
+        run: |
+          if [ "$IS_TRIAL" = true ]; then git push --dry-run origin "$TAG"; else git push origin "$TAG"; fi

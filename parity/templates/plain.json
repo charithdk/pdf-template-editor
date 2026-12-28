@@ -1,0 +1,162 @@
+{
+  "format": "pdf-template",
+  "version": 1,
+  "title": "Invoice",
+  "language": "en-US",
+  "page": {
+    "width": 595.28,
+    "height": 841.89,
+    "margins": { "top": 92, "right": 56.7, "bottom": 72, "left": 56.7 },
+    "headerDistance": 34,
+    "footerDistance": 34
+  },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "noSpacing": { "name": "No spacing", "role": "paragraph", "font": "Carlito", "size": 11, "color": "#000000", "lineSpacing": 1 },
+    "title": { "name": "Title", "role": "heading1", "font": "Carlito", "size": 26, "color": "#1F3A5F", "lineSpacing": 1, "bold": true, "spaceAfter": 10, "keepWithNext": true },
+    "heading1": { "name": "Heading 1", "role": "heading1", "font": "Carlito", "size": 18, "color": "#1F3A5F", "lineSpacing": 1.08, "bold": true, "spaceBefore": 16, "spaceAfter": 6, "keepWithNext": true },
+    "heading2": { "name": "Heading 2", "role": "heading2", "font": "Carlito", "size": 14, "color": "#1F3A5F", "lineSpacing": 1.08, "bold": true, "spaceBefore": 12, "spaceAfter": 4, "keepWithNext": true },
+    "heading3": { "name": "Heading 3", "role": "heading3", "font": "Carlito", "size": 12, "color": "#1F3A5F", "lineSpacing": 1.08, "bold": true, "spaceBefore": 10, "spaceAfter": 4, "keepWithNext": true },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 }
+  },
+  "inputs": [
+    { "name": "invoice.number", "type": "text", "required": true },
+    { "name": "invoice.date", "type": "text", "required": true },
+    { "name": "customer.name", "type": "text", "required": true },
+    { "name": "customer.address", "type": "text" },
+    {
+      "name": "items",
+      "type": "list",
+      "required": true,
+      "fields": [
+        { "name": "description", "type": "text", "required": true },
+        { "name": "quantity", "type": "number", "required": true },
+        { "name": "price", "type": "number", "required": true },
+        { "name": "amount", "type": "number", "required": true }
+      ]
+    },
+    { "name": "total", "type": "number", "required": true },
+    { "name": "note", "type": "text" }
+  ],
+  "sample": {
+    "invoice": { "number": "2026-0142", "date": "22 December 2026" },
+    "customer": { "name": "Harbour Books Ltd", "address": "14 Quay Street\nGalway H91 XY20\nIreland" },
+    "items": [
+      { "description": "Shelf labels, printed on both sides", "quantity": 200, "price": "0.35", "amount": "70.00" },
+      { "description": "Poster, A2", "quantity": 12, "price": "9.50", "amount": "114.00" },
+      { "description": "Delivery", "quantity": 1, "price": "15.00", "amount": "15.00" }
+    ],
+    "total": "199.00",
+    "note": "Thank you for your order!"
+  },
+  "header": [
+    {
+      "type": "table",
+      "columns": [1, 1],
+      "cellPadding": { "x": 0, "y": 0 },
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "headerFooter", "content": [{ "text": "Lantern Print Studio", "bold": true, "color": "#1F3A5F", "size": 12 }] }] },
+            {
+              "content": [
+                { "type": "paragraph", "style": "headerFooter", "align": "end", "content": [{ "text": "3 Mill Lane, Cork T12 AB34, Ireland" }] },
+                { "type": "paragraph", "style": "headerFooter", "align": "end", "content": [{ "text": "hello@lanternprint.example", "link": "mailto:hello@lanternprint.example" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Invoice " }, { "variable": "invoice.number" }] },
+    {
+      "type": "table",
+      "columns": [3, 2],
+      "cellPadding": { "x": 0, "y": 0 },
+      "spaceAfter": 18,
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                { "type": "paragraph", "style": "noSpacing", "content": [{ "text": "Bill to", "color": "#5F6B7A" }] },
+                { "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "customer.name", "bold": true }] },
+                { "type": "paragraph", "style": "noSpacing", "content": [{ "variable": "customer.address" }] }
+              ]
+            },
+            {
+              "content": [
+                { "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "text": "Date", "color": "#5F6B7A" }] },
+                { "type": "paragraph", "style": "noSpacing", "align": "end", "content": [{ "variable": "invoice.date" }] }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [5, 1.4, 1.6, 1.8],
+      "headerRows": 1,
+      "borders": "rows",
+      "borderColor": "#C9D1DB",
+      "cellPadding": { "x": 6, "y": 5 },
+      "spaceAfter": 4,
+      "rows": [
+        {
+          "cells": [
+            { "background": "#1F3A5F", "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Description", "bold": true, "color": "#FFFFFF" }] }] },
+            { "background": "#1F3A5F", "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "text": "Quantity", "bold": true, "color": "#FFFFFF" }] }] },
+            { "background": "#1F3A5F", "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "text": "Price", "bold": true, "color": "#FFFFFF" }] }] },
+            { "background": "#1F3A5F", "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "text": "Amount", "bold": true, "color": "#FFFFFF" }] }] }
+          ]
+        },
+        {
+          "repeat": "items",
+          "cells": [
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "variable": "items.description" }] }] },
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "variable": "items.quantity" }] }] },
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "variable": "items.price" }] }] },
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "variable": "items.amount" }] }] }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [8, 1.8],
+      "cellPadding": { "x": 6, "y": 5 },
+      "spaceAfter": 18,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "text": "Total in EUR", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "align": "end", "content": [{ "variable": "total", "bold": true }] }] }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "content": [{ "variable": "note" }] },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "How to pay" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Please pay within " },
+        { "text": "14 days", "bold": true },
+        { "text": " and give the invoice number as the reference. You can also " },
+        { "text": "pay online", "underline": true, "color": "#1A56DB", "link": "https://lanternprint.example/pay" },
+        { "text": "." }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "center",
+      "content": [{ "text": "Page " }, { "field": "page-number" }, { "text": " of " }, { "field": "page-count" }]
+    }
+  ]
+}

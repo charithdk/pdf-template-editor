@@ -1,0 +1,359 @@
+{
+  "format": "pdf-template",
+  "version": 1,
+  "title": "Languages · اللغات · भाषाएँ",
+  "language": "en",
+  "styles": {
+    "normal": {
+      "name": "Normal",
+      "role": "paragraph",
+      "font": "Carlito",
+      "size": 11,
+      "color": "#000000",
+      "lineSpacing": 1.08,
+      "spaceAfter": 8
+    },
+    "noSpacing": {
+      "name": "No spacing",
+      "role": "paragraph",
+      "font": "Carlito",
+      "size": 11,
+      "color": "#000000",
+      "lineSpacing": 1
+    },
+    "title": {
+      "name": "Title",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 26,
+      "color": "#1F3A5F",
+      "lineSpacing": 1,
+      "bold": true,
+      "spaceAfter": 10,
+      "keepWithNext": true
+    },
+    "heading1": {
+      "name": "Heading 1",
+      "role": "heading1",
+      "font": "Carlito",
+      "size": 18,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 16,
+      "spaceAfter": 6,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "size": 14,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 12,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "heading3": {
+      "name": "Heading 3",
+      "role": "heading3",
+      "font": "Carlito",
+      "size": 12,
+      "color": "#1F3A5F",
+      "lineSpacing": 1.08,
+      "bold": true,
+      "spaceBefore": 10,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "headerFooter": {
+      "name": "Header and footer",
+      "role": "paragraph",
+      "font": "Carlito",
+      "size": 9,
+      "color": "#5F6B7A",
+      "lineSpacing": 1
+    }
+  },
+  "fallbackFonts": [
+    "Tajawal",
+    "Noto Sans Devanagari"
+  ],
+  "inputs": [
+    {
+      "name": "name",
+      "type": "text",
+      "required": true
+    },
+    {
+      "name": "city",
+      "type": "text"
+    }
+  ],
+  "sample": {
+    "name": "الله يوسف",
+    "city": "नई दिल्ली"
+  },
+  "body": [
+    {
+      "type": "paragraph",
+      "style": "title",
+      "content": [
+        {
+          "text": "One document, many scripts"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Letters that aren't in the main font come from another one: "
+        },
+        {
+          "variable": "name",
+          "bold": true
+        },
+        {
+          "text": " lives in "
+        },
+        {
+          "variable": "city"
+        },
+        {
+          "text": "."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "Efficient offices offer affluent waffles. Größe, naïve, Łódź, Příliš žluťoučký kůň, Ελληνικά, Русский текст."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Arabic runs from right to left"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "السلام عليكم ورحمة الله. رقم الفاتورة 12345 بتاريخ 22/12/2026، والمبلغ الإجمالي 199.00 يورو. لا إله إلا الله."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        {
+          "text": "هذا نص طويل يمتد على أكثر من سطر واحد لكي نرى كيف تنكسر الأسطر، ومعه كلمات إنجليزية مثل "
+        },
+        {
+          "text": "Lantern Print",
+          "bold": true
+        },
+        {
+          "text": " ورابط "
+        },
+        {
+          "text": "الدفع عبر الإنترنت من خلال الموقع",
+          "link": "https://example.com/دفع",
+          "underline": true,
+          "color": "#1A56DB"
+        },
+        {
+          "text": " في وسط السطر."
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "style": "heading1",
+      "content": [
+        {
+          "text": "Hindi joins letters into new shapes"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        {
+          "text": "नमस्ते दुनिया! क्षत्रिय, ज्ञान, स्त्री, श्रीमान, हिन्दी। कृपया चौदह दिनों के भीतर भुगतान करें।"
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "align": "center",
+      "content": [
+        {
+          "text": "Mixed in one line: total المجموع 12 and योग 34, done."
+        }
+      ]
+    },
+    {
+      "type": "table",
+      "columns": [
+        1,
+        1,
+        1
+      ],
+      "headerRows": 1,
+      "borders": "grid",
+      "borderColor": "#808080",
+      "rows": [
+        {
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "English",
+                      "bold": true
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "العربية"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "हिन्दी"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "Page"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "صفحة"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "पृष्ठ"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "cells": [
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "Thank you"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "شكرا لك"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "content": [
+                    {
+                      "text": "धन्यवाद"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "align": "end",
+      "content": [
+        {
+          "field": "page-number"
+        },
+        {
+          "text": " / "
+        },
+        {
+          "field": "page-count"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "format": "pdf-template",
+  "version": 2,
+  "title": "Delivery note with codes",
+  "language": "en",
+  "page": { "width": 595.28, "height": 841.89, "margins": { "top": 90, "right": 56, "bottom": 72, "left": 56 } },
+  "styles": {
+    "normal": { "name": "Normal", "font": "Carlito", "size": 11, "color": "#1C2733", "lineSpacing": 1.08, "spaceAfter": 8 },
+    "title": { "name": "Title", "role": "heading1", "font": "Liberation Serif", "size": 24, "color": "#1F3A5F", "lineSpacing": 1, "spaceAfter": 10 },
+    "cell": { "name": "Table text", "font": "Carlito", "size": 10, "color": "#1C2733", "lineSpacing": 1 }
+  },
+  "inputs": [
+    { "name": "delivery", "type": "text", "required": true },
+    { "name": "address", "type": "text" },
+    { "name": "carton", "type": "text" },
+    {
+      "name": "items",
+      "type": "list",
+      "fields": [
+        { "name": "name", "type": "text", "required": true },
+        { "name": "ean", "type": "text" },
+        { "name": "sku", "type": "text" }
+      ]
+    }
+  ],
+  "sample": {
+    "delivery": "DN-2026-000417",
+    "address": "https://example.com/deliveries/",
+    "carton": "20000000000004",
+    "items": [
+      { "name": "Notebook, squared", "ean": "4006381333931", "sku": "NB-105/A" },
+      { "name": "Without a number", "sku": "X 1" },
+      { "name": "Fountain pen", "ean": "9783161484100", "sku": "PEN.2%" }
+    ]
+  },
+  "header": [
+    {
+      "type": "paragraph",
+      "style": "cell",
+      "align": "end",
+      "content": [
+        { "text": "Delivery " },
+        { "variable": "delivery" },
+        { "text": "  " },
+        { "barcode": { "kind": "qr", "content": [{ "variable": "delivery" }], "width": 30, "height": 30 } }
+      ]
+    }
+  ],
+  "footer": [
+    {
+      "type": "barcode",
+      "kind": "code-128",
+      "content": [{ "variable": "delivery" }],
+      "width": 150,
+      "height": 24,
+      "showText": true,
+      "align": "center"
+    }
+  ],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "text": "Delivery note" }] },
+    {
+      "type": "barcode",
+      "kind": "qr",
+      "content": [{ "variable": "address" }, { "variable": "delivery" }, { "text": "?from=paper" }],
+      "width": 110,
+      "height": 110,
+      "color": "#1F3A5F",
+      "alt": "Opens the delivery on the web",
+      "placement": { "wrap": "square", "x": 373, "y": 0, "origin": "text" }
+    },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Scan the code beside this text to follow the delivery. It holds the address of a page about it, and " },
+        { "text": "this one", "italic": true },
+        { "text": " " },
+        {
+          "barcode": { "kind": "qr", "content": [{ "text": "https://example.com/" }], "width": 34, "height": 34 },
+          "link": "https://example.com/"
+        },
+        { "text": " is part of the text and opens the same place when it’s clicked. The lines keep away from both of them, however long the text gets." }
+      ]
+    },
+    {
+      "type": "barcode",
+      "kind": "itf-14",
+      "content": [{ "variable": "carton" }],
+      "width": 220,
+      "height": 70,
+      "showText": true,
+      "spaceAfter": 14
+    },
+    {
+      "type": "table",
+      "columns": [2, 2, 2],
+      "headerRows": 1,
+      "borders": "rows",
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "style": "cell", "content": [{ "text": "Thing", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "style": "cell", "content": [{ "text": "EAN", "bold": true }] }] },
+            { "content": [{ "type": "paragraph", "style": "cell", "content": [{ "text": "Our number", "bold": true }] }] }
+          ]
+        },
+        {
+          "repeat": "items",
+          "cells": [
+            { "verticalAlign": "middle", "content": [{ "type": "paragraph", "style": "cell", "content": [{ "variable": "items.name" }] }] },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "cell",
+                  "content": [
+                    { "barcode": { "kind": "ean-13", "content": [{ "variable": "items.ean" }], "width": 95, "height": 44, "showText": true } }
+                  ]
+                }
+              ]
+            },
+            {
+              "content": [
+                {
+                  "type": "paragraph",
+                  "style": "cell",
+                  "content": [
+                    { "barcode": { "kind": "code-39", "content": [{ "variable": "items.sku" }], "width": 400, "height": 90, "showText": true } }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "cell" },
+    {
+      "type": "paragraph",
+      "content": [
+        { "text": "Shorter ones: " },
+        { "barcode": { "kind": "ean-8", "content": [{ "text": "20000004" }], "width": 67, "height": 40, "showText": true } },
+        { "text": "   and " },
+        {
+          "barcode": { "kind": "upc-a", "content": [{ "text": "0 36000 29145 2" }], "width": 95, "height": 40, "showText": true, "color": "#7A1F1F" },
+          "bold": true
+        },
+        { "text": " with its text in bold." }
+      ]
+    },
+    { "type": "barcode", "kind": "code-128", "content": [], "width": 100, "height": 20 },
+    { "type": "paragraph", "content": [{ "text": "There is room for a code above this line, but it has no content." }] }
+  ]
+}

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 230" width="640" height="230">
+<style>text { font: 13px Carlito, Calibri, sans-serif; fill: #666666 } .best { font-weight: bold; fill: #191919 } .column { fill: #257de0 }</style>
+<g text-anchor="end">
+<path d="M34 206H562" stroke="#9c9c9c"/><text x="26" y="206" dy="0.32em">0</text>
+<path d="M34 144H562" stroke="#e5e5e5"/><text x="26" y="144" dy="0.32em">20</text>
+<path d="M34 82H562" stroke="#e5e5e5"/><text x="26" y="82" dy="0.32em">40</text>
+<path d="M34 20H562" stroke="#e5e5e5"/><text x="26" y="20" dy="0.32em">60</text>
+</g><g text-anchor="middle">
+<path class="column" d="M44 206V113.28q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="56" y="224">Jan</text>
+<path class="column" d="M88 206V121.96q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="100" y="224">Feb</text>
+<path class="column" d="M132 206V104.91q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="144" y="224">Mar</text>
+<path class="column" d="M176 206V98.09q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="188" y="224">Apr</text>
+<path class="column" d="M220 206V80.73q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="232" y="224">May</text>
+<path class="column" d="M264 206V87.55q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="276" y="224">Jun</text>
+<path class="column" d="M308 206V71.12q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="320" y="224">Jul</text>
+<path class="column" d="M352 206V63.68q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="364" y="224">Aug</text>
+<path class="column" d="M396 206V75.77q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="408" y="224">Sep</text>
+<path class="column" d="M440 206V84.14q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="452" y="224">Oct</text>
+<path class="column" d="M484 206V67.71q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="496" y="224">Nov</text>
+<path class="column" d="M528 206V47.56q0-4 4-4h16q4 0 4 4V206z"/>
+<text x="540" y="224">Dec</text>
+<text class="best" x="540" y="37.56">52.4</text>
+</g><path d="M34 82H562" stroke="#666666" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="570" y="82" dy="0.32em">Target&nbsp;40</text></svg>

@@ -1,0 +1,306 @@
+name: CI
+
+on:
+  push:
+    # Not for tags. A release checks everything itself.
+    branches: ['**']
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # What the programs in "examples" are started with. They have to make the same file as "pnpm parity".
+  EXAMPLE: ../../parity/out/invoice.pdftemplate ../../parity/out/code/open/invoice.json invoice.pdf 2026-12-23T10:00:00Z
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            engine/target
+          key: engine-${{ hashFiles('rust-toolchain.toml', 'engine/Cargo.lock') }}
+      - run: node scripts/build-engine.mjs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: engine
+          path: engine/pkg
+          if-no-files-found: error
+          retention-days: 7
+
+  rust:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: engine
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            engine/target
+          key: rust-${{ hashFiles('rust-toolchain.toml', 'engine/Cargo.lock') }}
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --workspace --all-targets
+      - run: cargo test --locked --workspace
+
+  # The npm package: types, tests, the PDFs that all libraries have to make, and the standards that they meet.
+  javascript:
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm parity
+      - name: The example makes the same PDF
+        working-directory: examples/javascript
+        run: node make-pdf.mjs $EXAMPLE && cmp invoice.pdf ../../parity/out/invoice.pdf
+      - name: Older and newer versions of Node.js make the same PDFs
+        run: for version in 20 24 26; do npx --yes "node@$version" parity/run.mjs; done
+      - run: sudo apt-get install --yes --no-install-recommends poppler-utils
+      - run: pnpm standards
+
+  java:
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm parity
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          # The last one builds the library.
+          java-version: |
+            25
+            21
+            17
+            11
+          cache: maven
+      - run: mvn --batch-mode install
+        working-directory: java
+      - name: Newer versions of Java make the same PDFs
+        working-directory: java
+        run: |
+          for java in "$JAVA_HOME_17_X64" "$JAVA_HOME_21_X64" "$JAVA_HOME_25_X64"; do
+            mvn --batch-mode surefire:test -Djvm="$java/bin/java"
+          done
+      - name: The example makes the same PDF
+        working-directory: examples/java
+        run: |
+          mvn --batch-mode compile exec:java "-Dexec.args=$EXAMPLE"
+          cmp invoice.pdf ../../parity/out/invoice.pdf
+
+  python:
+    needs: engine
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --workspace-root parity
+      - uses: actions/setup-python@v7
+        with:
+          # The last one is "python".
+          python-version: |
+            3.10
+            3.11
+            3.12
+            3.13
+            3.15
+            3.14
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install --group dev --editable .
+      - run: ruff format --check . && ruff check . ../examples/python
+      - run: mypy
+      - run: python -m pytest
+      - name: Other versions of Python make the same PDFs
+        run: |
+          for version in 3.15 3.13 3.12 3.11 3.10; do
+            "python$version" -m venv "$RUNNER_TEMP/$version"
+            source "$RUNNER_TEMP/$version/bin/activate"
+            python -m pip install --quiet --upgrade pip
+            python -m pip install --quiet --group dev --editable .
+            python -m pytest
+          done
+          # The oldest version of Wasmtime that the package allows
+          python -m pip install --quiet "wasmtime==36.*"
+          python -m pytest
+      - name: The example makes the same PDF
+        working-directory: examples/python
+        run: python make_pdf.py $EXAMPLE && cmp invoice.pdf ../../parity/out/invoice.pdf
+
+  dotnet:
+    needs: engine
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dotnet
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --workspace-root parity
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+            11.0.x
+      # With .NET 8 and .NET 10.
+      - run: dotnet test
+      - run: dotnet format --verify-no-changes
+      - name: .NET 11 makes the same PDFs
+        working-directory: dotnet/tests
+        run: dotnet exec --roll-forward LatestMajor bin/Debug/net10.0/PdfTemplateEngine.Tests.dll
+      - run: dotnet pack src
+      - name: The example makes the same PDF
+        working-directory: examples/dotnet
+        run: |
+          dotnet nuget add source "$GITHUB_WORKSPACE/dotnet/src/bin/Release"
+          dotnet run -- $EXAMPLE
+          cmp invoice.pdf ../../parity/out/invoice.pdf
+
+  go:
+    needs: engine
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go/pdftemplate
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --workspace-root parity
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: go/pdftemplate/go.sum
+      - run: test -z "$(gofmt -l . ../../examples/go)"
+      - run: go vet ./...
+      - run: go test -race ./...
+      - name: The oldest version of Go makes the same PDFs
+        run: GOTOOLCHAIN=go1.25.0 go test ./...
+      - name: The example makes the same PDF
+        working-directory: examples/go
+        run: go run . $EXAMPLE && cmp invoice.pdf ../../parity/out/invoice.pdf
+
+  # The editor and the demo in three browser engines, and the package in apps made with Vite and Next.js.
+  browsers:
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter demo build
+      - run: pnpm parity
+      - run: pnpm --filter browser-tests exec playwright install --with-deps
+      # Its reader copies text in its own way, which is checked, too.
+      - run: sudo apt-get install --yes --no-install-recommends poppler-utils
+      - run: pnpm --filter browser-tests test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: browser-tests
+          path: tests/browser/test-results
+          retention-days: 7
+      - run: pnpm --filter consumer-tests test
+
+  # Typing in Safari itself, and copying text out of a PDF that it shows. Playwright only has a build of its engine, which
+  # takes keys in another way and has no PDF reader. When this runs is explained below.
+  safari:
+    if: >-
+      github.ref == 'refs/heads/main' || github.event_name != 'push' ||
+      contains(github.event.head_commit.message, '[all systems]') ||
+      contains(github.event.head_commit.message, '[safari]')
+    needs: engine
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter demo build
+      - run: pnpm parity
+      - run: sudo safaridriver --enable
+      - run: pnpm --filter browser-tests test:safari
+
+  # Opens hundreds of PDFs from published packages, edits them and compares how they look. This runs when "other-systems"
+  # does.
+  collection:
+    if: >-
+      github.ref == 'refs/heads/main' || github.event_name != 'push' ||
+      contains(github.event.head_commit.message, '[all systems]')
+    needs: engine
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: actions/cache@v6
+        with:
+          path: tests/collection/files
+          key: collection-${{ hashFiles('tests/collection/packages.json', 'tests/collection/download.mjs') }}
+      - run: pnpm collection
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: collection
+          path: tests/collection/failed
+          retention-days: 7
+
+  # These take longer. So they only run on the main branch, for releases, by hand, and for commits with "[all systems]" in
+  # their message.
+  other-systems:
+    if: >-
+      github.ref == 'refs/heads/main' || github.event_name != 'push' ||
+      contains(github.event.head_commit.message, '[all systems]')
+    needs: engine
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - run: pnpm parity
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: mvn --batch-mode verify
+        working-directory: java
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install --group dev --editable .
+        working-directory: python
+      - run: python -m pytest
+        working-directory: python
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: |
+            8.0.x
+            10.0.x
+      - run: dotnet test
+        working-directory: dotnet
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: go/pdftemplate/go.sum
+      - run: go test ./...
+        working-directory: go/pdftemplate

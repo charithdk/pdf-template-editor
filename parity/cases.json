@@ -1,0 +1,361 @@
+{
+  "date": "2026-12-23T10:00:00Z",
+  "cases": [
+    { "name": "invoice", "template": "invoice" },
+    { "name": "invoice-1000-rows", "template": "invoice", "file": "out/1000-rows.json" },
+    { "name": "readme", "template": "readme" },
+    { "name": "languages", "template": "languages" },
+    { "name": "report", "template": "report", "file": "data/report.json" },
+    { "name": "features", "template": "features" },
+    { "name": "letter", "template": "letter" },
+    { "name": "certificate", "template": "certificate" },
+    { "name": "codes", "template": "codes" },
+    { "name": "orders", "template": "orders" },
+    { "name": "orders-many", "template": "orders", "file": "data/orders.json" },
+    { "name": "values", "template": "values" },
+    { "name": "copying", "template": "copying" },
+    { "name": "form", "template": "form" },
+    {
+      "name": "form-new-member",
+      "template": "form",
+      "data": {
+        "year": 2027,
+        "deadline": "2027-02-28",
+        "member": { "name": "Łukasz ליאור", "country": "Polska" },
+        "plan": "student",
+        "children": []
+      }
+    },
+    { "name": "manual", "template": "manual" },
+    { "name": "sales", "template": "sales" },
+    { "name": "sales-next-year", "template": "sales", "file": "data/sales.json" },
+    { "name": "sales-nested-chart", "template": "sales", "file": "out/nested-chart.json" },
+    { "name": "plain", "template": "plain" },
+    {
+      "name": "numbers",
+      "template": "plain",
+      "data": {
+        "invoice": { "number": 7, "date": 20261223 },
+        "customer": { "name": -0.5 },
+        "items": [
+          { "description": 0.1, "quantity": 0, "price": 1e21, "amount": 1.5e-7 },
+          { "description": "Text", "quantity": "0012", "price": "-12.50", "amount": "1.25e3" },
+          { "description": 123456789.125, "quantity": 0.30000000000000004, "price": 5e-324, "amount": 9007199254740991 }
+        ],
+        "total": "123456789012345678901234567890.10"
+      }
+    },
+    {
+      "name": "unusual-text",
+      "template": "plain",
+      "data": {
+        "invoice": { "number": "\"A\\1\"\t<&>", "date": "a\r\nb\rc\nd e" },
+        "customer": { "name": "Zoë Müller-Łukasz ﬁ ½ € “x” Ωμέγα Ђерђ", "address": "\u0000\u0007 e\u0301 \ufeff\u200b\u200fabc\u200e" },
+        "items": [
+          { "description": "A-very-long-word-that-has-to-be-broken-because-it-does-not-fit-into-the-column-of-the-table", "quantity": 1, "price": 1, "amount": 1 },
+          { "description": "\nLast\n\n", "quantity": 1, "price": 1, "amount": 1 }
+        ],
+        "total": 1,
+        "note": " \n ",
+        "not used": [{ "deep": [null, true, false, {}, []] }]
+      }
+    },
+    { "name": "pdf-2.0", "template": "invoice", "options": { "version": "2.0" } },
+    {
+      "name": "invoice-a3a-ua1",
+      "template": "invoice",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-1"], "includeTemplate": true }
+    },
+    { "name": "invoice-a4-ua2", "template": "invoice", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    {
+      "name": "invoice-a4f-ua2",
+      "template": "invoice",
+      "options": { "standards": ["PDF/A-4f", "PDF/UA-2"], "includeTemplate": true }
+    },
+    {
+      "name": "languages-a3a-ua1",
+      "template": "languages",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-1"], "includeTemplate": true }
+    },
+    { "name": "languages-a4-ua2", "template": "languages", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    {
+      "name": "languages-a4f-ua2",
+      "template": "languages",
+      "options": { "standards": ["PDF/A-4f", "PDF/UA-2"], "includeTemplate": true }
+    },
+    {
+      "name": "report-a3a-ua1",
+      "template": "report",
+      "file": "data/report.json",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-1"], "includeTemplate": true }
+    },
+    {
+      "name": "report-a4-ua2",
+      "template": "report",
+      "file": "data/report.json",
+      "options": { "standards": ["PDF/A-4", "PDF/UA-2"] }
+    },
+    {
+      "name": "report-a4f-ua2",
+      "template": "report",
+      "file": "data/report.json",
+      "options": { "standards": ["PDF/A-4f", "PDF/UA-2"], "includeTemplate": true }
+    },
+    {
+      "name": "features-a3a-ua1",
+      "template": "features",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-1"], "includeTemplate": true }
+    },
+    { "name": "features-a4-ua2", "template": "features", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    {
+      "name": "features-a4f-ua2",
+      "template": "features",
+      "options": { "standards": ["PDF/A-4f", "PDF/UA-2"], "includeTemplate": true }
+    },
+    { "name": "letter-a3a-ua1", "template": "letter", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "letter-a4-ua2", "template": "letter", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    { "name": "certificate-a3a-ua1", "template": "certificate", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "certificate-a4-ua2", "template": "certificate", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    { "name": "codes-a3a-ua1", "template": "codes", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "codes-a4-ua2", "template": "codes", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    {
+      "name": "orders-a3a-ua1",
+      "template": "orders",
+      "file": "data/orders.json",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-1"], "includeTemplate": true }
+    },
+    { "name": "orders-a4-ua2", "template": "orders", "file": "data/orders.json", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    { "name": "values-a3a-ua1", "template": "values", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "values-a4-ua2", "template": "values", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    { "name": "copying-a3a-ua1", "template": "copying", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "copying-a4-ua2", "template": "copying", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    {
+      "name": "form-a3a-ua1",
+      "template": "form",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-1"], "includeTemplate": true }
+    },
+    { "name": "form-a4-ua2", "template": "form", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
+    {
+      "name": "form-a4f-ua2",
+      "template": "form",
+      "options": { "standards": ["PDF/A-4f", "PDF/UA-2"], "includeTemplate": true }
+    },
+    { "name": "manual-a3a-ua1", "template": "manual", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "manual-a4f-ua2", "template": "manual", "options": { "standards": ["PDF/A-4f", "PDF/UA-2"] } },
+    { "name": "sales-a3a-ua1", "template": "sales", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    {
+      "name": "sales-a4-ua2",
+      "template": "sales",
+      "file": "data/sales.json",
+      "options": { "standards": ["PDF/A-4", "PDF/UA-2"] }
+    },
+    {
+      "name": "invoice-with-data-a3a-ua1",
+      "template": "invoice",
+      "options": {
+        "standards": ["PDF/A-3a", "PDF/UA-1"],
+        "includeTemplate": true,
+        "attachments": [
+          {
+            "name": "invoice.xml",
+            "content": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<invoice number=\"2026-0142\" total=\"1290.50\">Zoë</invoice>\n",
+            "description": "The same invoice for programs",
+            "relationship": "alternative"
+          }
+        ]
+      }
+    },
+    {
+      "name": "invoice-with-data-a4f-ua2",
+      "template": "invoice",
+      "options": {
+        "standards": ["PDF/A-4f", "PDF/UA-2"],
+        "attachments": [
+          { "name": "Größe.dat", "content": "", "relationship": "source", "type": "application/x-size" },
+          { "name": "notes", "content": "Without an ending or a description" }
+        ]
+      }
+    },
+    { "name": "invoice-from-pdf", "template": "invoice-from-pdf" },
+    { "name": "invoice-from-pdf-25-rows", "template": "invoice-from-pdf", "file": "out/25-rows.json" },
+    { "name": "invoice-from-pdf-1000-rows", "template": "invoice-from-pdf", "file": "out/1000-rows.json" },
+    { "name": "invoice-from-pdf-2.0", "template": "invoice-from-pdf", "options": { "version": "2.0", "includeTemplate": true } },
+    { "name": "invoice-from-pdf-a3a", "template": "invoice-from-pdf", "options": { "standards": ["PDF/A-3a"] } },
+    { "name": "invoices-from-pdf", "template": "invoices-from-pdf", "file": "data/invoices.json" },
+    { "name": "statement-from-pdf", "template": "statement-from-pdf" },
+    {
+      "name": "statement-from-pdf-long-note",
+      "template": "statement-from-pdf",
+      "data": {
+        "note": "This statement lists everything that was paid into and out of your account in November. If you don’t know one of the payments, please call us.\nFrom January, statements come without paper. You find them in your account on the first working day of each month, and they stay there for seven years. If you still want to get them by post, tell us before the end of December. Then nothing changes for you.\nOur branch in Skipton is closed between 24 December and 2 January. The machines there work as usual, and you can call us every day between eight in the morning and eight in the evening."
+      }
+    },
+    {
+      "name": "letters-cut-in-half",
+      "template": "plain",
+      "data": "{\"invoice\": {\"number\": \"1 \\\\ud83d \\ud83d\", \"date\": \"\\uDE00 today \ud83d\"}, \"customer\": {\"name\": \"é\ude00\"}, \"items\": [{\"description\": \"A\", \"quantity\": 1, \"price\": 1, \"amount\": 1}], \"total\": 1}"
+    },
+    { "name": "no-data", "template": "plain", "data": {} },
+    {
+      "name": "wrong-data",
+      "template": "plain",
+      "data": {
+        "invoice": { "number": true, "date": ["today"] },
+        "customer": "Zoë",
+        "items": [{ "description": "A", "quantity": "two", "price": "1,250.00", "amount": 1e21 }, 1.5, null],
+        "total": {}
+      }
+    },
+    {
+      "name": "missing-letters",
+      "template": "plain",
+      "data": {
+        "invoice": { "number": "1", "date": "2" },
+        "customer": { "name": "日本 👩‍👩‍👧" },
+        "items": [{ "description": "3 日", "quantity": 1, "price": 1, "amount": 1 }],
+        "total": 1
+      }
+    },
+    {
+      "name": "wrong-codes",
+      "template": "codes",
+      "data": {
+        "delivery": "Größe 1",
+        "carton": 7,
+        "items": [
+          { "name": "A", "ean": "4006381333932", "sku": "small" },
+          { "name": "B", "ean": "036000291452", "sku": "B" }
+        ]
+      }
+    },
+    {
+      "name": "wrong-dates-answers-and-photos",
+      "template": "orders",
+      "data": {
+        "customer": { "name": "Zoë", "member": "maybe" },
+        "from": "24.12.2026",
+        "to": "2026-02-30",
+        "orders": [
+          {
+            "number": "1",
+            "date": "2026-12-24T25:00",
+            "sent": 20261224,
+            "gift": 1,
+            "items": [
+              { "name": "A", "photo": "images/lamp.png", "quantity": "1 1/2", "price": null, "amount": 1 },
+              { "name": "B", "photo": "bm90IGFuIGltYWdl", "quantity": 1, "price": 1, "amount": "" },
+              "C"
+            ],
+            "total": 1
+          },
+          { "number": "2", "date": "2026-12-24", "items": [], "total": false },
+          { "number": "3", "date": "2026-12-24", "items": { "name": "A" }, "total": 1 },
+          {}
+        ]
+      }
+    },
+    {
+      "name": "wrong-charts",
+      "template": "sales",
+      "data": {
+        "year": 2026,
+        "chart": "<svg width=\"90\" height=\"90\"><text>漢 1</text><image href=\"https://example.com/a.png\"/><foreignObject width=\"9\" height=\"9\"><p>HTML</p></foreignObject></svg>",
+        "coffees": [
+          { "name": "A", "sold": "<svg><path d=\"M0 0\"></svg>" },
+          { "name": "B", "sold": "<html><body>No image</body></html>" },
+          { "name": "C", "sold": "<svg width=\"0\"/>" },
+          { "name": "D", "sold": "%3Csvg%3E" }
+        ]
+      }
+    },
+    {
+      "name": "damaged-photo",
+      "template": "orders",
+      "data": {
+        "customer": { "name": "Zoë" },
+        "from": "2026-10-01",
+        "to": "2026-12-24T18:00:00Z",
+        "orders": [
+          {
+            "number": "1",
+            "date": "2026-12-24",
+            "items": [
+              {
+                "name": "A",
+                "photo": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAAAAABX3VL4AAAACklEQVR4nGP4DwABAQEAsTj2FAAAAABJRU5ErkJggg==",
+                "quantity": 1,
+                "price": 1,
+                "amount": 1
+              }
+            ],
+            "total": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "missing-letters-in-lists",
+      "template": "orders",
+      "data": {
+        "customer": { "name": "Zoë" },
+        "from": "2026-10-01",
+        "to": "2026-12-24",
+        "orders": [
+          { "number": "A", "date": "2026-12-01", "items": [{ "name": "B", "quantity": 1, "price": 1, "amount": 1 }], "total": 1 },
+          {
+            "number": "Größe 1",
+            "date": "2026-12-24",
+            "items": [
+              { "name": "C", "quantity": 1, "price": 1, "amount": 1 },
+              { "name": "日", "quantity": 1, "price": 1, "amount": 1 }
+            ],
+            "total": 1
+          }
+        ]
+      }
+    },
+    { "name": "broken-data", "template": "plain", "data": "{\"customer\": " },
+    { "name": "list-as-data", "template": "plain", "data": "[1, 2]" },
+    {
+      "name": "standards-that-do-not-mix",
+      "template": "invoice",
+      "options": { "standards": ["PDF/A-3a", "PDF/UA-2"] }
+    },
+    {
+      "name": "locked",
+      "template": "form",
+      "options": { "password": "Größe € 10", "ownerPassword": "boss", "permissions": ["print", "fill-in"] }
+    },
+    { "name": "locked-ua1", "template": "manual", "options": { "standards": ["PDF/UA-1"], "permissions": ["copy", "comment"] } },
+    { "name": "locked-ua2", "template": "letter", "options": { "standards": ["PDF/UA-2"], "password": "secret" } },
+    {
+      "name": "locked-with-template",
+      "template": "orders",
+      "options": { "password": "secret", "permissions": ["print-draft", "arrange-pages"], "includeTemplate": true }
+    },
+    { "name": "locked-pdf-a", "template": "letter", "options": { "standards": ["PDF/A-3a"], "password": "secret" } },
+    { "name": "letters-in-passwords", "template": "letter", "options": { "password": "ﬁsh" } },
+    { "name": "attachments-in-pdf-a4", "template": "manual", "options": { "standards": ["PDF/A-4"] } },
+    { "name": "pdf-a4f-without-attachments", "template": "invoice", "options": { "standards": ["PDF/A-4f"] } },
+    {
+      "name": "two-attachments-with-one-name",
+      "template": "manual",
+      "options": { "attachments": [{ "name": "declaration.txt", "content": "Another one" }] }
+    },
+    { "name": "faults", "template": "faults", "data": { "guide": "Marín Ó Súilleabháin", "tours": [{ "time": "10:00", "price": 12 }] } },
+    { "name": "faults-with-sample", "template": "faults" },
+    {
+      "name": "faults-ua1",
+      "template": "faults",
+      "data": { "guide": "Marín Ó Súilleabháin", "tours": [{ "time": "10:00", "price": 12 }] },
+      "options": { "standards": ["PDF/UA-1"] }
+    },
+    { "name": "mistakes", "template": "mistakes" },
+    { "name": "review-faults", "template": "faults", "review": true },
+    { "name": "review-mistakes", "template": "mistakes", "review": true },
+    { "name": "review-sales", "template": "sales", "review": true },
+    { "name": "review-manual", "template": "manual", "review": true },
+    { "name": "review-codes", "template": "codes", "review": true },
+    { "name": "review-invoice-from-pdf", "template": "invoice-from-pdf", "review": true }
+  ]
+}
