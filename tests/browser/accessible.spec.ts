@@ -1,6 +1,12 @@
-import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test, type Page } from '@playwright/test'
+import axe from 'axe-core'
 import { button, choosePdf, inputDetails, openEmptyPage, openPdf, openTab, openTemplate, pick, sheet } from './tools.js'
+
+declare global {
+  interface Window {
+    axe?: typeof axe
+  }
+}
 
 // What a program can find out about whether everybody can use the editor and the demo: names for people who can't see the
 // buttons, colours that are easy to tell apart, targets that are large enough.
@@ -11,8 +17,12 @@ const rules = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-pra
 
 /** What is wrong with the page, or with a part of it. */
 async function faults(page: Page, part?: string): Promise<string[]> {
-  const axe = new AxeBuilder({ page }).withTags(rules)
-  const { violations } = await (part ? axe.include(part) : axe).analyze()
+  // It stays in the page, because loading it takes longer than a check.
+  if (await page.evaluate(() => !window.axe)) await page.evaluate(axe.source)
+  const violations = await page.evaluate(
+    async ([part, rules]) => (await window.axe!.run(part ?? document, { runOnly: rules })).violations,
+    [part, rules] as const,
+  )
   return violations.flatMap(({ id, nodes }) =>
     nodes.map(({ target, failureSummary }) => `${id}, ${target.join(' ')}: ${failureSummary}`),
   )

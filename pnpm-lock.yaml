@@ -82,9 +82,6 @@ importers:
 
   tests/browser:
     devDependencies:
-      '@axe-core/playwright':
-        specifier: ^4.14.1
-        version: 4.14.1(playwright-core@1.63.0)
       '@napi-rs/canvas':
         specifier: ^1.0.13
         version: 1.2.1
@@ -94,6 +91,9 @@ importers:
       '@types/node':
         specifier: ^22.0.0
         version: 22.20.8
+      axe-core:
+        specifier: ^4.14.1
+        version: 4.14.1
       pdf-template-editor:
         specifier: workspace:*
         version: link:../../packages/pdf-template-editor
@@ -141,12 +141,6 @@ importers:
         version: link:../../packages/pdf-template-editor
 
 packages:
-
-  '@axe-core/playwright@4.14.1':
-    resolution: {integrity: sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==}
-    engines: {node: '>=22.12.0'}
-    peerDependencies:
-      playwright-core: '>= 1.0.0'
 
   '@hyzyla/pdfium@3.0.1':
     resolution: {integrity: sha512-/SyNGvZh/XVIKRrKtLpAzowo8nLKWXRz3bQ2yJxoHrYsvhkIuW1q2MlmvMqekMtfy7+eAHp5gOHlp2xwGj9niQ==}
@@ -974,11 +968,6 @@ packages:
         optional: true
 
 snapshots:
-
-  '@axe-core/playwright@4.14.1(playwright-core@1.63.0)':
-    dependencies:
-      axe-core: 4.14.1
-      playwright-core: 1.63.0
 
   '@hyzyla/pdfium@3.0.1': {}
 
