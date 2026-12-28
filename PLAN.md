@@ -357,7 +357,7 @@ Done when each one passes the same shared tests as Java.
 
 ## Testing
 
-- **Same PDF everywhere.** The shared set runs in every library on Linux, Windows and macOS. On Linux, it runs with the oldest and the newest versions of each language that the library supports, and most of those between them. Windows and macOS only run for the main branch and on request, because they take longer.
+- **Same PDF everywhere.** The shared set runs in every library on Linux, on Windows, on a Mac, and on a Linux computer with an ARM processor. On the first one, it runs with the oldest and the newest versions of each language that the library supports, and most of those between them. The others only run for the main branch and on request, because GitHub doesn't have many Macs.
 - **Documentation.** The code in the READMEs of the libraries and on the demo's page "Use elsewhere" runs, too, and has to make the right PDF.
 - **Screen matches PDF.** Letter positions are compared as numbers. Sample pages are also compared as pictures, as they are and after random changes.
 - **Filled templates.** Random templates are filled with random data and compared with documents that have all of it written out.

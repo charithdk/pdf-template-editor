@@ -229,7 +229,7 @@ jobs:
       contains(github.event.head_commit.message, '[all systems]') ||
       contains(github.event.head_commit.message, '[safari]')
     needs: engine
-    runs-on: macos-latest
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -261,8 +261,9 @@ jobs:
           path: tests/collection/failed
           retention-days: 7
 
-  # These take longer. So they only run on the main branch, for releases, by hand, and for commits with "[all systems]" in
-  # their message.
+  # Every library on Windows, on a Mac and with an ARM processor. This only runs on the main branch, for releases, by hand,
+  # and for commits with "[all systems]" in their message, because GitHub doesn't have many Macs. Those with ARM processors
+  # ("macos-latest") are so rare that jobs often end after a quarter of an hour without having got one.
   other-systems:
     if: >-
       github.ref == 'refs/heads/main' || github.event_name != 'push' ||
@@ -271,7 +272,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [windows-latest, macos-15-intel, ubuntu-26.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
