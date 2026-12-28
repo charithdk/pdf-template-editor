@@ -41,12 +41,15 @@ try {
 async function tryApp(name, tarball, port, check) {
   const cwd = join(folder, name)
   cpSync(file(name), cwd, { recursive: true })
-  const npm = (...args) => run('npm', args, { cwd, maxBuffer: 1e8, env: { ...process.env, NEXT_TELEMETRY_DISABLED: '1' } })
+  // When a server of Next.js ends, its telemetry would go on in another process and write into the folder.
+  const env = { ...process.env, NEXT_TELEMETRY_DISABLED: '1' }
+  const npm = (...args) => run('npm', args, { cwd, maxBuffer: 1e8, env })
   await npm('install', '--no-audit', '--no-fund', join('..', tarball))
   await npm('run', 'build')
   for (const script of ['start', 'dev']) {
     // In a process group of its own, because npm doesn't stop what it has started.
-    const server = spawn('npm', ['run', script, '--', '--port', String(port)], { cwd, detached: true, stdio: 'ignore' })
+    const options = { cwd, env, detached: true, stdio: 'ignore' }
+    const server = spawn('npm', ['run', script, '--', '--port', String(port)], options)
     try {
       await check(`http://localhost:${port}/`)
       console.log(`${name}: npm run ${script} works`)

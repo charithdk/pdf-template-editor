@@ -57,8 +57,9 @@ const programs: Record<string, Program> = {
         return other.evaluate(() => navigator.clipboard.readText())
       }
       await page.goto('http://localhost/pdf')
-      await expect.poll(copied).toContain(texts.at(-1))
-      const text = await copied()
+      // It needs a while to open the PDF, and until then there is nothing to copy.
+      let text = ''
+      await expect.poll(async () => (text = await copied()), { timeout: 20_000 }).toContain(texts.at(-1))
       await browser.close()
       return text
     },

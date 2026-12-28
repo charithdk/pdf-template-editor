@@ -325,7 +325,7 @@ Done when every demo template passes all four profiles and the checks panel catc
 - **SVG images.** 3,435 images from published packages look right in PDFs, both in Chrome's PDF engine and in MuPDF. Small files made on purpose take at most about 1.5 seconds and can't stop the engine.
 - **Keyboard and screen readers.** Everything works without a mouse. It was tried with the screen reader Orca on Linux, but not with NVDA, JAWS or VoiceOver.
 - **Speed.** A one-page invoice takes about 3 ms in Node and 23 ms in Java, and one with 1,000 rows 0.2 s and 0.9 to 1.5 s. In a document or a PDF with 100 pages, a key press takes 13 to 25 ms in Chromium.
-- **Not checked yet.** The last changes were only tested on one Linux computer, and not on Windows, on a Mac or in Safari.
+- **Safari.** Typing and copying text work there, too. In a document or a PDF with 100 pages, nine of ten keys take at most 18 to 31 ms. On a slow Mac with an Intel processor, it's up to 71 ms.
 
 The keyboard and screen readers, and files made on purpose to stop the engine, needed much more work than planned.
 
@@ -352,18 +352,18 @@ Done when each one passes the same shared tests as Java.
 - **Many threads.** Every library has at most one engine for each processor. Java used to start one for each thread, and each of them needs 4 to 40 MB of memory, so that was a lot on a busy server.
 - **Documentation.** The tests run the code that the READMEs and the page "Use elsewhere" show, in every language.
 - **Release.** The workflow now also publishes on PyPI and NuGet, and adds the tag that Go needs. [Releasing](docs/releasing.md) says which accounts that takes.
-- **Other computers.** The tests of the three new libraries also ran as Windows programs, with Wine. They ran as programs for ARM processors, too, in an emulator. Only .NET crashes there after some seconds, with or without this library, so just seven PDFs were compared.
-- **Not checked yet.** The new jobs have never run on GitHub. All of their steps were tried on one Linux computer, except the ones that publish something. Nobody has tried the new libraries on a real Windows computer or a Mac.
+- **Other computers.** On GitHub, every library makes the same PDFs on Linux with an Intel and with an ARM processor, on Windows, and on a Mac with an ARM processor.
+- **A trial of the release.** The workflow makes the packages for all languages on GitHub. Only the steps that publish them have never run.
 
 ## Testing
 
-- **Same PDF everywhere.** The shared set runs in every library on Linux, Windows and macOS. On Linux, it runs with the oldest and the newest versions of each language that the library supports, and most of those between them. Windows and macOS only run for the main branch and on request, because they take longer.
+- **Same PDF everywhere.** The shared set runs in every library on Linux, Windows and macOS, and on Linux also with an ARM processor. With an Intel processor, it runs there with the oldest and the newest versions of each language that the library supports, and most of those between them. macOS has a workflow of its own, for the main branch and on request, because GitHub often has no free Mac.
 - **Documentation.** The code in the READMEs of the libraries and on the demo's page "Use elsewhere" runs, too, and has to make the right PDF.
 - **Screen matches PDF.** Letter positions are compared as numbers. Sample pages are also compared as pictures, as they are and after random changes.
 - **Filled templates.** Random templates are filled with random data and compared with documents that have all of it written out.
 - **Standards.** veraPDF runs on every sample. Poppler warnings also fail the build, because veraPDF once passed a file with a damaged colour profile that only Poppler noticed.
-- **Existing PDFs.** The collection is opened, edited, saved and compared. It's downloaded by a script, not stored in the repo, because the files have different owners. In CI it runs for the main branch and on request.
-- **Editor.** Playwright runs in Chromium, Firefox and WebKit. The typing checks also run in Safari itself on a macOS machine in CI, for the main branch and on request.
+- **Existing PDFs.** The collection is opened, edited, saved and compared. It's downloaded by a script, not stored in the repo, because the files have different owners.
+- **Editor.** Playwright runs in Chromium, Firefox and WebKit. The typing checks also run in Safari itself, together with the other tests on macOS.
 - **Keyboard and screen readers.** Automatic checks look at every state of the editor (WCAG 2.2 AA), and tests listen to what a screen reader would hear.
 - **By hand, before each release.** Someone needs to open the samples in Adobe Acrobat, which can't be automated here. The form is the most important one, because every program shows fields in its own way.
 
@@ -381,10 +381,8 @@ Done when each one passes the same shared tests as Java.
 
 ## Before the first release
 
-1. **Run all tests on GitHub.** The last changes were only tested on one Linux computer, so nobody knows how they work on Windows, on a Mac and in Safari. The jobs for Python, .NET and Go, and those that publish, have never run on GitHub.
-2. **Copy Arabic text in Safari and Preview.** The only run on a Mac, early in M5, found letters with vowel marks and brackets in the wrong order. The way text is written has changed since then, but nobody could try it again. The test "Safari and Preview" in `tests/browser/copying.spec.ts` will show whether that was enough.
-3. **Fill in the sample "Membership form" in Adobe Acrobat and Preview.** Nobody has done that yet.
-4. **Make accounts** for npm, Maven Central, PyPI and NuGet. [Releasing](docs/releasing.md) has all steps, also for a trial that publishes nothing.
+1. **Fill in the sample "Membership form" in Adobe Acrobat and Preview.** Nobody has done that yet.
+2. **Make accounts** for npm, Maven Central, PyPI and NuGet. [Releasing](docs/releasing.md) has all steps.
 
 ## Appendix: notes for whoever builds this
 

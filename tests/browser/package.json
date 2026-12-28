@@ -9,10 +9,10 @@
     "test:safari": "playwright test --config safari.config.ts"
   },
   "devDependencies": {
-    "@axe-core/playwright": "^4.14.1",
     "@napi-rs/canvas": "^1.0.13",
     "@playwright/test": "1.63.0",
     "@types/node": "^22.0.0",
+    "axe-core": "^4.14.1",
     "pdf-template-editor": "workspace:*",
     "pdfjs-dist": "^6.5.438",
     "pdfjs-dist-before": "npm:pdfjs-dist@6.4.299",
