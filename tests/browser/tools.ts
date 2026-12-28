@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { expect, type Locator, type Page } from '@playwright/test'
+import { expect, type Download, type Locator, type Page } from '@playwright/test'
 import { loadTemplate, type PdfTemplate, type TemplateDocument } from 'pdf-template-editor/generate'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { Screen } from './hands.js'
@@ -90,7 +90,9 @@ export const titleField = (page: Page) => page.getByLabel('Title', { exact: true
 
 /** The file that a button of the demo makes. */
 export async function download(page: Page, name: string): Promise<{ name: string; content: Uint8Array }> {
-  const [file] = await Promise.all([page.waitForEvent('download'), button(page, name).click()])
+  // Most browsers of these tests can't show PDFs. They download the one on the page as well, whose address has a "#".
+  const isFromButton = (file: Download) => !file.url().includes('#')
+  const [file] = await Promise.all([page.waitForEvent('download', isFromButton), button(page, name).click()])
   return { name: file.suggestedFilename(), content: new Uint8Array(readFileSync(await file.path())) }
 }
 
