@@ -1,0 +1,27 @@
+# Only for a while: tries out how Apple's programs read our PDFs. `kit` is an archive with a file `run.sh`.
+name: Mac
+
+on:
+  push:
+    paths: ['.github/workflows/mac.yml']
+  workflow_dispatch:
+    inputs:
+      kit:
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  try:
+    if: inputs.kit
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          mkdir kit
+          echo "$KIT" | base64 -d | tar xJf - -C kit
+          bash kit/run.sh
+        env:
+          KIT: ${{ inputs.kit }}
