@@ -169,6 +169,8 @@ test('makes exactly the same PDFs as all other libraries', async ({ page }) => {
 test('locks a PDF, attaches the data, and shows code that does the same', async ({ page }, testInfo) => {
   await openTemplate(page, 'form')
   await button(page, 'Generate').click()
+  // The page has a PDF now, without a password. People must not get this one later.
+  await expect(button(page, 'Download PDF')).toBeEnabled()
   const archivable = page.getByLabel('Archivable (PDF/A)')
   await archivable.check()
   await page.getByLabel('Attach the data').check()
@@ -187,7 +189,9 @@ test('locks a PDF, attaches the data, and shows code that does the same', async 
     const data = JSON.parse(new TextDecoder().decode((await pdf.getAttachmentContent(id!))!))
     return { text: items.map((item) => ('str' in item ? item.str : '')).join(' '), data, rights: await pdf.getPermissions() }
   }
-  const made = await read((await download(page, 'Download PDF')).content)
+  const file = await download(page, 'Download PDF')
+  expect(file.name).toBe('membership-form.pdf')
+  const made = await read(file.content)
   expect(made.text).toContain('Ada Lovelace')
   expect(made.data.member.name).toBe('Ada Lovelace')
   expect(made.rights).toContain(PermissionFlag.FILL_INTERACTIVE_FORMS)
