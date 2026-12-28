@@ -1,0 +1,38 @@
+name: Mac
+
+# Every library on a Mac, and the tests in Safari. GitHub often has no free Mac, and then this ends after a quarter of an
+# hour without having run. So it's apart from the other tests, which still count then. "Re-run failed jobs" tries it again.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/build-engine
+
+  # One job for everything, because that needs only one Mac.
+  mac:
+    needs: engine
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - uses: ./.github/actions/test-libraries
+      # Typing in Safari itself, and copying text out of a PDF that it shows. Playwright only has a build of its engine,
+      # which takes keys in another way and has no PDF reader.
+      - if: ${{ !cancelled() }}
+        run: |
+          pnpm --filter demo build
+          sudo safaridriver --enable
+          pnpm --filter browser-tests test:safari

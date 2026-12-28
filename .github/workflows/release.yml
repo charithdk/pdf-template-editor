@@ -16,11 +16,27 @@ env:
 jobs:
   version:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Shows whether the tests on a Mac have passed.
+      actions: read
     steps:
       - uses: actions/checkout@v7
       - name: The packages have the version of the release
         if: github.event_name == 'release'
         run: node scripts/version.mjs --check "${GITHUB_REF_NAME#v}"
+      # They don't run again here, because GitHub may have no free Mac just now. A trial goes on without them.
+      - name: The tests on a Mac have passed for this commit
+        continue-on-error: ${{ github.event_name != 'release' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs="repos/$GITHUB_REPOSITORY/actions/workflows/mac.yml/runs?head_sha=$GITHUB_SHA&status=success"
+          passed="$(gh api "$runs" --jq .total_count)"
+          if [ "$passed" = 0 ]; then
+            echo '::error::The workflow "Mac" has not passed for this commit. Run it again before a release.'
+            exit 1
+          fi
 
   checks:
     needs: version

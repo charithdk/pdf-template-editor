@@ -10,8 +10,9 @@ The workflow [Release](../.github/workflows/release.yml) publishes the libraries
    node scripts/version.mjs 1.1.0
    ```
 
-2. Try it. On GitHub, open "Actions", then "Release", and choose "Run workflow". This makes all packages and publishes nothing. When it's done, its page has them for download.
-3. Create a release on GitHub with the tag `v1.1.0` on `main`. As soon as you publish it, the workflow starts again and publishes the packages.
+2. On GitHub, open "Actions", then "Mac", and see whether that has passed for the new commit on `main`. GitHub often has no free Mac, and then it fails after a quarter of an hour. In that case, choose "Re-run failed jobs" until it works. Nothing can be released without these tests.
+3. Try the release. Open "Actions", then "Release", and choose "Run workflow". This makes all packages and publishes nothing. When it's done, its page has them for download.
+4. Create a release on GitHub with the tag `v1.1.0` on `main`. As soon as you publish it, the workflow starts again and publishes the packages.
 
 npm, PyPI and Go have the new version right away. NuGet needs some minutes, and Maven Central up to half an hour. If only some of the jobs fail, fix the reason and choose "Re-run failed jobs".
 
@@ -26,7 +27,7 @@ Go takes a library from its repository, from the commit that has the tag `go/pdf
 npm can only trust a workflow with a package that already exists. So the first version is published by hand:
 
 1. Create an account on [npmjs.com](https://www.npmjs.com) and turn on two-factor authentication.
-2. Start the workflow as in step 2 above, download `npm` from its page and unpack it.
+2. Start the workflow as in step 3 above, download `npm` from its page and unpack it.
 3. Publish it from your computer:
 
    ```sh
