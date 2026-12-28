@@ -17,13 +17,16 @@ const focused = (page: Page): Promise<string> =>
     return (element.getAttribute('aria-label') ?? element.labels?.[0]?.textContent ?? element.textContent)!.trim()
   })
 
+/** What a key or a click changes is only there with the next picture. */
+const nextPicture = (page: Page) =>
+  page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+
 /** Presses keys one after the other, and says where the focus is after each of them. */
 async function follow(page: Page, ...keys: string[]): Promise<string[]> {
   const names: string[] = []
   for (const key of keys) {
     await page.keyboard.press(key)
-    // What a click changes is only there with the next picture.
-    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    await nextPicture(page)
     names.push(await focused(page))
   }
   return names
@@ -69,11 +72,14 @@ test('makes a whole template without a mouse', async ({ page }) => {
   await press('Alt+F10', 'Alt+F10')
   expect(await focused(page)).toBe('Insert a table')
   await press('Enter', 'ArrowRight', 'ArrowDown', 'Enter')
-  for (const cell of ['Day', 'Time', 'Friday', '10:30', 'Saturday']) {
+  for (const cell of ['Day', 'Time', 'Friday', '10:30']) {
     await keyboard.type(cell)
     await press('Tab')
   }
-  await expect(said(page)).toHaveText('The table has 3 rows and 2 columns. Column 2: empty.')
+  await expect(said(page)).toHaveText('The table has 3 rows and 2 columns. Row 3, column 1: empty.')
+  await keyboard.type('Saturday')
+  await press('Tab')
+  await expect(said(page)).toHaveText('Column 2: empty.')
   await keyboard.type('11:00')
   await press('Alt+F10')
   await reach(page, 'ArrowRight', 'Heading row')
@@ -217,8 +223,9 @@ test('says what repeats and what is only there sometimes', async ({ page }) => {
   ]
   for (let i = 0; i < 40 && (await heard()).length < expected.length; i++) {
     await page.keyboard.press('ControlOrMeta+ArrowDown')
-    // Of what is said in quick succession, only the last one counts.
-    await page.waitForTimeout(170)
+    await nextPicture(page)
+    // Of what is said in quick succession, only the last one counts. On the page's own clock, this is always long enough.
+    await page.evaluate(() => new Promise((resolve) => setTimeout(resolve, 170)))
   }
   expect(await heard()).toEqual(expected)
 })

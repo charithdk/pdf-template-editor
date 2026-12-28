@@ -81,7 +81,7 @@ test('makes a template from an invoice', async ({ page }) => {
   await page.locator('.data textarea').fill(JSON.stringify(data))
   const expected = Buffer.from(await template.render(data, { date: new Date(date) }))
   const hash = (file: Uint8Array) => createHash('sha256').update(file).digest('hex')
-  await expect.poll(async () => hash((await download(page, 'Download PDF')).content)).toBe(hash(expected))
+  expect(hash((await download(page, 'Download PDF')).content)).toBe(hash(expected))
   const pages = await textOf(expected)
   expect(pages).toHaveLength(2)
   for (const text of ['Tern Coffee 2027-001', 'Shelf 16 1 86.00 86.00', 'registered in England']) expect(pages[0]).toContain(text)
@@ -156,13 +156,8 @@ test('opens the template inside a PDF', async ({ page }) => {
   const document = await savedDocument(page)
   await button(page, 'Generate').click()
   await page.getByLabel('Include the template').check()
-  let pdf = new Uint8Array()
-  // At first, there's still the one without it.
-  const inside = async () => {
-    pdf = new Uint8Array((await download(page, 'Download PDF')).content)
-    return (await loadTemplate(pdf)).document
-  }
-  await expect.poll(inside).toEqual(document)
+  const pdf = (await download(page, 'Download PDF')).content
+  expect((await loadTemplate(pdf)).document).toEqual(document)
   await button(page, 'Design').click()
   await button(page, 'Blank page').click()
   await expect.poll(() => text(page)).toEqual([''])
@@ -299,7 +294,8 @@ async function openMade(page: Page, objects: string[]): Promise<void> {
   await openEmptyPage(page)
   const file = { name: 'a.pdf', mimeType: 'application/pdf', buffer: pdfOf(objects) }
   await page.setInputFiles('.actions input[type=file]', file)
-  await expect(button(page, 'Page')).toBeVisible()
+  // One of these PDFs is made to take long.
+  await expect(button(page, 'Page')).toBeVisible({ timeout: 15_000 })
 }
 
 test('follows and changes the links in a PDF', async ({ page }) => {
