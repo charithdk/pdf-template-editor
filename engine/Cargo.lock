@@ -845,7 +845,9 @@ dependencies = [
  "skrifa",
  "stringprep",
  "subsetter",
+ "unicode-bidi",
  "unicode-ident",
+ "unicode-properties",
  "usvg",
 ]
 

@@ -949,6 +949,7 @@ pub struct LineGlyphs {
 /// The smallest piece of text that has glyphs of its own: usually a letter, sometimes a ligature. Or a picture, which has
 /// none. In text from right to left, the letters of a ligature are apart, because some programs can't turn them around
 /// otherwise when they copy the text.
+#[derive(Clone)]
 pub struct Cluster {
     pub face: usize,
     pub size: f32,

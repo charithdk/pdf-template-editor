@@ -15,6 +15,7 @@
     "@types/node": "^22.0.0",
     "pdf-template-editor": "workspace:*",
     "pdfjs-dist": "^6.5.438",
+    "pdfjs-dist-before": "npm:pdfjs-dist@6.4.299",
     "typescript": "^7.1.2"
   }
 }

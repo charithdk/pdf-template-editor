@@ -1,5 +1,5 @@
-//! Makes one glyph out of several, such as a letter and its vowel mark. So all that belongs to a letter is one character
-//! in the PDF. Programs that copy, search or read out the text can't put it together again otherwise.
+//! Makes one glyph out of several, such as a letter and its vowel mark. So one character of the PDF has the look of all
+//! of them. Programs that copy, search or read out the text can't put it together again otherwise.
 
 use skrifa::GlyphId;
 use skrifa::raw::ps::cff::CffFontRef;
