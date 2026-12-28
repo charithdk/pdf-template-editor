@@ -38,17 +38,19 @@ The README of the npm package says [what is possible and what isn't](packages/pd
 
 ## Try the demo
 
-You need [Node.js](https://nodejs.org) 22.18 or newer, [pnpm](https://pnpm.io/installation) and [Rust](https://rustup.rs).
+**[Open the demo](https://charithdk.github.io/pdf-template-editor/)**. It runs completely in your browser, so your files and data stay on your computer.
+
+- **Design** is the editor. "Open file" takes template files and PDFs. "Samples" has an invoice, a customer's orders, a letter, a certificate, a form to fill in, a report with charts, a manual, and a PDF from another program.
+- **Generate** has a form for the inputs and shows the finished PDF. There you can also choose standards, a password, and what to attach.
+- **Use elsewhere** has the template file, the data and the code to make the same PDF in another program.
+
+To run it on your own computer, you need [Node.js](https://nodejs.org) 22.18 or newer, [pnpm](https://pnpm.io/installation) and [Rust](https://rustup.rs).
 
 ```sh
 pnpm install
 pnpm build:engine    # takes a minute or two the first time
 pnpm dev             # shows the address to open
 ```
-
-- **Design** is the editor. "Open file" takes template files and PDFs. "Samples" has an invoice, a customer's orders, a letter, a certificate, a form to fill in, a report with charts, a manual, and a PDF from another program.
-- **Generate** has a form for the inputs and shows the finished PDF. There you can also choose standards, a password, and what to attach.
-- **Use elsewhere** has the template file, the data and the code to make the same PDF in another program.
 
 ## Use it in your language
 
@@ -98,6 +100,8 @@ The tests in browsers use those of Playwright. To download them once, run `pnpm 
 For every pull request and every push to `main`, CI runs all of this on Linux, apart from the random runs and Safari. It also tests every library on Windows and with an ARM processor.
 
 The workflow "Mac" does that on a Mac, together with the tests in Safari, for every push to `main` and when you start it. GitHub often has no free Mac, and then it fails after a quarter of an hour. "Re-run failed jobs" tries it again.
+
+When CI has passed on `main`, the workflow "Demo" puts the demo online, on GitHub Pages. In a copy of this repository, that has to be switched on first: in its settings, under "Pages", choose "GitHub Actions" as the source.
 
 [Releasing](docs/releasing.md) says how to publish a version.
 

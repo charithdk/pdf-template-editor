@@ -14,8 +14,9 @@ export default defineConfig({
   use: { baseURL: url, viewport: { width: 1280, height: 860 }, actionTimeout: 8000 },
   projects: (['chromium', 'firefox', 'webkit'] as const).map((browserName) => ({ name: browserName, use: { browserName } })),
   webServer: {
+    // In a folder, like on GitHub Pages. The address without it leads there.
     // Without the lock, because in some containers a server that has ended seems to run for a while.
-    command: 'pnpm --filter demo preview --port 4173 --strictPort --bypass-lock',
+    command: 'pnpm --filter demo preview --base /pdf-template-editor/ --port 4173 --strictPort --bypass-lock',
     url,
     reuseExistingServer: !process.env.CI,
   },

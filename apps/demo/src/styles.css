@@ -337,8 +337,13 @@ fieldset {
   overflow-y: auto;
 }
 
-.elsewhere section + section {
+.elsewhere section + section,
+.elsewhere footer {
   margin-top: 28px;
+}
+
+.elsewhere footer {
+  color: var(--muted);
 }
 
 figure {

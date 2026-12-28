@@ -3,6 +3,8 @@ import type { PdfTemplate, RenderOptions } from 'pdf-template-editor/generate'
 import { fileName, save, type Data } from './files.js'
 import { languages, type Language } from './snippets.js'
 
+const repository = 'https://github.com/charithdk/pdf-template-editor'
+
 interface ElsewhereProps {
   template: PdfTemplate
   data: Data
@@ -34,8 +36,11 @@ export function Elsewhere({ template, data, options, language, onLanguage }: Els
       <section>
         <h2>2. Make the PDF</h2>
         <p>
-          There is a library for each of these languages. They all make the same PDFs. None is published yet, but the README
-          in the repository says how to build them.
+          There is a library for each of these languages. They all make the same PDFs. None is published yet, but the{' '}
+          <a href={`${repository}#use-it-in-your-language`} target="_blank" rel="noreferrer">
+            README
+          </a>{' '}
+          says how to build them.
         </p>
         <figure>
           <figcaption className="tabs">
@@ -63,6 +68,20 @@ export function Elsewhere({ template, data, options, language, onLanguage }: Els
         )}
         {chosen.date && <Comparison template={template} data={data} options={chosen} />}
       </section>
+      {/* The file with the licences is only there when the demo has been built. */}
+      {import.meta.env.PROD && (
+        <footer>
+          The{' '}
+          <a href={repository} target="_blank" rel="noreferrer">
+            source code
+          </a>{' '}
+          of this page has the MIT licence. The software and fonts from others have{' '}
+          <a href="THIRD-PARTY-NOTICES.txt" target="_blank">
+            their own licences
+          </a>
+          .
+        </footer>
+      )}
     </div>
   )
 }

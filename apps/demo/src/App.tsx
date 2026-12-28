@@ -39,8 +39,15 @@ export function App() {
     setData(undefined)
     setProblem(undefined)
   }
-  const open = async (load: () => Promise<PdfTemplate>) => {
-    if (mayLeave()) await show(load())
+  /** Says why something can't be opened. */
+  const explain = (what: string, error: unknown) => {
+    const advice = 'If you have changed something, save your file. Then reload the page and try again.'
+    // Parts of this page load later. That fails without a connection, or if the site has a new version by then.
+    if (error instanceof TypeError) setProblem(`${what} can't be opened right now. ${advice}`)
+    else setProblem(`${what} can't be opened. ${error instanceof Error ? error.message : ''}`)
+  }
+  const open = async (what: string, load: () => Promise<PdfTemplate>) => {
+    if (mayLeave()) await show(load()).catch((error) => explain(what, error))
   }
   /** Opens a saved template or any PDF. */
   const openFile = async (file: File, password?: string) => {
@@ -50,7 +57,7 @@ export function App() {
     } catch (error) {
       const isLocked = error instanceof PdfTemplateError && error.code === 'password-needed'
       setLocked(isLocked ? { file, message: error.message } : undefined)
-      if (!isLocked) setProblem(`This file can't be opened. ${error instanceof Error ? error.message : ''}`)
+      if (!isLocked) explain('This file', error)
     }
   }
   const change = (next: PdfTemplate) => {
@@ -72,7 +79,7 @@ export function App() {
     }
   }
   useEffect(() => {
-    void open(() => openSample('Invoice'))
+    void open('This sample', () => openSample('Invoice'))
   }, [])
 
   return (
@@ -87,13 +94,13 @@ export function App() {
           ))}
         </nav>
         <div className="actions">
-          <button onClick={() => open(createTemplate)}>Blank page</button>
+          <button onClick={() => open('A blank page', createTemplate)}>Blank page</button>
           <select
             aria-label="Open a sample"
             value=""
             onChange={(event) => {
               const name = event.currentTarget.value as Sample
-              void open(() => openSample(name))
+              void open('This sample', () => openSample(name))
             }}
           >
             <option value="" hidden>

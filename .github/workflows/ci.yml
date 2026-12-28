@@ -198,6 +198,12 @@ jobs:
       # Its reader copies text in its own way, which is checked, too.
       - run: sudo apt-get install --yes --no-install-recommends poppler-utils
       - run: pnpm --filter browser-tests test
+      # The workflow "Demo" puts it online.
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'push'
+        with:
+          name: demo
+          path: apps/demo/dist
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
