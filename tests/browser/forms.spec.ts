@@ -225,7 +225,8 @@ test('copies of a field are fields of their own', async ({ page, browserName }) 
   await button(page, 'Header').click()
   await keyboard.press('ControlOrMeta+v')
   await expect(page.locator('.pte-notice')).toContainText('Fields to fill in only work in the text of the pages')
-  await expect(button(page, 'Insert a form field')).toBeDisabled()
+  // With wide letters, there's no room for tools that can't be used.
+  await expect(page.getByRole('button', { name: 'Insert a form field', includeHidden: true })).toBeDisabled()
   expect(await names()).toEqual(['name', 'name2'])
 })
 

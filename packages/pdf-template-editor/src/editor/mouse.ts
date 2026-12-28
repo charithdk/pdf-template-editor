@@ -59,6 +59,8 @@ export function listenToMouse(editor: Editor): () => void {
   }
 
   const press = (event: MouseEvent) => {
+    // The browser still shows its menu, but the text keeps the focus.
+    if (event.button === 2) event.preventDefault()
     if (event.button !== 0 || (event.target === scroller && mayBeOnScrollbar(scroller, event))) return
     // Keeps the browser from selecting things on the page or taking the focus away.
     event.preventDefault()
