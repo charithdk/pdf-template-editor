@@ -294,7 +294,8 @@ async function openMade(page: Page, objects: string[]): Promise<void> {
   await openEmptyPage(page)
   const file = { name: 'a.pdf', mimeType: 'application/pdf', buffer: pdfOf(objects) }
   await page.setInputFiles('.actions input[type=file]', file)
-  await expect(button(page, 'Page')).toBeVisible()
+  // One of these PDFs is made to take long.
+  await expect(button(page, 'Page')).toBeVisible({ timeout: 15_000 })
 }
 
 test('follows and changes the links in a PDF', async ({ page }) => {
