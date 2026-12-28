@@ -54,5 +54,8 @@ export async function openSample(name: Sample): Promise<PdfTemplate> {
 }
 
 async function load(url: string): Promise<Uint8Array> {
-  return new Uint8Array(await (await fetch(url)).arrayBuffer())
+  const response = await fetch(url)
+  // Without a connection, `fetch` fails with such an error, too.
+  if (!response.ok) throw new TypeError(`${url} is missing.`)
+  return new Uint8Array(await response.arrayBuffer())
 }

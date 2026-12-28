@@ -480,10 +480,12 @@ impl Shaper<'_> {
         let from_right = self.words_from_right(source);
         let families = |font: &str| {
             let closest = self.substitutes.get(font).map(String::as_str);
+            // The editor may still be loading a font. Until it's there, the others take its place. The fallbacks come after
+            // them, because the one for signs has no letters.
+            let is_known = known.iter().any(|name| name == font);
+            let others = known.iter().filter(|name| !is_known && !self.fallback.contains(name)).map(String::as_str);
             let fallback = self.fallback.iter().map(String::as_str).filter(|f| *f != font);
-            // The editor may still be loading a font. Until it's there, another one takes its place.
-            let substitute = known.first().filter(|_| !known.iter().any(|name| name == font)).map(String::as_str);
-            let names = std::iter::once(font).chain(closest).chain(fallback).chain(substitute);
+            let names = std::iter::once(font).chain(closest).chain(others).chain(fallback);
             FontFamily::List(Cow::Owned(names.map(|n| FontFamilyName::Named(Cow::Owned(n.to_string()))).collect()))
         };
         let base = &paragraph.look;

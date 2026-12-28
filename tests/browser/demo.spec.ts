@@ -15,6 +15,7 @@ import {
   readJson,
   readPdf,
   setStyle,
+  sheet,
   text,
   textOf,
   titleField,
@@ -295,4 +296,46 @@ test('opens saved templates and refuses other files', async ({ page }) => {
   await open(new Uint8Array([110, 111]))
   await expect(page.getByRole('alert')).toContainText('This file can\'t be opened.')
   expect(await text(page)).toEqual(['Kept'])
+})
+
+test('says what helps if the site has changed since the page was opened', async ({ page }) => {
+  await openEmptyPage(page)
+  await page.keyboard.type('Kept')
+  // Nothing that the page still has to load is there any more.
+  await page.route('**/assets/*', (route) => route.fulfill({ status: 404 }))
+  page.on('dialog', (dialog) => dialog.accept())
+  const advice = 'can\'t be opened right now. If you have changed something, save your file. Then reload the page and try again.'
+  for (const sample of ['Certificate', 'Invoice (PDF)']) {
+    await page.getByLabel('Open a sample').selectOption(sample)
+    await expect(page.getByRole('alert')).toHaveText(`This sample ${advice}`)
+    expect(await text(page)).toEqual(['Kept'])
+    await download(page, 'Save file')
+    await expect(page.getByRole('alert')).toBeHidden()
+  }
+  await page.setInputFiles('.actions input[type=file]', fileURLToPath(new URL('../pdfs/invoice.pdf', import.meta.url)))
+  await expect(page.getByRole('alert')).toHaveText(`This file ${advice}`)
+  expect(await text(page)).toEqual(['Kept'])
+
+  // A file has all of its fonts inside, so it can't be saved without one of them.
+  await page.getByRole('button', { name: /^Font: / }).click()
+  await page.getByRole('menuitemradio', { name: 'Liberation Mono' }).click()
+  await expect(page.locator('.pte-notice')).toContainText('A font could not be loaded.')
+  await page.keyboard.type(' too')
+  await button(page, 'Save file').click()
+  await expect(page.getByRole('alert')).toHaveText('This template can\'t be saved. The font Liberation Mono could not be loaded.')
+  await sheet(page, 1).click()
+  await page.keyboard.press('ControlOrMeta+z')
+  expect(await text(page)).toEqual(['Kept'])
+  await download(page, 'Save file')
+})
+
+test('has the licences of everything in it', async ({ page }) => {
+  await page.goto('/')
+  await button(page, 'Use elsewhere').click()
+  const link = page.getByRole('link', { name: 'their own licences' })
+  const [licences] = await Promise.all([page.waitForEvent('popup'), link.click()])
+  // The interface, the editor's text, the engine, the reader and the fonts
+  for (const name of ['react-dom', 'prosemirror-view', 'skrifa', 'hayro-syntax', 'Carlito']) {
+    await expect(licences.locator('body')).toContainText(name)
+  }
 })

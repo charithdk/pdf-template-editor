@@ -150,6 +150,25 @@ fn signs_that_a_font_lacks_do_not_make_its_lines_higher() {
 }
 
 #[test]
+fn text_can_be_read_until_its_font_is_there() {
+    let mut fonts = Fonts::default();
+    // The first one has signs, but no letters.
+    for name in ["TemplateSymbols-Regular", "Carlito-Regular"] {
+        fonts.add(test_fonts::file(name)).unwrap();
+    }
+    let content = json!([{ "text": "Total ☑ 12", "font": "Liberation Mono" }]);
+    let t = read(json!({
+        "fallbackFonts": ["Template Symbols"], "body": [{ "type": "paragraph", "content": content }]
+    }));
+    let block = shape(&mut fonts, &t, 300.0).remove(0);
+    let glyphs = block.glyphs(&fonts, 0);
+    assert!(glyphs.glyphs.iter().all(|glyph| glyph.id != 0));
+    let faces: Vec<&str> =
+        glyphs.clusters.iter().map(|cluster| fonts.face(cluster.face).info.family.as_str()).collect();
+    assert_eq!(faces.iter().filter(|face| **face == "Template Symbols").count(), 1, "{faces:?}");
+}
+
+#[test]
 fn letters_lie_where_the_text_library_puts_them() {
     let texts = [
         ("Carlito", "Office affluent AVATAR, fifteen flowers. ".repeat(6)),

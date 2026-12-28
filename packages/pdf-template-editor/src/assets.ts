@@ -41,7 +41,7 @@ export class Assets {
   async need(fonts: Iterable<string>): Promise<boolean> {
     const all = new Set([...fonts, ...this.#inImages])
     const wanted = [...all].filter((name) => Object.hasOwn(builtInFonts, name) && !this.#loaded.has(name))
-    const families = await Promise.all(wanted.map(async (name) => ({ name, files: await builtInFonts[name]!() })))
+    const families = await Promise.all(wanted.map(async (name) => ({ name, files: await load(name) })))
     // They may have been needed twice at the same time.
     const added = families.filter(({ name }) => !this.#loaded.has(name))
     for (const { name, files } of added) {
@@ -49,6 +49,15 @@ export class Assets {
       for (const font of files) this.added.push({ font })
     }
     return added.length > 0
+  }
+}
+
+/** Loads a font that comes with the package. If that fails, browsers only say which script is missing. */
+async function load(name: string): Promise<Uint8Array[]> {
+  try {
+    return await builtInFonts[name]!()
+  } catch (cause) {
+    throw new TypeError(`The font ${name} could not be loaded.`, { cause })
   }
 }
 
