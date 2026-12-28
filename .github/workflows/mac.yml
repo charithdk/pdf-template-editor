@@ -15,7 +15,11 @@ permissions:
 jobs:
   try:
     if: inputs.kit
-    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mac: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
