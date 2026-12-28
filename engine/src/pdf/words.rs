@@ -75,6 +75,11 @@ impl Writer<'_> {
             let (mut before, mut front) = (None, 0.0);
             let mut clusters = piece.iter().peekable();
             while let Some(cluster) = clusters.next() {
+                let twins = clusters.peek().and_then(|next| twins(&block.text, cluster, next));
+                if twins.is_some() {
+                    clusters.next();
+                }
+                let cluster = twins.as_ref().unwrap_or(cluster);
                 let ground = line.baseline - cluster.brush.raise;
                 let y = sheet.height - top - ground;
                 let letter = text(cluster);
@@ -178,6 +183,20 @@ fn meaning<'a>(face: &Face, cluster: &Cluster, glyphs: &[Glyph], letter: &'a str
         return turned.filter(looks_turned).map_or(Cow::Borrowed(letter), |turned| Cow::Owned(turned.to_string()));
     }
     Cow::Owned(letter.chars().rev().collect())
+}
+
+/// Two equal letters from right to left with a sign between them that keeps them apart, as in "می‌یابد". They read the
+/// same from both sides, so every program understands them as one character. If they were two, Java's PDFBox could leave
+/// out one of them, because it does that if the same letter follows almost in the same place.
+fn twins(text: &str, left: &Cluster, right: &Cluster) -> Option<Cluster> {
+    if !left.is_rtl || left.text.start != right.text.end || left.glyphs.is_empty() || right.glyphs.is_empty() {
+        return None;
+    }
+    let all = right.text.start..left.text.end;
+    let letters: Vec<char> = text[all.clone()].chars().take(4).collect();
+    let is_same = matches!(letters[..], [first, sign, last] if first == last && is_hidden(sign));
+    let (glyphs, width) = (left.glyphs.start..right.glyphs.end, left.width + right.width);
+    is_same.then(|| Cluster { text: all, glyphs, width, ..left.clone() })
 }
 
 /// Signs above, below and inside of letters, such as accents and vowels.

@@ -1094,6 +1094,9 @@ fn marks_are_characters_without_a_look() {
     // Signs that nobody can see are written in the same way. Only Firefox leaves them out.
     let text = format!("{beh}\u{200c}{lam}");
     assert_eq!(written(&text, "Tajawal"), (format!("{lam}|+\u{200c}|{beh}"), vec![text]));
+    // Two equal letters with such a sign read the same from both sides.
+    let text = format!("{lam}{beh}\u{200c}{beh}{lam}");
+    assert_eq!(written(&text, "Tajawal"), (format!("{lam}|{beh}\u{200c}{beh}|{lam}"), vec![text]));
     assert_eq!(written("Auf\u{200c}lage", "Source Sans Pro").0, "A|u|f|+\u{200c}|l|a|g|e");
     assert_eq!(written("एन्\u{200c}ग", "Noto Sans Devanagari").0, "ए|न|+\u{94d}\u{200c}|ग");
 }

@@ -17,7 +17,7 @@ interface Program {
   /** Where the test runs. */
   project: string
   copy(): Promise<string>
-  /** Signs that it ignores in anyone's PDFs. */
+  /** Signs that it ignores in anyone's PDFs, in most places. */
   ignores?: RegExp
   /** What it doesn't get right in anyone's PDFs. */
   mistakes?: string[]
@@ -87,9 +87,9 @@ const has = (lines: string[], text: string) =>
 for (const [name, { project, copy, ignores, mistakes = [] }] of Object.entries(programs)) {
   test(`${name} copies the text as it was written`, async ({}, info) => {
     test.skip(info.project.name !== project)
-    const lines = (await copy()).split(/\r?\n/).map(plain).filter(Boolean)
-    const isRight = (text: string) => has(lines, plain(text)) || (ignores && has(lines, plain(text.replace(ignores, ''))))
-    const wrong = texts.filter((text) => !isRight(text) && !mistakes.some((part) => text.includes(part)))
+    const clean = (text: string) => plain(ignores ? text.replace(ignores, '') : text)
+    const lines = (await copy()).split(/\r?\n/).map(clean).filter(Boolean)
+    const wrong = texts.filter((text) => !has(lines, clean(text)) && !mistakes.some((part) => text.includes(part)))
     expect(wrong, `This is what it copied:\n${lines.join('\n')}`).toEqual([])
   })
 }
