@@ -2,6 +2,8 @@
 
 Write PDF templates the way you write in Word, then fill them in with data, in JavaScript, Java, Python, .NET or Go. Every library makes exactly the same PDF, because they all run the same engine.
 
+**[Open the demo](https://charithdk.github.io/pdf-template-editor/)** to try the editor in your browser. You don't need to install anything.
+
 ![The editor with a sample invoice. Values that come from the data are highlighted, and a panel lists all inputs.](docs/editor.png)
 
 Templates can have:
