@@ -54,8 +54,10 @@ process.exitCode = results.every(Boolean) && complaints.every((length) => length
 async function check(profile, files, ...unlock) {
   const about = ['--format', 'text', '-v', '-f', profile, ...unlock, ...files.map(pdf)]
   const args = ['-cp', jar, 'org.verapdf.apps.GreenfieldCliWrapper', ...about]
+  // It creates its settings when it runs for the first time. If several do that at once, they need a folder each.
+  const env = { ...process.env, APPDATA: `${cache}settings/${profile}-${files[0].name}` }
   try {
-    const { stdout } = await run('java', args, { maxBuffer: 1e8 })
+    const { stdout } = await run('java', args, { maxBuffer: 1e8, env })
     return stdout
   } catch (error) {
     // It also ends with an error code when a file doesn't pass. Then its report says why.
