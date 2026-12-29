@@ -152,6 +152,26 @@ test('objects with a place of their own get an outline', () => {
   expect(hints.outlines).toEqual(hints.conditional)
 })
 
+test('says which header and footer a page has', () => {
+  const document = { ...blankDocument(), header: [paragraph('a')] }
+  expect(hintsOn(openDocument(document)).edges).toMatchObject([
+    { name: 'header', label: 'Header', help: 'double-click to edit' },
+    { name: 'footer', label: 'Footer', help: 'double-click to write here' },
+  ])
+  // The text only fills one page, but people can edit what the others will have.
+  const { doc } = openDocument({ ...document, firstPage: { footer: [paragraph('b')] } })
+  const layout = new Layout(engine, doc, false)
+  layout.setExtraPages(1)
+  expect(layout.pageCount).toBe(2)
+  const [first, second] = [0, 1].map((page) => hintsFor(page, layout, doc, 841.9, 1))
+  expect(first!.edges.map(({ label }) => label)).toEqual(['Header of the first page', 'Footer of the first page'])
+  expect(first!.note).toBeUndefined()
+  expect(second!.edges.map(({ label }) => label)).toEqual(['Header of the other pages', 'Footer of the other pages'])
+  expect(second!.note).toContain('only here to show the header and footer of the other pages')
+  layout.setExtraPages(0)
+  expect(layout.pageCount).toBe(1)
+})
+
 test('goes on on the next page', () => {
   const state = openWith({ inputs }, 'a', { orders: [`${'word '.repeat(900)}`, 'b'] }, 'c')
   const [first, second] = [hintsOn(state, 0), hintsOn(state, 1)]

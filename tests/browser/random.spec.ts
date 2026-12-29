@@ -127,7 +127,7 @@ async function useTool(page: Page, value: string, key: string, dice: [number, nu
   const tool = await page.evaluateHandle(([where, which]) => {
     const root = document.querySelector('.pte-root')!
     const open = root.querySelector('.pte-popover:popover-open')
-    const special = [...root.querySelectorAll('.pte-context, .pte-page-tools, .pte-place-tools, .pte-checks')]
+    const special = [...root.querySelectorAll('.pte-context, .pte-page-tools, .pte-story-tools, .pte-checks')]
     const scopes = open && where < 0.85 ? [open] : where < 0.5 && special.length > 0 ? special : [root]
     const toolsIn = (scope: Element) => {
       const fields = 'button, select, input:not([type=file], [type=color]), textarea'
@@ -179,6 +179,9 @@ async function reopen(page: Page, file: Buffer, { document }: PdfTemplate): Prom
 
 /** Shows the first pages at their full size, with the sample data. */
 async function showStart(page: Page): Promise<void> {
+  // A header has tools of its own that need room, and it can be on a page that is only there to show it.
+  const close = button(page, 'Close header and footer')
+  if (await close.isVisible()) await close.click()
   await button(page, 'Sample data').click()
   await page.locator('.pte-zoom').click()
   await page.getByRole('menuitemradio', { name: '100%', exact: true }).click()

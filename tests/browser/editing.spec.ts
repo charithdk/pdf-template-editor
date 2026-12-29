@@ -196,7 +196,7 @@ test('starts Arabic and Hebrew texts at the right side, also in fields', async (
   await expect(find).toHaveCSS('direction', 'rtl')
 })
 
-test('keeps the cursor out of headers that no page shows', async ({ page }) => {
+test('goes on with a header when the text gets too short for its page', async ({ page }) => {
   const { keyboard } = page
   const paper = page.getByLabel('Paper')
   const differs = page.getByRole('checkbox', { name: 'Different on the first page' })
@@ -215,21 +215,28 @@ test('keeps the cursor out of headers that no page shows', async ({ page }) => {
   await keyboard.type('Page one')
   await expect(header.first()).toHaveText('Page one')
 
-  // All of the text fits on the first page then, which has a header of its own.
+  // All of the text fits on the first page then, which has a header of its own. So there's an empty page for the other one.
   await paper.selectOption('A4')
-  await expect(page.locator('.pte-page')).toHaveCount(1)
+  await expect(page.locator('.pte-note')).toBeVisible()
+  await expect(page.locator('.pte-page')).toHaveCount(2)
   await keyboard.press('Escape')
+  await keyboard.type(' ')
+  await expect(header.first()).toHaveText('Page one ')
+  await keyboard.press('Backspace')
+  await keyboard.press('Escape')
+  await expect(page.locator('.pte-page')).toHaveCount(1)
   await keyboard.type('end')
   expect((await text(page)).at(-1)).toBe('end')
   await keyboard.press('ControlOrMeta+f')
   await keyboard.type('one')
-  await expect(page.locator('.pte-find-count')).toHaveText(/ of 15$/)
+  await expect(page.locator('.pte-find-count')).toHaveText(/ of 16$/)
   await button(page, 'Replace…').click()
   await page.getByLabel('Replace with').fill('two')
   await button(page, 'Replace all').click()
   await expect(header.first()).toHaveText('Page two')
 
   // The header that is being edited can also become that of the other pages, with something selected in it.
+  await button(page, 'Close header and footer').click()
   await differs.uncheck()
   await button(page, 'Header').click()
   await pick(page, 'Insert a shape', 'Ellipse')

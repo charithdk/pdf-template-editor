@@ -1,6 +1,6 @@
 import type { Node } from 'prosemirror-model'
 import type { Handle } from './geometry.js'
-import { hintsFor } from './hints.js'
+import { hintsFor, type Edge } from './hints.js'
 import type { Box, Caret, Layout, PageSizes, PageView } from './layout.js'
 import { PageDrawing, storyClass, type PageFiles } from './page.js'
 
@@ -348,10 +348,22 @@ export class Pages {
     }
     for (const box of hints.outlines) this.#place(div('pte-outline', onPage), box)
     for (const box of hints.conditional) this.#place(div('pte-outline pte-for-condition', onPage), box)
-    for (const { name, label, y } of hints.edges) {
+    for (const { name, label, help, y } of hints.edges) {
       const edge = div(`pte-edge pte-edge-${name}`, onPage)
       edge.style.top = `${y * this.scale}px`
-      div('pte-edge-name', edge).textContent = label
+      const words = div('pte-edge-name', edge)
+      words.dataset.edge = name
+      words.textContent = label
+      div('pte-edge-help', words).textContent = ` – ${help}`
+    }
+    if (hints.note) div('pte-note', page.hints).textContent = hints.note
+  }
+
+  /** Shows where the header or footer of a page is while the mouse is there. */
+  setNear(near: { page: number; edge: Edge['name'] } | undefined): void {
+    for (const [index, { element }] of this.#drawn) {
+      if (near?.page === index) element.dataset.near = near.edge
+      else delete element.dataset.near
     }
   }
 
@@ -424,20 +436,29 @@ export class Pages {
 
   /**
    * Scrolls until something can be seen. If that is necessary, it returns true. With `hasContext`, there's more around it
-   * then.
+   * then. What `isAtEdge` of its page can also be at the edge of the window, or else that edge comes into view with it.
    */
-  scrollTo(point: Point & { height: number }, hasContext: boolean = false): boolean {
+  scrollTo(
+    point: Point & { height: number },
+    { hasContext = false, isAtEdge = false }: { hasContext?: boolean; isAtEdge?: boolean } = {},
+  ): boolean {
     const { scrollTop, clientHeight, clientWidth, scrollLeft } = this.#scroller
     const { left, top } = this.#onSheet(point)
     const bottom = top + point.height * this.scale
     const edge = Math.min(GAP * 2, clientHeight / 4)
-    const isVisible = top >= scrollTop + edge && bottom <= scrollTop + clientHeight - edge
-    const margin = hasContext && !isVisible ? clientHeight / 4 : edge
-    if (top < scrollTop + margin) this.#scroller.scrollTop = top - margin
-    else if (bottom > scrollTop + clientHeight - margin) {
-      // Of something higher than the window, the top is more important.
-      this.#scroller.scrollTop = Math.min(top - margin, bottom + margin - clientHeight)
+    const least = isAtEdge ? edge / 4 : edge
+    let wanted = scrollTop
+    const isVisible = () => top >= wanted + least && bottom <= wanted + clientHeight - least
+    if (isAtEdge && !isVisible()) {
+      const { height } = this.sizeOf(point.page)
+      const start = this.top(point.page) - GAP / 2
+      wanted = point.y < height / 2 ? start : start + height * this.scale + GAP - clientHeight
     }
+    const margin = isVisible() ? least : hasContext ? clientHeight / 4 : edge
+    if (top < wanted + margin) wanted = top - margin
+    // Of something higher than the window, the top is more important.
+    else if (bottom > wanted + clientHeight - margin) wanted = Math.min(top - margin, bottom + margin - clientHeight)
+    if (wanted !== scrollTop) this.#scroller.scrollTop = wanted
     const x = left + this.sheet.offsetLeft
     if (x < scrollLeft || x > scrollLeft + clientWidth) this.#scroller.scrollLeft = x - clientWidth / 2
     return this.#scroller.scrollTop !== scrollTop || this.#scroller.scrollLeft !== scrollLeft

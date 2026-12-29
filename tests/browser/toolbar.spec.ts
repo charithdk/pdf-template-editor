@@ -11,12 +11,14 @@ async function hidden(page: Page): Promise<Record<number, number[]>> {
   const found: Record<number, number[]> = {}
   for (const width of widths) {
     await page.setViewportSize({ width, height: 900 })
-    const rows = await page.evaluate(async () => {
+    const [count, rows] = await page.evaluate(async () => {
       // The rows find out how much room there is before the next picture is drawn.
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
-      return [...document.querySelectorAll('.pte-tools')].map((row) => row.scrollWidth - row.clientWidth)
+      const rows = [...document.querySelectorAll('.pte-tools')].map((row) => row.scrollWidth - row.clientWidth)
+      // There's one more while people edit a header or footer.
+      return [document.querySelector<HTMLElement>('.pte-scroller')!.dataset.editing === 'body' ? 2 : 3, rows] as const
     })
-    if (rows.length !== 2 || rows.some((pixels) => pixels > 0)) found[width] = rows
+    if (rows.length !== count || rows.some((pixels) => pixels > 0)) found[width] = rows
   }
   return found
 }

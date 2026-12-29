@@ -70,7 +70,8 @@ test('makes a whole template without a mouse', async ({ page }) => {
   await press('Enter')
 
   await press('Alt+F10', 'Alt+F10')
-  expect(await focused(page)).toBe('Insert a table')
+  expect(await focused(page)).toBe('Header')
+  await reach(page, 'ArrowRight', 'Insert a table')
   await press('Enter', 'ArrowRight', 'ArrowDown', 'Enter')
   for (const cell of ['Day', 'Time', 'Friday', '10:30']) {
     await keyboard.type(cell)
@@ -349,9 +350,9 @@ for (const name of ['letter', 'features']) {
 test('goes round the parts of the editor', async ({ page }) => {
   await openEmptyPage(page)
   const times = (count: number, key: string) => Array.from({ length: count }, () => key)
-  const parts = ['Keyboard shortcuts', 'Inputs', 'Paragraph style: Normal', 'Insert a table', 'Document']
+  const parts = ['Keyboard shortcuts', 'Inputs', 'Paragraph style: Normal', 'Header', 'Document']
   expect(await follow(page, ...times(5, 'ControlOrMeta+F6'))).toEqual(parts)
-  const back = ['Insert a table', 'Paragraph style: Normal', 'Inputs', 'Keyboard shortcuts', 'Document']
+  const back = ['Header', 'Paragraph style: Normal', 'Inputs', 'Keyboard shortcuts', 'Document']
   expect(await follow(page, ...times(5, 'ControlOrMeta+Shift+F6'))).toEqual(back)
   expect(await follow(page, 'ControlOrMeta+f', ...times(6, 'ControlOrMeta+F6'))).toEqual(['Find', ...parts, 'Find'])
   // Searching works from everywhere, and Escape always leads back to the text.
@@ -366,15 +367,15 @@ test('goes round the parts of the editor', async ({ page }) => {
 
 test('stops only once in each row of tools', async ({ page }) => {
   await openEmptyPage(page)
-  const [first, second] = ['Paragraph style: Normal', 'Insert a table']
+  const [first, second] = ['Paragraph style: Normal', 'Header']
   expect(await follow(page, 'Alt+F10', 'Tab', 'Tab')).toEqual([first, second, 'Document'])
   // It's the tool that had the focus last. The arrow keys go round.
   expect(await follow(page, 'Alt+F10', 'Alt+F10', 'ArrowRight', 'Shift+Tab', 'Tab')).toEqual([
     first,
     second,
-    'Insert an image',
+    'Options for the header',
     first,
-    'Insert an image',
+    'Options for the header',
   ])
   expect(await follow(page, 'End', 'ArrowRight', 'ArrowLeft', 'Home')).toEqual(['Input names', second, 'Input names', second])
 })

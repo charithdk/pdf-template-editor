@@ -57,6 +57,18 @@ If an image is missing in the data, its room stays empty. If the text should mov
 
 Charts can also come from the data. If your program makes them as SVG images, they are sharp at every size. Let their text use a font of the template.
 
+## Headers and footers
+
+What is in the header or footer is printed on every page. Double-click at the top or bottom of a page to write there, or choose "Header" or "Footer" above the pages. The text of the page turns pale then, and there is one more row of tools:
+
+- **Page number** and **Number of pages** are filled in on every page. Write "Page 2 of 5" with both of them.
+- **Different first page** gives the first page a header and footer of its own, or none. "First page" and "Other pages" lead from one to the other. If your sample data only fills one page, you see an empty one for the others.
+- **Header from top** and **Footer from bottom** say how far they are from the edge of the paper. When they get higher, the text makes room for them.
+
+Everything else works as in the text, such as inputs, images and "Show if". For a logo on the left and an address on the right, insert a table with one row, and take its lines away in the window "Layout".
+
+To go back, click into the text, press Esc or choose "Close header and footer". The arrows next to "Header" and "Footer" have commands that remove them.
+
 ## Forms
 
 People can fill in some parts of a PDF themselves, in the program that shows it. For that, choose "Insert a form field": a text field, one for a long text, a check box, a radio button, a dropdown, or a box for a digital signature.

@@ -8,11 +8,11 @@ import { kindOfPart } from './blocks.js'
 import { describeCondition } from './conditions.js'
 import { nameOfField } from './descriptions.js'
 import type { Toggle } from './format.js'
-import { fieldNames, partNames, shapeNames } from './names.js'
+import { fieldNames, partNames, shapeNames, storyName } from './names.js'
 import { div } from './pages.js'
 import { nameOfColor } from './palette.js'
 import type { SharedFormat } from './paragraphs.js'
-import { FIRST_FOOTER, FIRST_HEADER, FOOTER, HEADER, type Story } from './places.js'
+import { BODY } from './places.js'
 import { textOf } from './reading.js'
 import { isBarcode, isField, nodes } from './schema.js'
 import type { TextSnapshot } from './snapshot.js'
@@ -102,7 +102,8 @@ export class Speaker {
     const { before, after, transactions, old, next, page, oldPage } = change
     const history = transactions.find(isHistoryTransaction)
     if (history) this.say('undo', redoDepth(after) > redoDepth(before) ? 'Undone' : 'Redone')
-    if (next.story !== old.story) this.say('place', storyNames.get(next.story) ?? `Text of page ${page + 1}`)
+    const place = next.story === BODY ? `Text of page ${page + 1}` : storyName(after.doc, next.story)
+    if (next.story !== old.story) this.say('place', place)
     else if (page !== oldPage) this.say('place', `Page ${page + 1}`)
     this.say('object', ...objectsInWords(change))
     this.say('look', ...looksInWords(change))
@@ -133,13 +134,6 @@ export class Speaker {
     if (sentences.length > 0) this.say('around', sentences.join('. '))
   }
 }
-
-const storyNames = new Map<Story, string>([
-  [HEADER, 'Header'],
-  [FOOTER, 'Footer'],
-  [FIRST_HEADER, 'Header of the first page'],
-  [FIRST_FOOTER, 'Footer of the first page'],
-])
 
 /** From the outside in. */
 function partsInWords({ repeats, conditions, settings }: TextSnapshot): string[] {

@@ -5,6 +5,7 @@ import * as format from '../editor/format.js'
 import { isMac } from '../editor/keys.js'
 import { changeObject } from '../editor/objects.js'
 import * as paragraphs from '../editor/paragraphs.js'
+import { BODY } from '../editor/places.js'
 import { count, lengthUnit, lines, point } from '../editor/units.js'
 import type { Align } from '../types.js'
 import { ColorButton } from './colors.js'
@@ -25,6 +26,7 @@ import {
   ValueField,
   ValueInput,
 } from './parts.js'
+import { StoryMenus, StoryTools } from './StoryTools.js'
 import { TableTools } from './TableTools.js'
 import { ToolRow } from './ToolRow.js'
 import { runner, usedColors, type ToolProps } from './tools.js'
@@ -52,12 +54,15 @@ export function Toolbar({ editor, snapshot, onFind }: ToolProps & { onFind: () =
         <Button icon="find" label="Find and replace" shortcut="Mod-f" onClick={onFind} />
       </ToolRow>
       <ToolRow label="Insert, data and view">
+        {/* First, so that they stay where they are when other tools come and go in a header. */}
+        <StoryMenus editor={editor} snapshot={snapshot} />
         <InsertTools editor={editor} snapshot={snapshot} />
         <DataTools editor={editor} snapshot={snapshot} />
         {table && !object?.isSelected && <TableTools editor={editor} snapshot={snapshot} table={table} />}
         {object && <ObjectTools editor={editor} snapshot={snapshot} object={object} />}
         <ViewTools editor={editor} snapshot={snapshot} />
       </ToolRow>
+      {snapshot.toolsFor !== BODY && <StoryTools editor={editor} snapshot={snapshot} />}
     </div>
   )
 }

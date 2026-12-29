@@ -49,7 +49,12 @@ export function InsertTools({ editor, snapshot }: ToolProps): ReactElement {
         >
           <span className="pte-text pte-known">Image</span>
         </FileButton>
-        <Dropdown isMenu icon="barcode" label="Insert a QR code or barcode" text={<span className="pte-text">Barcode</span>}>
+        <Dropdown
+          isMenu
+          icon="barcode"
+          label="Insert a QR code or barcode"
+          text={<span className="pte-text pte-clear">Barcode</span>}
+        >
           <Menu label="Kinds of codes">
             {Object.entries(barcodeKinds).map(([kind, { name, holds }]) => (
               <MenuItem
@@ -69,7 +74,7 @@ export function InsertTools({ editor, snapshot }: ToolProps): ReactElement {
           isMenu
           icon="shapes"
           label="Insert a shape"
-          text={<span className="pte-text">Shape</span>}
+          text={<span className="pte-text pte-clear">Shape</span>}
           disabled={!canInsert.shape}
         >
           <ShapePicker
@@ -88,7 +93,7 @@ export function InsertTools({ editor, snapshot }: ToolProps): ReactElement {
             editor.focus()
           }}
         >
-          <span className="pte-text">Text box</span>
+          <span className="pte-text pte-clear">Text box</span>
         </Button>
         <Dropdown
           isMenu

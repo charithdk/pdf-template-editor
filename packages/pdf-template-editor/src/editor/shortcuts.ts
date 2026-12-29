@@ -56,7 +56,7 @@ export const shortcuts: [group: string, Shortcut[]][] = [
     'Getting around',
     [
       ['This list', ...on(['F1', 'Alt-0'], ['F1'])],
-      ['To the tools, and to the other row of them', 'Alt-F10'],
+      ['To the tools, and to the next row of them', 'Alt-F10'],
       ['To the next or previous part of the editor', 'Mod-F6', 'Shift-Mod-F6'],
       ['From one tool to the next', 'ArrowLeft', 'ArrowRight'],
       ['Open what is below a tool', 'ArrowDown'],

@@ -2,6 +2,8 @@ import type { Node } from 'prosemirror-model'
 import { Decoration, type DecorationAttrs } from 'prosemirror-view'
 import type { Style } from '../types.js'
 import type { Lines } from './layout.js'
+import { storyName } from './names.js'
+import { BODY, stories } from './places.js'
 import { headingTags, nodes } from './schema.js'
 import { settingsOf } from './select.js'
 
@@ -44,10 +46,15 @@ export function showLines(doc: Node, pos: number, { starts, label }: Lines, line
 /** Tells screen readers in which language the text is. All else in the editor is in English. They don't mention headers that aren't there. */
 export function describeStories(doc: Node): Decoration[] {
   const { language } = settingsOf({ doc })
-  const stories: Decoration[] = []
-  doc.forEach((story, pos) => {
-    const look = { lang: language, ...(story.childCount === 0 && { hidden: '' }) }
-    stories.push(Decoration.node(pos, pos + story.nodeSize, look))
+  const described: Decoration[] = []
+  doc.forEach((node, pos, i) => {
+    const story = stories[i]!
+    const look = {
+      lang: language,
+      ...(story !== BODY && { 'aria-label': storyName(doc, story) }),
+      ...(node.childCount === 0 && { hidden: '' }),
+    }
+    described.push(Decoration.node(pos, pos + node.nodeSize, look))
   })
-  return stories
+  return described
 }

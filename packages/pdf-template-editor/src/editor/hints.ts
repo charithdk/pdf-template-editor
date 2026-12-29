@@ -2,11 +2,15 @@ import type { Node } from 'prosemirror-model'
 import { describeCondition } from './conditions.js'
 import { listsAround, whenOf } from './inputs.js'
 import type { Box, Layout } from './layout.js'
+import { storyName } from './names.js'
 import { pdfPages } from './pdf-pages.js'
 import {
   BODY,
-  hasFirstPage,
+  footerOn,
+  headerOn,
+  isEmpty,
   isFloating,
+  isHeader,
   isSection,
   objectPosition,
   partsOf,
@@ -41,9 +45,22 @@ export interface Hints {
   outlines: Box[]
   /** Images and shapes that have a condition and a place of their own. */
   conditional: Box[]
-  /** Where the header ends and the footer starts. */
-  edges: { name: 'header' | 'footer'; label: string; y: number }[]
+  edges: Edge[]
+  /** Why there's an empty page. */
+  note: string | undefined
 }
+
+/** Where the header ends or the footer starts. */
+export interface Edge {
+  name: 'header' | 'footer'
+  label: string
+  /** How to get there. */
+  help: string
+  y: number
+}
+
+const EXTRA_PAGE =
+  'This page is only here to show the header and footer of the other pages. With the sample data, there aren’t any yet.'
 
 // All in pixels: how far lines are from the text and from each other, how high names are, and their least width.
 const DISTANCE = 6
@@ -65,19 +82,19 @@ export function hintsFor(page: number, layout: Layout, doc: Node, height: number
     return isFloating(node) && node.attrs.when !== null
   })
   const boxOf = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }): Box => [x, y, width, height]
-  const prefix = page === 0 && hasFirstPage(doc) ? 'First page ' : ''
-  const label = (name: string) => (prefix ? prefix + name : name.charAt(0).toUpperCase() + name.slice(1))
+  const edgeOf = (story: Story, y: number): Edge => ({
+    name: isHeader(story) ? 'header' : 'footer',
+    label: storyName(doc, story),
+    help: `double-click to ${isEmpty(doc, story) ? 'write here' : 'edit'}`,
+    y,
+  })
   return {
     marks: stories.slice(0, doc.childCount).flatMap((story) => marksFor(page, story, layout, doc, height, scale)),
     outlines: isInvisible.map(boxOf),
     conditional: isConditional.map(boxOf),
     // Pages of existing PDFs have no header or footer.
-    edges: view.pdf
-      ? []
-      : [
-          { name: 'header', label: label('header'), y: view.top },
-          { name: 'footer', label: label('footer'), y: view.bottom },
-        ],
+    edges: view.pdf ? [] : [edgeOf(headerOn(doc, page), view.top), edgeOf(footerOn(doc, page), view.bottom)],
+    note: layout.isExtra(page) ? EXTRA_PAGE : undefined,
   }
 }
 
