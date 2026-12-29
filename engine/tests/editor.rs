@@ -685,6 +685,44 @@ fn has_a_header_of_its_own_on_the_first_page() {
 }
 
 #[test]
+fn shows_a_header_that_no_page_has_yet_on_an_extra_page() {
+    let mut t = simple(json!([paragraph("a")]));
+    let field = |name: &str| json!({ "field": name });
+    t["header"] =
+        json!([{ "type": "paragraph", "content": [field("page-number"), { "text": " of " }, field("page-count")] }]);
+    t["firstPage"] = json!({ "header": [paragraph("first")], "footer": [] });
+    let (mut engine, pages) = open(&t);
+    assert_eq!(pages, 1);
+    let header = |engine: &mut Engine, p: usize| {
+        let lines = page(engine, p)["layers"][0]["text"].as_array().unwrap().clone();
+        assert_eq!(lines.len(), 1);
+        (lines[0]["story"].as_u64().unwrap(), line(engine, p, &lines[0])["runs"].clone())
+    };
+    let first = header(&mut engine, 0);
+    assert_eq!(engine.editor_extra_pages(1).unwrap(), 2);
+    assert_eq!(engine.editor_sizes().unwrap()[0].2, 2);
+    assert_eq!(header(&mut engine, 0), first);
+    // It has the numbers that it would have if the text went on there, but no text.
+    let (story, second) = header(&mut engine, 1);
+    assert_eq!(story, 1);
+    assert_eq!(page(&mut engine, 1)["layers"][1]["text"], json!([]));
+    assert!(engine.editor_caret(Story::Header, 1, START).unwrap().is_some());
+    assert_eq!(engine.editor_hit(Story::Body, 1, 100.0, 300.0, None).unwrap(), None);
+    assert_eq!(engine.editor_step(Story::Body, 0, START, Step::Down, None).unwrap(), None);
+    // The text can also go on there, and then the extra page is the one after it.
+    let more = json!([{ "type": "page-break" }, paragraph("b")]).to_string();
+    assert_eq!(engine.editor_splice(Story::Body, 1, 0, &more).unwrap(), 3);
+    assert_eq!(numbers(&page(&mut engine, 1), 1, "text", "paragraph"), [(0, 1)]);
+    assert_ne!(header(&mut engine, 1).1, second, "of 3");
+    assert_eq!(engine.editor_extra_pages(0).unwrap(), 2);
+    assert_eq!(header(&mut engine, 1).1, second);
+    assert_eq!(engine.editor_page(2, false).unwrap(), "null");
+    // Nothing of this is left for the next document.
+    engine.editor_extra_pages(2).unwrap();
+    assert_eq!(engine.editor_open(&t.to_string(), false).unwrap(), 1);
+}
+
+#[test]
 fn finds_the_block_that_an_object_belongs_to() {
     let image = json!({ "type": "image", "source": "images/a.png", "width": 50, "height": 30, "placement": { "wrap": "square", "x": 0, "y": 10, "origin": "text" } });
     let (mut engine, _) =

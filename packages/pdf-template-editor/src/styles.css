@@ -15,6 +15,8 @@
   --pte-chosen-ground: #e3ecfd;
   --pte-chosen-line: #5f8aeb;
   --pte-hover: #edf0f4;
+  /* Behind the tools for headers and footers. */
+  --pte-story-ground: #f1f5fe;
 
   container: pte / inline-size;
   position: relative;
@@ -135,8 +137,12 @@
   align-items: center;
 }
 
+.pte-places .pte-button {
+  padding: 0 5px;
+}
+
 /* It's as wide as a finger needs. */
-.pte-narrow {
+.pte-button.pte-narrow {
   min-width: 24px;
   padding: 0;
 }
@@ -197,8 +203,7 @@
 .pte-data,
 .pte-page-tools,
 .pte-context,
-.pte-places,
-.pte-place-tools {
+.pte-places {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -209,6 +214,23 @@
   padding: 0 4px;
   border-radius: 8px;
   background: #f3f0fb;
+}
+
+/* It has the colour of the names at the edges of headers and footers. */
+.pte-story-tools {
+  gap: 4px;
+  background: var(--pte-story-ground);
+}
+
+.pte-distance,
+.pte-distance label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pte-distance .pte-value {
+  width: 76px;
 }
 
 /* A warning that something is missing which some people need. */
@@ -230,7 +252,7 @@
 .pte-separator {
   width: 1px;
   height: 18px;
-  margin: 0 6px;
+  margin: 0 5px;
   background: var(--pte-line);
 }
 
@@ -260,32 +282,47 @@ textarea.pte-text-input {
   background: var(--pte-hover);
 }
 
-.pte-tools :is(.pte-places, .pte-switch) {
-  margin-left: auto;
-}
-
-/* It stays in sight when the other tools need more room. */
-.pte-tools .pte-switch {
+/* What is at the end of a row stays in sight when the other tools need more room. The shadows cover those that are below. */
+.pte-view,
+.pte-close {
+  --pte-behind: var(--pte-surface);
   position: sticky;
   right: 0;
-  box-shadow: 0 0 0 6px var(--pte-surface);
+  margin-left: auto;
+  box-shadow:
+    0 0 0 6px var(--pte-behind),
+    6px 0 0 6px var(--pte-behind);
 }
 
-.pte-tools .pte-places + .pte-switch {
-  margin-left: 8px;
+.pte-close {
+  --pte-behind: var(--pte-story-ground);
+}
+
+.pte-close:not(:hover) {
+  background: var(--pte-behind);
 }
 
 /*
  * What is left out if the tools of a row need more room than there is, one after the other (see ToolRow.tsx). First the words
- * next to icons that everybody knows and the room for long names, then the other words, then what can't be used at the
- * moment, and in the end all words that have an icon.
+ * next to icons that everybody knows and the room for long names, then those next to other icons that are clear enough, then
+ * more words, then what can't be used at the moment, then long names that have a shorter one, and in the end all words that
+ * have an icon.
  */
 .pte-tools[data-without~='known'] .pte-known,
+.pte-tools[data-without~='clear'] .pte-clear,
 .pte-tools[data-without~='words'] :is(.pte-insert, .pte-data) .pte-text:not(.pte-needed),
 .pte-tools[data-without~='unusable'] .pte-insert .pte-button:disabled,
-.pte-tools[data-without~='places'] .pte-places .pte-text,
+.pte-tools[data-without~='long'] .pte-long,
+.pte-tools:not([data-without~='long']) .pte-short,
 .pte-tools[data-without~='all'] .pte-text {
   display: none;
+}
+
+/* This doesn't depend on the other tools, so that these stay where they are when somebody clicks on them. */
+@container pte (max-width: 860px) {
+  .pte-place-name {
+    display: none;
+  }
 }
 
 .pte-tools[data-without~='known'] .pte-style {
@@ -905,23 +942,63 @@ textarea.pte-text-input {
   color: var(--pte-accent);
 }
 
+/* While somebody edits the text, only the one under the mouse. */
 .pte-scroller[data-editing='header'] .pte-edge-header,
-.pte-scroller[data-editing='footer'] .pte-edge-footer {
+.pte-scroller[data-editing='footer'] .pte-edge-footer,
+.pte-page[data-near='header'] .pte-edge-header,
+.pte-page[data-near='footer'] .pte-edge-footer {
   display: block;
 }
 
+.pte-scroller[data-editing='body'] .pte-edge {
+  border-color: var(--pte-chosen-line);
+}
+
+/* It lies over the text that isn't edited at the moment, so that it's never in the way. */
 .pte-edge-name {
   position: absolute;
   left: 12px;
   padding: 1px 8px;
-  border-radius: 0 0 5px 5px;
   color: var(--pte-chosen);
   background: var(--pte-chosen-ground);
+  white-space: nowrap;
+  pointer-events: auto;
 }
 
-.pte-edge-footer .pte-edge-name {
+.pte-scroller:not([data-editing='body']) .pte-edge-header .pte-edge-name,
+.pte-scroller[data-editing='body'] .pte-edge-footer .pte-edge-name {
+  top: 0;
+  border-radius: 0 0 5px 5px;
+}
+
+.pte-scroller:not([data-editing='body']) .pte-edge-footer .pte-edge-name,
+.pte-scroller[data-editing='body'] .pte-edge-header .pte-edge-name {
   bottom: 1px;
   border-radius: 5px 5px 0 0;
+}
+
+.pte-scroller[data-editing='body'] .pte-edge-name {
+  cursor: pointer;
+}
+
+.pte-edge-help {
+  display: none;
+}
+
+.pte-scroller[data-editing='body'] .pte-edge-help {
+  display: inline;
+}
+
+/* Why there's an empty page. It stays in the window, but away from the header and footer. */
+.pte-note {
+  position: sticky;
+  top: 45%;
+  width: min(340px, 80%);
+  margin: 40% auto;
+  color: var(--pte-muted);
+  font-size: 13px;
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* Panel */

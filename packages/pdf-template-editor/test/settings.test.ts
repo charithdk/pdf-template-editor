@@ -182,6 +182,22 @@ test('the cursor stays in the header that is being edited', () => {
   expect([0, 1, 4].map((story) => show(typed, story))).toEqual([['ab'], [''], ['x|']])
 })
 
+test('takes headers away', () => {
+  const state = openDocument({ ...blankDocument(), header: [paragraph('ab'), paragraph('cd')], footer: [paragraph('ef')] })
+  const without = run(state, pageSetup.clearStory(HEADER))
+  expect(documentOf(without).header).toEqual([])
+  expect(documentOf(without).footer).toEqual([paragraph('ef')])
+  expect(pageSetup.clearStory(HEADER)(without)).toBe(false)
+  // Somebody who is in the header can go on writing there.
+  const goToHeader: Command = ({ tr, doc }, dispatch) => {
+    dispatch?.(tr.setSelection(cursorAt(doc, storyStart(doc, HEADER) + 5)).setMeta('cursor', {}))
+    return true
+  }
+  const empty = run(state, goToHeader, pageSetup.clearStory(HEADER))
+  expect(show(empty, 0)).toEqual(['headerFooter: |'])
+  expect(show(run(empty, type('x')), 0)).toEqual(['headerFooter: x|'])
+})
+
 test('words that every object in JavaScript knows are names like any other', () => {
   expect(valueAt({ house: {} }, 'house.constructor')).toBeUndefined()
   expect(valueAt(withValue({}, 'constructor.name', 'Ada'), 'constructor')).toEqual({ name: 'Ada' })

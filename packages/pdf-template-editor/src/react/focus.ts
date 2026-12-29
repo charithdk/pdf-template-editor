@@ -141,12 +141,12 @@ function closeWindows(root: Element): void {
   for (const window of root.querySelectorAll<HTMLElement>('.pte-popover:popover-open')) window.hidePopover()
 }
 
-/** Goes to the tools for what is selected or for the header, or else to the first row. From there, it goes to the other row. */
+/** Goes to the tools for what is selected or for the header, or else to the first row. From there, it goes to the next row. */
 export function goToTools(root: Element): void {
   const rows = [...root.querySelectorAll('.pte-tools')]
   const current = rows.findIndex((row) => row.contains(document.activeElement))
   closeWindows(root)
-  const special = root.querySelector('.pte-context, .pte-place-tools')
+  const special = root.querySelector('.pte-context, .pte-story-tools')
   if (current < 0 && special) focus(toolsIn(special).find(isUsable))
   else focus(toolsIn(rows[(current + 1) % rows.length]!).find(isStop))
 }

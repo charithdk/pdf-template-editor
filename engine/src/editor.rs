@@ -49,6 +49,8 @@ pub struct Editor {
     furniture: [Vec<Block>; 4],
     /// The text of each page.
     pages: Vec<Page>,
+    /// How many of them only exist on the screen. They come last and are empty.
+    extra: usize,
     /// The pages on which each paragraph of the body appears, and the text box that it's in.
     places: Vec<(Vec<usize>, Option<usize>)>,
     rooms: Rooms,
@@ -324,6 +326,7 @@ impl Engine {
             body,
             furniture,
             pages: Vec::new(),
+            extra: 0,
             places: Vec::new(),
             rooms: Rooms::default(),
             known_rooms: BTreeMap::new(),
@@ -365,6 +368,19 @@ impl Engine {
             editor.body.splice(at..at + delete, shaped);
         }
         editor.paginate(&mut shaper);
+        Ok(editor.pages.len())
+    }
+
+    /// Sets how many empty pages there are after those of the document, and returns the number of all pages. They show
+    /// headers and footers that no other page has as long as the text is this short.
+    pub fn editor_extra_pages(&mut self, count: usize) -> Result<usize> {
+        let editor = self.editor.as_mut().ok_or_else(not_open)?;
+        let own = editor.pages.len() - editor.extra;
+        if count != editor.extra && furniture(&editor.template, &editor.furniture).has_numbers() {
+            editor.placed.clear();
+        }
+        editor.extra = count;
+        editor.pages.resize_with(own + count, Page::default);
         Ok(editor.pages.len())
     }
 
@@ -797,6 +813,7 @@ impl Editor {
             known.entry(key).or_insert_with(|| furniture.rooms(shaper, count)).clone()
         });
         add_page_numbers(shaper, &mut pages);
+        pages.resize_with(pages.len() + self.extra, Page::default);
         if pages.len() != self.pages.len() && has_numbers {
             self.placed.clear();
         }

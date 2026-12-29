@@ -13,7 +13,7 @@ import { canMakeInput, canMakeList } from './new-inputs.js'
 import { currentObject, wrapOf, type Wrap } from './objects.js'
 import type { Zoom } from './pages.js'
 import { sharedFormat, type SharedFormat } from './paragraphs.js'
-import { canHaveFields, hasFirstPage, storyAt, type Story } from './places.js'
+import { canHaveFields, hasFirstPage, hasOwnPages, storyAt, type Story } from './places.js'
 import { repeatTargets, type RepeatTarget } from './repeating.js'
 import { isBarcode, isField, isSame, type Settings } from './schema.js'
 import { currentPdfPage, settingsOf } from './select.js'
@@ -72,7 +72,10 @@ export interface FieldInfo {
 /** What the toolbar and the panel show about the text. */
 export interface TextSnapshot {
   settings: Settings
+  /** Whether the first page has a header and footer of its own. */
   hasFirstPage: boolean
+  /** Whether there are pages that can have a header and footer. */
+  hasOwnPages: boolean
   story: Story
   /** What all of the selected text has in common. */
   look: Partial<TextLook>
@@ -105,6 +108,8 @@ export interface Snapshot extends TextSnapshot {
   page: number
   /** Whether that page comes from a PDF. Those have no header or footer. */
   isPdfPage: boolean
+  /** The part of the page that there are tools for. It's the one with the cursor, but only changes when no mouse button is held down. */
+  toolsFor: Story
   pageCount: number
   /** 1 is 100%. */
   zoom: number
@@ -125,6 +130,7 @@ export function describeText(state: EditorState): TextSnapshot {
   return {
     settings: settingsOf(state),
     hasFirstPage: hasFirstPage(doc),
+    hasOwnPages: hasOwnPages(doc),
     story: storyAt(selection.$head),
     look: sharedLook(state),
     format: sharedFormat(state),

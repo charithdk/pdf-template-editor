@@ -180,7 +180,10 @@ function inSections({ node, sections }: Block): TemplateBlock {
 
 /** The pages of the document that is being edited, as the engine lays them out. */
 export class Layout {
+  /** The number of all pages, with the extra ones. */
   pageCount = 0
+  /** How many empty pages there are after those of the document. They only exist on the screen. */
+  extraPages = 0
   readonly #engine: Engine
   #doc: Node
   #showNames: boolean
@@ -218,6 +221,21 @@ export class Layout {
     this.#doc = doc
     this.#showNames = showNames
     this.#version++
+    const { extraPages } = this
+    this.extraPages = 0
+    this.setExtraPages(extraPages)
+  }
+
+  /** Sets how many empty pages there are at the end. They show headers and footers that no other page has. */
+  setExtraPages(count: number): void {
+    if (count === this.extraPages) return
+    this.pageCount = this.#engine.json('editor_extra_pages', count)
+    this.extraPages = count
+    this.#version++
+  }
+
+  isExtra(page: number): boolean {
+    return page >= this.pageCount - this.extraPages
   }
 
   /** Sends only the blocks that differ. Nodes that didn't change are still the same objects. */

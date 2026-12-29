@@ -1,9 +1,10 @@
 import type { Command } from 'prosemirror-state'
 import type { PageSetup } from '../types.js'
-import { BODY, FIRST_HEADER, hasFirstPage, storyAt, storyStart } from './places.js'
+import { BODY, FIRST_HEADER, hasFirstPage, storyAt, storyNode, storyStart, type Story } from './places.js'
 import { schema } from './schema.js'
 import { cursorAt } from './select.js'
 import { changeSettings } from './styles.js'
+import { needLine } from './typing.js'
 
 /** The least room for text between the margins, in points. The engine refuses anything smaller. */
 const LEAST_ROOM = 36
@@ -65,6 +66,23 @@ export function setFirstPage(isDifferent: boolean): Command {
       const start = storyStart(doc, FIRST_HEADER) - 1
       if (state.selection.head > start) tr.setSelection(cursorAt(doc, storyStart(doc, BODY)))
       tr.delete(start, doc.content.size)
+    }
+    dispatch?.(tr)
+    return true
+  }
+}
+
+/** Takes everything out of a header or footer. If the cursor is there, it stays, in an empty line. */
+export function clearStory(story: Story): Command {
+  return (state, dispatch) => {
+    const { tr, doc, selection } = state
+    const { size } = storyNode(doc, story).content
+    if (size === 0) return false
+    const start = storyStart(doc, story)
+    tr.delete(start, start + size)
+    if (storyAt(selection.$head) === story) {
+      needLine(tr, story)
+      tr.setSelection(cursorAt(tr.doc, start))
     }
     dispatch?.(tr)
     return true

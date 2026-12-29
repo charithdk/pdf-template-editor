@@ -185,6 +185,12 @@ pub unsafe extern "C" fn editor_splice(
     call(|engine| Ok(json(&engine.editor_splice(story.into(), at, delete, &blocks)?)))
 }
 
+/// Sets how many empty pages there are after those of the document, and returns the number of all pages.
+#[unsafe(no_mangle)]
+pub extern "C" fn editor_extra_pages(count: usize) -> *mut u8 {
+    call(|engine| Ok(json(&engine.editor_extra_pages(count)?)))
+}
+
 /// Says which family has the letters that a font from a PDF doesn't have, for all of them. This only counts for blocks
 /// that come later.
 #[unsafe(no_mangle)]

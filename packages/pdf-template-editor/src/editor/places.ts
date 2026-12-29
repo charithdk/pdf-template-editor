@@ -36,8 +36,23 @@ export function footerOn(doc: Node, page: number): Story {
   return page === 0 && hasFirstPage(doc) ? FIRST_FOOTER : FOOTER
 }
 
+/** Tells headers from footers. */
+export function isHeader(story: Story): boolean {
+  return story === HEADER || story === FIRST_HEADER
+}
+
 export function storyNode(doc: Node, story: Story): Node {
   return doc.child(stories.indexOf(story))
+}
+
+/** Whether there's nothing in a story but empty lines. */
+export function isEmpty(doc: Node, story: Story): boolean {
+  return storyNode(doc, story).children.every((node) => node.isTextblock && node.content.size === 0)
+}
+
+/** Whether there are pages that can have a header and footer. Those of existing PDFs only have what is on them. */
+export function hasOwnPages(doc: Node): boolean {
+  return blocksOf(storyNode(doc, BODY)).some(({ node }) => node.type.name !== 'pdf_page')
 }
 
 /** Where the content of a story starts in the document. */

@@ -4,12 +4,13 @@ import { describeCondition } from './conditions.js'
 import { dragColumn, dragHandle, dragObject, dragText, type Drag } from './drags.js'
 import type { Editor } from './editor.js'
 import type { Handle } from './geometry.js'
+import type { Edge } from './hints.js'
 import { whenOf } from './inputs.js'
 import { isMac } from './keys.js'
 import { currentObject, editShape } from './objects.js'
 import type { Point } from './pages.js'
 import { boxOf } from './placing.js'
-import { BODY, HEADER, FIRST_HEADER } from './places.js'
+import { BODY, footerOn, headerOn, isHeader } from './places.js'
 import { isBarcode, isField, marks } from './schema.js'
 import { settingsOf } from './select.js'
 import { linkOfPart, targetAt, type Target } from './targets.js'
@@ -52,6 +53,7 @@ export function listenToMouse(editor: Editor): () => void {
   }
 
   const stop = () => {
+    editor.setPressed(false)
     if (!drag) return
     window.cancelAnimationFrame(drag.frame)
     drag = undefined
@@ -66,6 +68,13 @@ export function listenToMouse(editor: Editor): () => void {
     event.preventDefault()
     stop()
     if (markAt(event)) return
+    const edge = edgeAt(event)
+    if (edge) {
+      const { page } = editor.pointAt(event)
+      const storyOn = edge === 'header' ? headerOn : footerOn
+      return editor.enter(storyOn(editor.state.doc, page), page)
+    }
+    editor.setPressed(true)
     const clicks = ((event.detail - 1) % 3) + 1
     const { handle } = (event.target as HTMLElement).dataset
     if (handle) {
@@ -82,7 +91,10 @@ export function listenToMouse(editor: Editor): () => void {
       const story = target.kind === 'story' ? target.story : editor.storyOn(point.page)
       if (editor.story === BODY && clicks !== 2) target = { kind: 'text' }
       else {
-        editor.enter(story, point.page)
+        const { scrollTop } = scroller
+        editor.enter(story, point.page, point)
+        // A page that was only there for its header can be gone now, and then the others may have moved.
+        if (scroller.scrollTop !== scrollTop || point.page >= editor.layout.pageCount) return
         target = targetAt(editor, point)
       }
     }
@@ -99,8 +111,8 @@ export function listenToMouse(editor: Editor): () => void {
   }
 
   const move = (event: MouseEvent) => {
-    if (!drag) return
     if (event.buttons === 0) return stop()
+    if (!drag) return
     drag.last = event
     const { start, current } = drag
     const distance = Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY)
@@ -139,7 +151,7 @@ export function listenToMouse(editor: Editor): () => void {
 
   /** Shows what a click would do. */
   const hover = (event: MouseEvent) => {
-    if (drag || (event.target as HTMLElement).dataset.handle || markAt(event)) return
+    if (drag || (event.target as HTMLElement).dataset.handle || markAt(event) || edgeAt(event)) return
     const point = editor.pointAt(event)
     const target = targetAt(editor, point)
     const { kind } = target
@@ -147,11 +159,10 @@ export function listenToMouse(editor: Editor): () => void {
     const { inputs } = settingsOf(editor.state)
     const only = (when: Condition | null) => (when ? `Shown only if ${describeCondition(when, inputs)}` : '')
     sheet.style.cursor = link && (event.ctrlKey || event.metaKey) ? 'pointer' : cursors[kind]
+    const isNear = kind === 'story' && editor.story === BODY
+    pages.setNear(isNear ? { page: point.page, edge: isHeader(target.story) ? 'header' : 'footer' } : undefined)
     let title = ''
-    if (kind === 'story' && editor.story === BODY) {
-      const isHeader = target.story === HEADER || target.story === FIRST_HEADER
-      title = `Double-click to edit the ${isHeader ? 'header' : 'footer'}`
-    } else if (kind === 'object') {
+    if (kind === 'object') {
       const node = editor.state.doc.nodeAt(target.pos)
       title = boxOf(editor, target.pos, [point.page])?.drawing?.problem ?? only(node && whenOf(node))
     } else {
@@ -161,6 +172,8 @@ export function listenToMouse(editor: Editor): () => void {
     }
     if (sheet.title !== title) sheet.title = title
   }
+
+  const leave = () => pages.setNear(undefined)
 
   const zoom = (event: WheelEvent) => {
     // Pinching on a trackpad arrives as this too.
@@ -194,6 +207,7 @@ export function listenToMouse(editor: Editor): () => void {
     // Beside the page, a click does the same as at its edge.
     [scroller, 'mousedown', press],
     [sheet, 'mousemove', hover],
+    [sheet, 'mouseleave', leave],
     [sheet, 'click', click],
     [sheet, 'dblclick', doubleClick],
     [scroller, 'wheel', zoom],
@@ -221,6 +235,11 @@ function mayBeOnScrollbar(scroller: HTMLElement, { clientX, clientY }: MouseEven
 /** What the mark under the mouse is about, if there's one. */
 function markAt({ target }: MouseEvent): HTMLElement | null {
   return (target as Element).closest<HTMLElement>('[data-mark]')
+}
+
+/** Whether the mouse is on the words at the edge of a header or footer. They lie over the text. */
+function edgeAt({ target }: MouseEvent): Edge['name'] | undefined {
+  return (target as Element).closest<HTMLElement>('[data-edge]')?.dataset.edge as Edge['name'] | undefined
 }
 
 /** The text under the mouse, or whatever stands in its line. */
