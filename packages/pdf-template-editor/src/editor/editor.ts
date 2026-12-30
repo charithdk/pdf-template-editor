@@ -236,8 +236,9 @@ export class Editor {
       handleDOMEvents: {
         focus: () => {
           this.#showFocus(true)
-          // While people were in another text field, browsers have forgotten where the cursor is here.
-          this.#view.focus()
+          // While people were in another text field, browsers have forgotten where the cursor is here. If the editor
+          // itself asks for the focus, it tells them afterwards: WebKit scrolls to a cursor that is there before.
+          if (!this.#isFocusing) this.#view.focus()
         },
         blur: () => this.#showFocus(false),
       },
