@@ -15,7 +15,7 @@ const svg = (content: string) => bytes(`<svg xmlns="http://www.w3.org/2000/svg" 
 /** A document with nothing but a line of text and an image, which is a file of the template or comes from the data. */
 const withImage = (image: { source: string } | { variable: string }): TemplateDocument => ({
   format: 'pdf-template',
-  version: 5,
+  version: 6,
   language: 'en',
   styles: { normal: { name: 'Normal', font: 'Carlito', size: 11, color: '#000000', lineSpacing: 1.2 } },
   inputs: [{ name: 'chart', type: 'image' }],

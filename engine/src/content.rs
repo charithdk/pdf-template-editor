@@ -81,9 +81,20 @@ pub struct Paragraph {
     pub line_height: Option<f32>,
     pub original: Option<Rc<Original>>,
     pub indent: Indent,
+    pub stops: Stops,
     /// How text looks where nothing else is said. Decides the height of an empty paragraph.
     pub look: Look,
     pub runs: Vec<Run>,
+}
+
+/// Where the text after a tab goes.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Stops {
+    /// To the next one of many places that are equally far from each other.
+    #[default]
+    Even,
+    /// To the middle of the line after the first tab, and to its end after the second one, as in Word's headers.
+    MiddleAndEnd,
 }
 
 /// What matters about a paragraph when it's placed on a page.
@@ -122,6 +133,7 @@ pub struct Run {
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum RunContent {
+    /// Tabs in it are characters, too.
     Text(String),
     Value(Filled),
     PageNumber,
@@ -368,6 +380,17 @@ impl<'a> Filler<'a> {
     pub fn blocks(&self, blocks: &'a [template::Block], path: &str) -> Vec<Block> {
         let mut filled = Vec::with_capacity(blocks.len());
         self.fill(&mut filled, blocks, path, &Scope::default());
+        filled
+    }
+
+    /// The same for a header or footer.
+    pub fn furniture(&self, blocks: &'a [template::Block], path: &str) -> Vec<Block> {
+        let mut filled = self.blocks(blocks, path);
+        for block in &mut filled {
+            if let Block::Paragraph(paragraph) = block {
+                paragraph.stops = Stops::MiddleAndEnd;
+            }
+        }
         filled
     }
 
@@ -884,6 +907,7 @@ impl<'a> Filler<'a> {
             line_height: p.line_height,
             original: p.original.clone().filter(|_| p.line_height.is_some()).map(Rc::new),
             indent: p.indent.or(style.map(|s| s.indent)).unwrap_or_default(),
+            stops: Stops::default(),
             look: look_of(style),
             runs,
         }
@@ -896,10 +920,12 @@ impl<'a> Filler<'a> {
 
     fn runs(&self, p: &template::Paragraph, shown: &[&template::Inline], scope: &Scope<'a>) -> Vec<Run> {
         let look = look_of(self.style_of(p));
-        shown.iter().map(|run| self.run(run, &look, scope)).collect()
+        // Lines of existing PDFs have none.
+        let has_tabs = self.template.has_tabs() && p.line_height.is_none();
+        shown.iter().map(|run| self.run(run, &look, has_tabs, scope)).collect()
     }
 
-    fn run(&self, run: &template::Inline, base: &Look, scope: &Scope<'a>) -> Run {
+    fn run(&self, run: &template::Inline, base: &Look, has_tabs: bool, scope: &Scope<'a>) -> Run {
         let look = Look {
             font: run.font.as_deref().map_or_else(|| base.font.clone(), Rc::from),
             size: run.size.unwrap_or(base.size),
@@ -927,7 +953,11 @@ impl<'a> Filler<'a> {
         } else if let Some(field) = &run.form_field {
             RunContent::Picture(Rc::new(self.form_field(field, &look, scope)))
         } else {
-            RunContent::Text(printable(run.text.as_deref().unwrap_or_default()))
+            let text = run.text.as_deref().unwrap_or_default();
+            RunContent::Text(match has_tabs && text.contains('\t') {
+                true => text.split('\t').map(printable).collect::<Vec<_>>().join("\t"),
+                false => printable(text),
+            })
         };
         Run { look, content }
     }

@@ -159,7 +159,8 @@ impl TextBlock {
     pub fn step_word(&self, cursor: Cursor, right: bool) -> Option<Cursor> {
         let mut words = Vec::new();
         for run in self.layout.lines().flat_map(|line| line.runs()) {
-            let starts = run.clusters().filter(|cluster| cluster.is_word_boundary()).map(|c| c.text_range().start);
+            let clusters = run.clusters().filter(|cluster| !self.is_tab(cluster.style().brush.chip));
+            let starts = clusters.filter(|cluster| cluster.is_word_boundary()).map(|c| c.text_range().start);
             words.extend(starts.filter(|start| !self.text[*start..].starts_with(char::is_whitespace)));
         }
         let byte = if right != self.is_rtl() {
@@ -173,9 +174,11 @@ impl TextBlock {
     }
 
     /// What is at a horizontal position of a line: 0 for a letter, or the number of a variable, page number or picture as
-    /// [`Brush::chip`](super::text::Brush::chip).
+    /// [`Brush::chip`](super::text::Brush::chip). There's nothing where a tab leaves a gap.
     pub fn chip_at(&self, line: usize, x: f32) -> Option<u16> {
-        self.letters(line).iter().find(|letter| x >= letter.left && x < letter.right).map(|letter| letter.chip)
+        let letters = self.letters(line);
+        let chip = letters.iter().find(|letter| x >= letter.left && x < letter.right).map(|letter| letter.chip);
+        chip.filter(|chip| !self.is_tab(*chip))
     }
 
     /// Where the letters of a line stand.

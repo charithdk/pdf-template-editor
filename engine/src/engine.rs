@@ -404,11 +404,12 @@ impl Filled {
         let template = filler.template;
         Filled {
             details: filler.details(),
-            header: filler.blocks(&template.header, "header"),
+            header: filler.furniture(&template.header, "header"),
             body: filler.blocks(&template.body, "body"),
-            footer: filler.blocks(&template.footer, "footer"),
+            footer: filler.furniture(&template.footer, "footer"),
             first: template.first_page.as_ref().map(|first| {
-                (filler.blocks(&first.header, "firstPage.header"), filler.blocks(&first.footer, "firstPage.footer"))
+                let header = filler.furniture(&first.header, "firstPage.header");
+                (header, filler.furniture(&first.footer, "firstPage.footer"))
             }),
             images,
         }

@@ -18,7 +18,7 @@
     "sha256": "90c6e1b063418a753fd63688a9ce1f4effce33a720c077a04a31758772b3fe89"
   },
   "letter": {
-    "sha256": "15f35f14570f823a6f122c2766fd5e5e1cc3ba0684a80f6376fc09dce4cb2c38"
+    "sha256": "f9bb1ad1d6296cd7d3e35de8e571662761e8d2ed0e3ca4f3daa1e9c4feb52980"
   },
   "certificate": {
     "sha256": "c294d289ca084898e6ddeec240f6c3b1d1b434f6c9fed19de37fc6d57983730d"
@@ -43,6 +43,12 @@
   },
   "form-new-member": {
     "sha256": "4230760c97daa839e37b5da9e0f08b0f0a04eb7acdb200e26f94e5d474eac09a"
+  },
+  "programme": {
+    "sha256": "50d5cc9bf663702f24c52b7b3aefd72664448f35bb0702a6cfeb9723a770afd0"
+  },
+  "programme-draft": {
+    "sha256": "efe66b70aa04f0838aa618c98a6f0c9479a2f5f07051643559ba61359442695c"
   },
   "manual": {
     "sha256": "82a94041a7bde18e0e91b9c4a3f5f2ef81040c55af68b4ba29294b543385f000"
@@ -105,10 +111,10 @@
     "sha256": "0b1cab694f5c0368eef0fa21a44dfcb2cc961147638ebfc0612216fdc95d15fa"
   },
   "letter-a3a-ua1": {
-    "sha256": "c5d053428ca095acafee07d841cb2ab954d441fbfdc07e11b40d889ae4cfd6d2"
+    "sha256": "bc50907441ecdf320a8a0b8f5a8f7b5e37bd7a282dffeda4ed0c9bc27b5ae40d"
   },
   "letter-a4-ua2": {
-    "sha256": "0dbf7324478e66b9a3187bdea81af0799f5fa232dbdcdb0cb9f709eed60e13f5"
+    "sha256": "ea8b1c517d1490373207c104475a9344924bce1b59c15fa8514e65a3a7b2da35"
   },
   "certificate-a3a-ua1": {
     "sha256": "272daa6a0a3d89a29ee2794ffbdd4cdb3e553ae9658593816e77bf94097de166"
@@ -149,6 +155,12 @@
   "form-a4f-ua2": {
     "sha256": "8d9939d1177197a3824cd860e778e304a7ee0e9bd3801a4252f9c4d80ccbc481"
   },
+  "programme-a3a-ua1": {
+    "sha256": "48f04d33fd426695364800c5dd14bf28a582fa98641d4390bfab85e6b3ba11a1"
+  },
+  "programme-a4-ua2": {
+    "sha256": "4d4976a6399f33450b4293834cacd8c342e3cdcfe1f612df58807d9ff26d6bf7"
+  },
   "manual-a3a-ua1": {
     "sha256": "f9b61132b6d551dd6ea64e3ec70ee368c5275f602ef24eef012e0db6d5f2f1a2"
   },
@@ -177,7 +189,7 @@
     "sha256": "8bdc39f1836193bd51972f41dc89be6298309bc106decc513f892ab007d98fae"
   },
   "invoice-from-pdf-2.0": {
-    "sha256": "7abfde1fc8f4c1df24d8f12e5ad1090f66e97a69ccc7cef5d1739582cddfb19d"
+    "sha256": "5aca3004509c0af9c0837195c93d8cfc488319b99e878cfc2c861e32d0201bf5"
   },
   "invoice-from-pdf-a3a": {
     "error": {
@@ -545,7 +557,7 @@
     "sha256": "0b55edbcaff8e25466456c37d5408650d927a681d04f9bf7b5de47ea256e14f5"
   },
   "locked-ua2": {
-    "sha256": "2103050cbcebf1675934d1e19d882032dc822537331dd53623e51961fb5b5d70"
+    "sha256": "57adb5e9856df08f044f0be51934d9fa409de7fbc1d1acbc61b666ab157ea626"
   },
   "locked-with-template": {
     "sha256": "eac30d0a13c473fa618a63343d25c7269ff5e089f3ab58a323d7396967b83e15"

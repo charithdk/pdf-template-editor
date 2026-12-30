@@ -1,6 +1,6 @@
 {
   "format": "pdf-template",
-  "version": 4,
+  "version": 6,
   "title": "Offer",
   "language": "en-IE",
   "page": { "width": 595.28, "height": 841.89, "margins": { "top": 80, "right": 64, "bottom": 72, "left": 64 }, "headerDistance": 36, "footerDistance": 32 },
@@ -88,18 +88,12 @@
   },
   "header": [
     {
-      "type": "table",
-      "columns": [2, 1],
-      "cellPadding": { "x": 0, "y": 0 },
-      "rows": [
-        {
-          "cells": [
-            {
-              "content": [{ "type": "paragraph", "style": "headerFooter", "content": [{ "text": "Lantern Print Studio", "bold": true, "color": "#1F3A5F" }] }]
-            },
-            { "content": [{ "type": "paragraph", "style": "headerFooter", "align": "end", "content": [{ "variable": "date", "format": { "type": "date", "pattern": "d MMMM yyyy" } }] }] }
-          ]
-        }
+      "type": "paragraph",
+      "style": "headerFooter",
+      "content": [
+        { "text": "Lantern Print Studio", "bold": true, "color": "#1F3A5F" },
+        { "text": "\t\t" },
+        { "variable": "date", "format": { "type": "date", "pattern": "d MMMM yyyy" } }
       ]
     }
   ],

@@ -1,4 +1,5 @@
 import {
+  Fragment,
   Mark,
   Schema,
   type Attrs,
@@ -518,6 +519,9 @@ function readCell(element: HTMLElement): Attrs {
   return { ...readData(element), colspan: span('colspan'), rowspan: span('rowspan') }
 }
 
+/** Before this version of the format, tabs were only spaces. */
+const FIRST_WITH_TABS = 6
+
 /** The attributes that differ from their defaults. */
 export function given({ attrs, type }: Node): Attrs {
   const isUsual = ([name, value]: [string, unknown]) => isSame(value, type.spec.attrs?.[name]?.default)
@@ -534,12 +538,12 @@ const isObject = (value: unknown) => typeof value === 'object' && value !== null
 
 /** Makes a document for ProseMirror from a template. */
 export function toNode(template: TemplateDocument): Node {
-  const { format: _format, version: _version, header = [], body, footer = [], firstPage, ...others } = template
+  const { format: _format, version, header = [], body, footer = [], firstPage, page, ...others } = template
   const { fontSubstitutes: substitutes = {}, ...rest } = others
   const settings: Settings = {
     title: '',
     language: 'en-US',
-    page: usualPage,
+    page: { ...usualPage, ...page },
     fallbackFonts: [SYMBOLS],
     inputs: [],
     sample: {},
@@ -557,7 +561,15 @@ export function toNode(template: TemplateDocument): Node {
   if (firstPage) {
     stories.push(story('first_header', firstPage.header ?? []), story('first_footer', firstPage.footer ?? []))
   }
-  return schema.node('doc', { settings, substitutes }, stories)
+  const doc = schema.node('doc', { settings, substitutes }, stories)
+  return version < FIRST_WITH_TABS ? withoutTabs(doc) : doc
+}
+
+/** The same with spaces in the place of tabs. */
+function withoutTabs(node: Node): Node {
+  if (node.isText) return node.text!.includes('\t') ? schema.text(node.text!.replaceAll('\t', ' '), node.marks) : node
+  const children = node.children.map(withoutTabs)
+  return children.every((child, i) => child === node.child(i)) ? node : node.copy(Fragment.from(children))
 }
 
 export function blockToNode(block: Block): Node {
@@ -657,7 +669,7 @@ export function fromNode(
   const needed = Object.entries(substitutes).filter(([family]) => used.has(family))
   return {
     format: 'pdf-template',
-    version: 5,
+    version: 6,
     ...others,
     ...(Object.keys(details).length > 0 && { details }),
     ...(bookmarks !== 'headings' && { bookmarks }),

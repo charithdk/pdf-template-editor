@@ -45,9 +45,11 @@ export function storyNode(doc: Node, story: Story): Node {
   return doc.child(stories.indexOf(story))
 }
 
-/** Whether there's nothing in a story but empty lines. */
+/** Whether there's nothing in a story but empty lines. Tabs alone are nothing either. */
 export function isEmpty(doc: Node, story: Story): boolean {
-  return storyNode(doc, story).children.every((node) => node.isTextblock && node.content.size === 0)
+  return storyNode(doc, story).children.every((node) => {
+    return node.isTextblock && node.children.every(({ text }) => text !== undefined && /^\t*$/.test(text))
+  })
 }
 
 /** Whether there are pages that can have a header and footer. Those of existing PDFs only have what is on them. */

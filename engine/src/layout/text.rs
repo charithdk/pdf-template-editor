@@ -3,7 +3,8 @@
 use super::lists::Numbering;
 use super::page::Rect;
 use super::pictures::{Caption, depth, fit};
-use crate::content::{Filled, Format, Look, Paragraph, Picture, PictureKind, Run, RunContent};
+use super::tabs::{self, Tabs};
+use crate::content::{Filled, Format, Look, Paragraph, Picture, PictureKind, Run, RunContent, Stops};
 use crate::fonts::{Fonts, style, weight};
 use crate::template::{Align, ListKind, Original, OriginalLine, Position};
 use parley::layout::{BreakLines, BreakReason};
@@ -28,6 +29,10 @@ const LABEL_GAP: f32 = 4.0;
 const MIN_LINE: f32 = 36.0;
 /// How much of an exact line height is above the line that the letters stand on.
 const ABOVE_BASELINE: f32 = 0.8;
+/// Stands for pictures and tabs in the text.
+const OBJECT: char = '\u{fffc}';
+/// Signs that nobody sees. They say that text runs from left to right, or from right to left.
+const DIRECTIONS: [char; 2] = ['\u{200e}', '\u{200f}'];
 
 /// What travels with each letter through the layout.
 #[derive(Debug, Clone, Copy, Default, PartialEq)]
@@ -40,8 +45,8 @@ pub struct Brush {
     pub raise: f32,
     /// 0 for no link, otherwise one more than the position in [`TextBlock::links`].
     pub link: u16,
-    /// 0 for ordinary text, otherwise one more than the position in [`TextBlock::pieces`]. Marks variables, page numbers
-    /// and pictures.
+    /// 0 for ordinary text, otherwise one more than the position in [`TextBlock::pieces`]. Marks variables, page numbers,
+    /// pictures and tabs.
     pub chip: u16,
 }
 
@@ -67,6 +72,8 @@ pub struct TextBlock {
     label_start: Option<f32>,
     /// The lines in an existing PDF that [`Line::original`] counts.
     pub original: Option<Rc<Original>>,
+    /// `None` if there are no tabs in it.
+    pub tabs: Option<Tabs>,
     /// What it was made from, if that's still needed.
     recipe: Option<Rc<Recipe>>,
 }
@@ -145,12 +152,14 @@ impl Line {
 }
 
 /// Links positions as the editor counts them to bytes of [`TextBlock::text`]. The editor counts UTF-16 units, and a
-/// variable, page number or picture as one, whatever it shows.
+/// variable, page number, picture or tab as one, whatever it shows.
 #[derive(Clone)]
 pub struct Piece {
     pub start: usize,
     pub bytes: Range<usize>,
     pub kind: PieceKind,
+    /// The number of its run in the paragraph. Text with tabs is in several pieces.
+    pub run: usize,
     /// Where the text came from in the data.
     pub path: Option<Rc<str>>,
     pub picture: Option<Rc<ShapedPicture>>,
@@ -187,10 +196,11 @@ pub enum PieceKind {
     /// The page number or the number of pages.
     Field,
     Picture,
+    Tab,
 }
 
 impl Piece {
-    /// Variables, page numbers and pictures are one thing to the editor, whatever text they show.
+    /// Variables, page numbers, pictures and tabs are one thing to the editor, whatever text they show.
     pub fn is_atom(&self) -> bool {
         self.kind != PieceKind::Text
     }
@@ -233,13 +243,64 @@ pub struct Shaper<'a> {
 }
 
 /// A paragraph's text as one string, and what's where in it.
+#[derive(Default)]
 struct Source<'a> {
     text: String,
     /// Hyphens at which the line can't end.
     firm_hyphens: Vec<usize>,
     pieces: Vec<Piece>,
     links: Vec<Link>,
+    /// How each of the pieces looks.
     spans: Vec<(Range<usize>, &'a Look, Brush)>,
+    /// Text that stays on one line.
+    together: Vec<Range<usize>>,
+}
+
+impl<'a> Source<'a> {
+    fn add(&mut self, text: &str) {
+        // Many fonts lack the hyphen at which lines don't end, as Word writes it. It looks the same as the usual one.
+        for (i, part) in text.split('\u{2011}').enumerate() {
+            if i > 0 {
+                self.firm_hyphens.push(self.text.len());
+                self.text.push('-');
+            }
+            self.text.push_str(part);
+        }
+    }
+
+    /// Makes a piece of what has been added since the last one.
+    fn finish(&mut self, (run, look): (usize, &'a Look), kind: PieceKind, path: Option<Rc<str>>) -> &mut Piece {
+        let (start, from) =
+            self.pieces.last().map_or((0, 0), |piece| (piece.start + piece.length(&self.text), piece.bytes.end));
+        let bytes = from..self.text.len();
+        let mut brush = Brush {
+            color: look.color.0,
+            highlight: look.highlight.map(|color| color.0),
+            underline: look.underline,
+            strike: look.strike,
+            raise: look.size * raise(look.position),
+            ..Brush::default()
+        };
+        if let Some(address) = look.link.as_ref().filter(|_| !bytes.is_empty()) {
+            // A link that continues in the next run, for example because part of it is bold, stays one link.
+            match self.links.last_mut() {
+                Some(last) if last.address == *address && last.bytes.end == bytes.start => last.bytes.end = bytes.end,
+                _ => self.links.push(Link { address: address.clone(), bytes: bytes.clone() }),
+            }
+            brush.link = self.links.len() as u16;
+        }
+        let piece = Piece { start, bytes: bytes.clone(), kind, run, path, picture: None };
+        if piece.is_atom() {
+            brush.chip = (self.pieces.len() + 1).min(u16::MAX as usize) as u16;
+        }
+        self.spans.push((bytes, look, brush));
+        self.pieces.push(piece);
+        self.pieces.last_mut().expect("there is one now")
+    }
+
+    fn has_tabs(&self) -> bool {
+        self.pieces.iter().any(|piece| piece.kind == PieceKind::Tab)
+    }
 }
 
 pub fn new_id(next_id: &Cell<u32>) -> u32 {
@@ -352,8 +413,28 @@ impl Shaper<'_> {
         let inner = width - indent.start - indent.end;
         indent.first_line = indent.first_line.min(inner - least.min(inner)).max(-indent.start);
 
-        let source = self.source(paragraph, numbers, inner);
+        let mut source = self.source(paragraph, numbers, inner, None);
         let mut layout = self.build(paragraph, &source, direction);
+        let tabs = source.has_tabs().then_some(Tabs {
+            stops: paragraph.stops,
+            width,
+            inner,
+            indent: indent.start,
+            is_justified: paragraph.align == Align::Justify,
+        });
+        if tabs.is_some() {
+            // So far, the layout only shows in which direction the text runs, and how wide its parts are.
+            if source.text.contains(is_from_right) {
+                let direction = if layout.is_rtl() { BaseDirection::Rtl } else { BaseDirection::Ltr };
+                source = self.source(paragraph, numbers, inner, Some(direction));
+                layout = self.build(paragraph, &source, direction);
+            }
+            if paragraph.stops == Stops::MiddleAndEnd {
+                source.together = tabs::together(&mut layout, &source.text, inner - indent.first_line.max(0.0));
+                let direction = if layout.is_rtl() { BaseDirection::Rtl } else { BaseDirection::Ltr };
+                layout = self.build(paragraph, &source, direction);
+            }
+        }
         layout.set_text_indent(indent.first_line, IndentOptions::default());
         let left = if layout.is_rtl() { indent.end } else { indent.start };
         let mut lines: Vec<Line> = match paragraph.line_height {
@@ -363,8 +444,11 @@ impl Shaper<'_> {
                 break_exactly(&mut layout, &source, &original, left, inner, height)
             }
             None => {
-                layout.break_all_lines(Some(inner));
-                layout.lines().map(|line| line_extent(&line, 0.0, inner)).collect()
+                let break_lines = |layout: &mut Layout<Brush>, with_tabs: &[bool]| {
+                    tabs::break_lines(layout, inner, with_tabs);
+                    Some((layout.lines().map(|line| line_extent(&line, 0.0, inner)).collect(), ()))
+                };
+                tabs::settle(tabs, &mut layout, break_lines).map(|(lines, ())| lines).unwrap_or_default()
             }
         };
         if lines.is_empty() {
@@ -385,91 +469,69 @@ impl Shaper<'_> {
             label_look: label_look(paragraph),
             label_start,
             original: paragraph.original.clone(),
+            tabs,
             recipe: recipe.map(Rc::new),
         })
     }
 
-    fn source<'p>(&mut self, paragraph: &'p Paragraph, numbers: PageNumbers, width: f32) -> Source<'p> {
-        let mut text = String::new();
-        let mut firm_hyphens = Vec::new();
-        // Many fonts lack the hyphen at which lines don't end, as Word writes it. It looks the same as the usual one.
-        let mut add = |text: &mut String, new: &str| {
-            for (i, part) in new.split('\u{2011}').enumerate() {
-                if i > 0 {
-                    firm_hyphens.push(text.len());
-                    text.push('-');
-                }
-                text.push_str(part);
-            }
-        };
+    /// `direction` is that of the paragraph, as far as it's known and tabs have to follow it.
+    fn source<'p>(
+        &mut self,
+        paragraph: &'p Paragraph,
+        numbers: PageNumbers,
+        width: f32,
+        direction: Option<BaseDirection>,
+    ) -> Source<'p> {
         // Pictures stand on the line, and below that there is room for letters such as g.
         let below = paragraph.look.size * (0.3 + 0.6 * (paragraph.line_spacing - 1.0).max(0.0));
         let height = (self.max_height - below).max(1.0);
-        let mut pieces = Vec::with_capacity(paragraph.runs.len());
-        let mut links: Vec<Link> = Vec::new();
-        let mut spans: Vec<(Range<usize>, &Look, Brush)> = Vec::with_capacity(paragraph.runs.len());
-        let mut position = 0;
-        for run in &paragraph.runs {
-            let from = text.len();
-            let mut picture = None;
-            let (kind, path) = match &run.content {
-                RunContent::Text(t) => {
-                    add(&mut text, t);
-                    (PieceKind::Text, None)
+        let mut source = Source::default();
+        for (number, Run { look, content }) in paragraph.runs.iter().enumerate() {
+            let run = (number, look);
+            match content {
+                RunContent::Text(text) => {
+                    for (i, text) in text.split('\t').enumerate() {
+                        if i > 0 {
+                            source.text.push(OBJECT);
+                            // Keeps the texts on both sides apart if they run against the direction of the paragraph.
+                            // Otherwise the one after the tab could be in front of the other.
+                            source.text.extend(match direction {
+                                Some(BaseDirection::Ltr) => Some(DIRECTIONS[0]),
+                                Some(BaseDirection::Rtl) => Some(DIRECTIONS[1]),
+                                _ => None,
+                            });
+                            source.finish(run, PieceKind::Tab, None);
+                        }
+                        source.add(text);
+                        source.finish(run, PieceKind::Text, None);
+                    }
                 }
-                RunContent::Value(Filled { text: t, path, fits }) => {
-                    add(&mut text, t);
-                    (if *fits { PieceKind::Variable } else { PieceKind::Problem }, Some(path.clone()))
+                RunContent::Value(Filled { text, path, fits }) => {
+                    source.add(text);
+                    let kind = if *fits { PieceKind::Variable } else { PieceKind::Problem };
+                    source.finish(run, kind, Some(path.clone()));
                 }
                 RunContent::PageNumber => {
-                    text.push_str(&numbers.page.to_string());
-                    (PieceKind::Field, None)
+                    source.add(&numbers.page.to_string());
+                    source.finish(run, PieceKind::Field, None);
                 }
                 RunContent::PageCount => {
-                    text.push_str(&numbers.count.to_string());
-                    (PieceKind::Field, None)
+                    source.add(&numbers.count.to_string());
+                    source.finish(run, PieceKind::Field, None);
                 }
                 RunContent::Picture(original) => {
-                    text.push('\u{fffc}');
+                    source.text.push(OBJECT);
                     let Picture { ref kind, ref alt, decorative, .. } = **original;
                     let size = fit(kind, [original.width, original.height], [width, height]);
                     let caption = Caption::new(self, kind, size);
                     let depth = depth(self, kind, caption.as_ref(), size);
                     let ([width, height], kind, alt) = (size, kind.clone(), alt.clone());
-                    picture = Some(Rc::new(ShapedPicture { kind, width, height, depth, alt, decorative, caption }));
-                    (PieceKind::Picture, None)
+                    let picture = ShapedPicture { kind, width, height, depth, alt, decorative, caption };
+                    source.finish(run, PieceKind::Picture, None).picture = Some(Rc::new(picture));
                 }
-            };
-            let bytes = from..text.len();
-            let look = &run.look;
-            let mut brush = Brush {
-                color: look.color.0,
-                highlight: look.highlight.map(|color| color.0),
-                underline: look.underline,
-                strike: look.strike,
-                raise: look.size * raise(look.position),
-                ..Brush::default()
-            };
-            if let Some(address) = look.link.as_ref().filter(|_| !bytes.is_empty()) {
-                // A link that continues in the next run, for example because part of it is bold, stays one link.
-                match links.last_mut() {
-                    Some(last) if last.address == *address && last.bytes.end == bytes.start => {
-                        last.bytes.end = bytes.end
-                    }
-                    _ => links.push(Link { address: address.clone(), bytes: bytes.clone() }),
-                }
-                brush.link = links.len() as u16;
             }
-            pieces.push(Piece { start: position, bytes: bytes.clone(), kind, path, picture });
-            if kind == PieceKind::Text {
-                position += text[bytes.clone()].encode_utf16().count();
-            } else {
-                brush.chip = pieces.len().min(u16::MAX as usize) as u16;
-                position += 1;
-            }
-            spans.push((bytes, look, brush));
         }
-        Source { text, firm_hyphens, pieces, links, spans }
+        source
     }
 
     fn build(&mut self, paragraph: &Paragraph, source: &Source, direction: BaseDirection) -> Layout<Brush> {
@@ -478,18 +540,21 @@ impl Shaper<'_> {
         let known = self.fonts.families();
         let incomplete = self.incomplete(source);
         let from_right = self.words_from_right(source);
+        let is_known = |font: &str| known.iter().any(|name| name == font);
         let families = |font: &str| {
             let closest = self.substitutes.get(font).map(String::as_str);
             // The editor may still be loading a font. Until it's there, the others take its place. The fallbacks come after
             // them, because the one for signs has no letters.
-            let is_known = known.iter().any(|name| name == font);
-            let others = known.iter().filter(|name| !is_known && !self.fallback.contains(name)).map(String::as_str);
+            let is_there = is_known(font);
+            let others = known.iter().filter(|name| !is_there && !self.fallback.contains(name)).map(String::as_str);
             let fallback = self.fallback.iter().map(String::as_str).filter(|f| *f != font);
-            let names = std::iter::once(font).chain(closest).chain(others).chain(fallback);
-            FontFamily::List(Cow::Owned(names.map(|n| FontFamilyName::Named(Cow::Owned(n.to_string()))).collect()))
+            std::iter::once(font).chain(closest).chain(others).chain(fallback).map(str::to_string).collect::<Vec<_>>()
+        };
+        let list = |names: Vec<String>| {
+            FontFamily::List(names.into_iter().map(|name| FontFamilyName::Named(Cow::Owned(name))).collect())
         };
         let base = &paragraph.look;
-        let base_families = families(&base.font);
+        let base_families = list(families(&base.font));
         let mut builder = self.fonts.layout_context.ranged_builder(&mut self.fonts.context, &source.text, 1.0, false);
         builder.set_base_direction(direction);
         builder.push_default(StyleProperty::FontFamily(base_families));
@@ -500,13 +565,18 @@ impl Shaper<'_> {
         // A word that is too long for its line is broken, so nothing ever runs out of its table cell.
         builder.push_default(StyleProperty::OverflowWrap(OverflowWrap::BreakWord));
         builder.push_default(StyleProperty::Brush(Brush { color: base.color.0, ..Brush::default() }));
-        for (range, look, brush) in &source.spans {
+        for ((range, look, brush), piece) in source.spans.iter().zip(&source.pieces) {
             if range.is_empty() {
                 continue;
             }
             builder.push(StyleProperty::Brush(*brush), range.clone());
-            if look.font != base.font {
-                builder.push(StyleProperty::FontFamily(families(&look.font)), range.clone());
+            if piece.kind == PieceKind::Tab {
+                // Most fonts have nothing for it, so another one would be found, and the line under it would be higher or
+                // lower than the one under the text beside it.
+                let first = families(&look.font).into_iter().find(|name| is_known(name));
+                builder.push(StyleProperty::FontFamily(list(first.into_iter().collect())), range.clone());
+            } else if look.font != base.font {
+                builder.push(StyleProperty::FontFamily(list(families(&look.font))), range.clone());
             }
             let size = if look.position == Position::Normal { look.size } else { look.size * SMALL };
             if size != base.size {
@@ -520,21 +590,32 @@ impl Shaper<'_> {
             }
         }
         for (range, family) in incomplete.iter().chain(&from_right) {
-            builder.push(StyleProperty::FontFamily(families(family)), range.clone());
+            builder.push(StyleProperty::FontFamily(list(families(family))), range.clone());
         }
         for hyphen in &source.firm_hyphens {
             builder.push(StyleProperty::TextWrapMode(TextWrapMode::NoWrap), *hyphen..hyphen + 1);
         }
+        for range in &source.together {
+            builder.push(StyleProperty::TextWrapMode(TextWrapMode::NoWrap), range.clone());
+        }
+        // How many tabs there are since the last line break.
+        let mut before = 0;
         for (number, piece) in source.pieces.iter().enumerate() {
+            let index = piece.bytes.start;
             if let Some(picture) = &piece.picture {
                 builder.push_inline_box(InlineBox {
                     id: number as u64,
-                    index: piece.bytes.start,
+                    index,
                     width: picture.width,
                     height: picture.height,
                     baseline: Some(picture.ascent()),
                     vertical_align: VerticalAlign::BASELINE,
                 });
+            } else if piece.kind == PieceKind::Tab {
+                builder.push_inline_box(tabs::new_box(index, before));
+                before += 1;
+            } else if source.text[piece.bytes.clone()].contains('\n') {
+                before = 0;
             }
         }
         let mut layout = builder.build(&source.text);
@@ -553,9 +634,8 @@ impl Shaper<'_> {
     fn incomplete(&mut self, source: &Source) -> Vec<(Range<usize>, String)> {
         let mut out = Vec::new();
         for ((bytes, look, _), piece) in source.spans.iter().zip(&source.pieces) {
-            let Some(substitute) = self.substitutes.get(&*look.font).filter(|_| piece.picture.is_none()) else {
-                continue;
-            };
+            let has_letters = !matches!(piece.kind, PieceKind::Picture | PieceKind::Tab);
+            let Some(substitute) = self.substitutes.get(&*look.font).filter(|_| has_letters) else { continue };
             let words = self.fonts.incomplete_words(&look.font, look.bold, look.italic, &source.text[bytes.clone()]);
             if piece.is_atom() && !words.is_empty() {
                 out.push((bytes.clone(), substitute.clone()));
@@ -677,8 +757,8 @@ fn with_numbers<'a>(
 ) -> Cow<'a, [OriginalLine]> {
     let has_changed = |line: &OriginalLine| {
         let Some([page, count]) = line.numbers else { return false };
-        source.pieces.iter().zip(&paragraph.runs).any(|(piece, run)| {
-            let is_right = match run.content {
+        source.pieces.iter().any(|piece| {
+            let is_right = match paragraph.runs[piece.run].content {
                 RunContent::PageNumber => page == numbers.page,
                 RunContent::PageCount => count == numbers.count,
                 _ => true,
@@ -871,14 +951,27 @@ impl TextBlock {
             label_look: self.label_look.clone(),
             label_start: self.label_start,
             original: self.original.clone(),
+            tabs: self.tabs,
             recipe: None,
         }
+    }
+
+    /// What a letter is when the text is read out or copied. Nothing keeps the words on both sides of a line break or tab
+    /// apart but a space.
+    pub fn spoken(&self, cluster: &Cluster) -> &str {
+        if cluster.is_tab {
+            let before = self.text[..cluster.text.start].trim_end_matches(DIRECTIONS);
+            let is_after_word = before.ends_with(|letter: char| !letter.is_whitespace() && letter != OBJECT);
+            return if is_after_word { " " } else { "" };
+        }
+        if cluster.is_line_break { " " } else { &self.text[cluster.text.clone()] }
     }
 
     /// Whether there is anything for a screen reader to read out.
     pub fn is_meaningful(&self) -> bool {
         let is_decorative = |piece: &Piece| piece.picture.as_ref().is_some_and(|picture| picture.decorative);
-        self.pieces.iter().any(|piece| !piece.bytes.is_empty() && !is_decorative(piece))
+        let is_silent = |piece: &Piece| piece.kind == PieceKind::Tab || is_decorative(piece);
+        self.pieces.iter().any(|piece| !piece.bytes.is_empty() && !is_silent(piece))
     }
 
     /// The picture that a piece of the layout stands for, and not a letter.
@@ -888,6 +981,11 @@ impl TextBlock {
 
     pub fn picture(&self, brush: Brush) -> Option<&Rc<ShapedPicture>> {
         self.pieces.get(usize::from(brush.chip).checked_sub(1)?)?.picture.as_ref()
+    }
+
+    pub fn is_tab(&self, chip: u16) -> bool {
+        let number = usize::from(chip).checked_sub(1);
+        number.and_then(|number| self.pieces.get(number)).is_some_and(|piece| piece.kind == PieceKind::Tab)
     }
 
     /// Where the number or bullet of this paragraph goes, from the top left corner of its lines.
@@ -948,8 +1046,8 @@ pub struct LineGlyphs {
     text_end: usize,
 }
 
-/// The smallest piece of text that has glyphs of its own: usually a letter, sometimes a ligature. Or a picture, which has
-/// none. In text from right to left, the letters of a ligature are apart, because some programs can't turn them around
+/// The smallest piece of text that has glyphs of its own: usually a letter, sometimes a ligature. Or a picture or tab, which
+/// have none. In text from right to left, the letters of a ligature are apart, because some programs can't turn them around
 /// otherwise when they copy the text.
 #[derive(Clone)]
 pub struct Cluster {
@@ -962,9 +1060,11 @@ pub struct Cluster {
     pub glyphs: Range<usize>,
     /// Part of text that runs from right to left.
     pub is_rtl: bool,
+    /// Also for tabs.
     pub is_space: bool,
     pub is_line_break: bool,
     pub is_picture: bool,
+    pub is_tab: bool,
     /// Has no glyph, because it's a part of the ligature that belongs to the letter in front of it.
     pub is_in_ligature: bool,
     pub metrics: Metrics,
@@ -1110,6 +1210,7 @@ impl TextBlock {
                     is_space: false,
                     is_line_break: false,
                     is_picture: true,
+                    is_tab: false,
                     is_in_ligature: false,
                     metrics: Metrics::default(),
                 });
@@ -1141,7 +1242,13 @@ impl TextBlock {
                 }
                 let brush = cluster.style().brush;
                 let first = out.glyphs.len();
-                if is_in_ligature {
+                let is_tab = self.is_tab(brush.chip);
+                if is_tab {
+                    if !self.text[text.clone()].starts_with(OBJECT) {
+                        // The sign next to it, which only says in which direction the text runs.
+                        continue;
+                    }
+                } else if is_in_ligature {
                     ligature.get_or_insert(left);
                 } else {
                     let mut pen = ligature.take().unwrap_or(left);
@@ -1159,9 +1266,10 @@ impl TextBlock {
                     width: x - left,
                     glyphs: first..out.glyphs.len(),
                     is_rtl: run.is_rtl(),
-                    is_space: cluster.is_space_or_nbsp(),
+                    is_space: is_tab || cluster.is_space_or_nbsp(),
                     is_line_break: cluster.is_hard_line_break(),
                     is_picture: false,
+                    is_tab,
                     is_in_ligature,
                     metrics: metrics.at_usual_size(brush.raise),
                 });

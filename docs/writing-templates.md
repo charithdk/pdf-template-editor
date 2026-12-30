@@ -59,13 +59,21 @@ Charts can also come from the data. If your program makes them as SVG images, th
 
 ## Headers and footers
 
-What is in the header or footer is printed on every page. Double-click at the top or bottom of a page to write there, or choose "Header" or "Footer" above the pages. The text of the page turns pale then, and there is one more row of tools:
+What is in the header or footer is printed on every page. Double-click at the top or bottom of a page to write there, or choose "Header" or "Footer" above the pages. The text of the page turns pale then.
 
-- **Page number** and **Number of pages** are filled in on every page. Write "Page 2 of 5" with both of them.
+![The header of a letter while somebody writes in it. The name of the company is on the left and the date on the right. A box with the words "Write here" is in the middle.](header.png)
+
+Every line has three places for text: on the left, in the middle and on the right. The boxes with "Write here" show which of them are still free. Click on one and write, or go there with the Tab key. The buttons for the alignment move a text to another of these places.
+
+**Page numbers.** Choose "Page numbers" above the pages. The window shows how they can look, such as "Page 1 of 5", and six places for them. Click on one of these, and every page has its number there. You can leave out the first page. The same window changes the numbers later, or removes them.
+
+While you write in a header or footer, there is one more row of tools:
+
+- **Page number** and **Number of pages** are for words of your own, such as "Invoice 17, page 2". Both are filled in on every page.
 - **Different first page** gives the first page a header and footer of its own, or none. "First page" and "Other pages" lead from one to the other. If your sample data only fills one page, you see an empty one for the others.
 - **Header from top** and **Footer from bottom** say how far they are from the edge of the paper. When they get higher, the text makes room for them.
 
-Everything else works as in the text, such as inputs, images and "Show if". For a logo on the left and an address on the right, insert a table with one row, and take its lines away in the window "Layout".
+Everything else works as in the text, such as inputs, images and "Show if". For a logo beside an address with several lines, insert a table with one row, and take its lines away in the window "Layout".
 
 To go back, click into the text, press Esc or choose "Close header and footer". The arrows next to "Header" and "Footer" have commands that remove them.
 
@@ -119,6 +127,7 @@ Everything in the editor also works with the keyboard. F1 shows all shortcuts. T
 | Ctrl+F6, on a Mac ⌘F6 | Go to the next part of the editor: the tools, the text, the line below it, and the panel |
 | Alt+F10, on a Mac ⌥F10 | Go to the tools, first to those for what is selected |
 | Ctrl+Alt+5, on a Mac ⌥⌘5 | Select the next image, shape, barcode or field. Tab goes on to the one after it. |
+| Tab and Shift+Tab | In a header or footer, go to the middle and the end of the line, and back |
 | Esc | Go back to the text |
 
 The arrow keys move a selected object that has a place of its own on the page. "Size and spacing" has its position in numbers, and "Layout" the width of a column. Screen readers read the text in the lines of the page, and say what each command has changed.

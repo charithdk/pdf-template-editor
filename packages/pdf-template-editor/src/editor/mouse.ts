@@ -13,6 +13,7 @@ import { boxOf } from './placing.js'
 import { BODY, footerOn, headerOn, isHeader } from './places.js'
 import { isBarcode, isField, marks } from './schema.js'
 import { settingsOf } from './select.js'
+import { goToSlot, type Slot } from './tabs.js'
 import { linkOfPart, targetAt, type Target } from './targets.js'
 
 /** How far the mouse has to move before something is dragged, in pixels. */
@@ -34,6 +35,8 @@ export function listenToMouse(editor: Editor): () => void {
   const { sheet } = pages
   const window = sheet.ownerDocument.defaultView!
   let drag: { current: Drag; start: MouseEvent; last: MouseEvent; isMoving: boolean; frame: number } | undefined
+  /** Whether the first of several clicks was on a free place in a header. */
+  let isOnSlot = false
 
   const begin = (current: Drag | undefined, event: MouseEvent) => {
     if (!current) return
@@ -73,6 +76,14 @@ export function listenToMouse(editor: Editor): () => void {
       const { page } = editor.pointAt(event)
       const storyOn = edge === 'header' ? headerOn : footerOn
       return editor.enter(storyOn(editor.state.doc, page), page)
+    }
+    // After the first click, there's no such place any more, and nothing to select there.
+    if (event.detail > 1 && isOnSlot) return
+    const slot = slotUnder(event)
+    isOnSlot = slot !== undefined
+    if (slot !== undefined) {
+      editor.run(goToSlot(slot))
+      return editor.focus()
     }
     editor.setPressed(true)
     const clicks = ((event.detail - 1) % 3) + 1
@@ -151,7 +162,7 @@ export function listenToMouse(editor: Editor): () => void {
 
   /** Shows what a click would do. */
   const hover = (event: MouseEvent) => {
-    if (drag || (event.target as HTMLElement).dataset.handle || markAt(event) || edgeAt(event)) return
+    if (drag || (event.target as HTMLElement).dataset.handle || markAt(event) || edgeAt(event) || slotUnder(event) !== undefined) return
     const point = editor.pointAt(event)
     const target = targetAt(editor, point)
     const { kind } = target
@@ -240,6 +251,12 @@ function markAt({ target }: MouseEvent): HTMLElement | null {
 /** Whether the mouse is on the words at the edge of a header or footer. They lie over the text. */
 function edgeAt({ target }: MouseEvent): Edge['name'] | undefined {
   return (target as Element).closest<HTMLElement>('[data-edge]')?.dataset.edge as Edge['name'] | undefined
+}
+
+/** The free place on a line of a header or footer that is under the mouse. */
+function slotUnder({ target }: MouseEvent): Slot | undefined {
+  const { slot } = (target as HTMLElement).dataset
+  return slot === undefined ? undefined : (Number(slot) as Slot)
 }
 
 /** The text under the mouse, or whatever stands in its line. */

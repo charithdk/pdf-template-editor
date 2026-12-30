@@ -81,12 +81,14 @@ export function TableTools({ editor, snapshot, table }: TableToolProps): ReactEl
       )}
       <Separator />
       <Button
+        label="Heading row"
         isOn={table.hasHeading}
         title="The rows at the top are headings. They are repeated if the table goes on on the next page."
         disabled={!table.canToggleHeading}
         onClick={run(tables.toggleHeadingRow)}
       >
-        Heading row
+        <span className="pte-long">Heading row</span>
+        <span className="pte-short">Heading</span>
       </Button>
       <Button
         icon="list"

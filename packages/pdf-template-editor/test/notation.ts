@@ -143,7 +143,8 @@ export function openDocument(document: TemplateDocument): EditorState {
   const at = (mark: string) => marks[mark]! - Object.values(marks).filter((pos) => pos < marks[mark]!).length
   if ('|' in marks) tr.setSelection(TextSelection.create(tr.doc, at('|')))
   if ('[' in marks) tr.setSelection(selectBetween(tr.doc, at('['), at(']')))
-  return state.apply(tr)
+  // Without this, the cursor couldn't go to a header.
+  return state.apply(tr.setMeta('cursor', {}))
 }
 
 /** Selects the first `image`, `barcode` or shape of this kind, the first field with this name, or the first of all. */

@@ -313,7 +313,7 @@ impl Engine {
         let filler = Filler::new(&template, values(show_names));
         let first = template.first_page.clone().unwrap_or_default();
         let furniture = [&template.header, &template.footer, &first.header, &first.footer];
-        let furniture = furniture.map(|blocks| filler.blocks(blocks, ""));
+        let furniture = furniture.map(|blocks| filler.furniture(blocks, ""));
         let known = Known::default();
         let substitutes = Rc::new(template.font_substitutes.clone());
         let mut shaper = shaper(&mut self.fonts, &template, &substitutes, &self.next_id, Some(&known));
@@ -354,16 +354,17 @@ impl Engine {
             return Err(invalid(format!("There are no {delete} blocks at {at}.")));
         }
         let (template, substitutes) = (editor.template.clone(), editor.substitutes.clone());
-        let filled = Filler::new(&template, values(editor.show_names)).blocks(&blocks, "");
+        let filler = Filler::new(&template, values(editor.show_names));
         let known = Known::default();
         let mut shaper = shaper(&mut self.fonts, &template, &substitutes, &self.next_id, Some(&known));
         if let Some(furniture) = furniture {
-            furniture.splice(at..at + delete, filled);
+            furniture.splice(at..at + delete, filler.furniture(&blocks, ""));
             editor.known_rooms.clear();
             editor.placed.clear();
         } else {
             editor.body[at..at + delete].iter().for_each(|block| block.remember(&known));
             let width = template.page.text_width();
+            let filled = filler.blocks(&blocks, "");
             let shaped = filled.iter().map(|block| Shaped::new(&mut shaper, block, width, PageNumbers::NONE));
             editor.body.splice(at..at + delete, shaped);
         }
@@ -731,7 +732,7 @@ fn line_view<'a>(assets: Assets, block: &'a TextBlock, line: usize) -> LineView<
             let drawing = draw_picture(assets, kind, caption.as_ref(), [*width, *height]);
             let top = glyphs.baseline - picture.ascent();
             pictures.push(((first.x, top, *width, *height), drawing, piece.start));
-        } else {
+        } else if piece.kind != PieceKind::Tab {
             let (above, below) = (first.metrics.ascent, first.metrics.descent);
             let place = (first.x, glyphs.baseline - above, last.x + last.width - first.x, above + below);
             chips.push((place, piece.kind));

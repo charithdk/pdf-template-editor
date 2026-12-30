@@ -187,7 +187,7 @@ async function spokenIn(file: Uint8Array): Promise<string> {
 /** Between the cells of a table, there are commas in the panel, and fields are in brackets. */
 const plain = (text: string) => text.replace(/[\s,[\]]/g, '')
 
-for (const name of ['letter', 'features', 'manual', 'report', 'sales', 'form']) {
+for (const name of ['letter', 'features', 'manual', 'report', 'sales', 'form', 'programme']) {
   test(`shows the reading order of the PDF: ${name}`, async ({ page }) => {
     let rest = plain(await spokenIn(await printAsShown(readFileSync(parityUrl(`out/${name}.pdftemplate`)))))
     await openTemplate(page, name)

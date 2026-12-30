@@ -25,7 +25,7 @@ export const pdfStyle: Style = { ...newStyles.noSpacing!, name: 'Text from a PDF
 export function blankDocument(): TemplateDocument {
   return {
     format: 'pdf-template',
-    version: 5,
+    version: 6,
     title: 'Untitled',
     language: 'en-US',
     page: {

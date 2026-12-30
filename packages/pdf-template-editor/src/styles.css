@@ -310,7 +310,7 @@ textarea.pte-text-input {
  */
 .pte-tools[data-without~='known'] .pte-known,
 .pte-tools[data-without~='clear'] .pte-clear,
-.pte-tools[data-without~='words'] :is(.pte-insert, .pte-data) .pte-text:not(.pte-needed),
+.pte-tools[data-without~='words'] :is(.pte-places, .pte-insert, .pte-data) .pte-text:not(.pte-needed),
 .pte-tools[data-without~='unusable'] .pte-insert .pte-button:disabled,
 .pte-tools[data-without~='long'] .pte-long,
 .pte-tools:not([data-without~='long']) .pte-short,
@@ -540,6 +540,33 @@ textarea.pte-text-input {
   border: 0;
   background: none;
   cursor: pointer;
+}
+
+/* What there's to choose from is written or drawn on the buttons. */
+.pte-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--pte-count), 1fr);
+  gap: 6px;
+}
+
+.pte-two {
+  --pte-count: 2;
+}
+
+.pte-three {
+  --pte-count: 3;
+}
+
+.pte-tiles .pte-button {
+  height: auto;
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid var(--pte-field-line);
+}
+
+.pte-number-mark {
+  stroke: var(--pte-accent);
+  stroke-width: 3;
 }
 
 .pte-grid {
@@ -785,6 +812,31 @@ textarea.pte-text-input {
 
 .pte-scroller[data-dragging] .pte-handle {
   display: none;
+}
+
+/* Where a click adds text to a line of a header or footer. */
+.pte-slots {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pte-slot {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  outline: 1px dashed var(--pte-chosen-line);
+  color: var(--pte-accent);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: text;
+  pointer-events: auto;
+}
+
+.pte-slot:hover {
+  background: var(--pte-chosen-ground);
 }
 
 /* Where the border of a column would go. */

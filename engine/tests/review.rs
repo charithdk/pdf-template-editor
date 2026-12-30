@@ -136,7 +136,6 @@ fn knows_whether_something_is_always_there() {
         let mut body = dice.in_sections(&body, &[]);
         dice.with_inputs(&mut body, &[]);
         let mut template = simple(json!(body));
-        template["version"] = json!(5);
         template["inputs"] = inputs();
         let template = serde_json::from_str(&template.to_string().replace("images/a.png", "images/logo.png")).unwrap();
         let review = review(&mut engine, &template);
@@ -170,7 +169,6 @@ fn finds_every_text_that_is_hard_to_read() {
         let mut body = dice.in_sections(&body, &[]);
         dice.with_inputs(&mut body, &[]);
         let mut template = simple(json!(body));
-        template["version"] = json!(5);
         template["inputs"] = inputs();
         // Every piece of text gets a colour of its own.
         let mut hidden = BTreeSet::new();

@@ -4,7 +4,7 @@
  */
 export interface TemplateDocument {
   format: 'pdf-template'
-  version: 1 | 2 | 3 | 4 | 5
+  version: 1 | 2 | 3 | 4 | 5 | 6
   /** The name of the template. It becomes the title of the PDF, too, if `details` has no other one. */
   title?: string
   details?: Details

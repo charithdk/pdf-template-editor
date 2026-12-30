@@ -1,7 +1,7 @@
 //! The bookmarks that PDF programs show next to the pages: one for each heading, inside each other like their levels.
 
 use crate::layout::Pages;
-use crate::layout::text::TextBlock;
+use crate::layout::text::{PieceKind, TextBlock};
 use crate::pdf::objects::{dict, name, real, text};
 use crate::pdf::tags::Tags;
 use lopdf::{Document, Object, ObjectId};
@@ -46,6 +46,7 @@ fn title(block: &TextBlock, label: Option<&str>) -> String {
     for piece in &block.pieces {
         match &piece.picture {
             Some(picture) => words.extend([" ", picture.alt.as_deref().unwrap_or_default(), " "]),
+            None if piece.kind == PieceKind::Tab => words.push(" "),
             None => words.push(&block.text[piece.bytes.clone()]),
         }
     }

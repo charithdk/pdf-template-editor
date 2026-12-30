@@ -82,7 +82,7 @@ What "like Word" covers:
 |---|---|---|
 | Text | Font, size, bold, italic, underline, strikethrough, colour, highlight, superscript, subscript, links | |
 | Paragraphs | Styles such as Normal and Heading 1, alignment, spacing, indents, bulleted and numbered lists | Hyphenation, columns |
-| Pages | Size, margins, page breaks, headers, footers, page numbers, different first page | Portrait and landscape in one document, footnotes, table of contents |
+| Pages | Size, margins, page breaks, headers and footers with text at the left, in the middle and at the right, page numbers, different first page | Portrait and landscape in one document, footnotes, table of contents |
 | Tables | Column widths, merged cells, borders, shading, header row repeated on each page | |
 | Objects | Images, shapes, text boxes, QR codes and barcodes, in the text or with text wrapping around them. Fields that people fill in or sign | Charts (SVG images of them work) |
 | Editing | Undo, find and replace, keyboard shortcuts, pasting from Word and web pages | Opening .docx files, comments, tracked changes |

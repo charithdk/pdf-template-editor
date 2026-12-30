@@ -40,6 +40,7 @@ pub fn simple(body: Value) -> Value {
         t[key] = value;
     }
     t["body"] = body;
+    t["version"] = json!(6);
     t
 }
 

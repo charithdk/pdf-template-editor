@@ -414,7 +414,6 @@ fn any_document_can_be_edited() {
             assert!(length < 40);
             let pages = splice(&mut engine, &mut t, name, from, delete, json!(blocks));
             let mut in_sections = t.clone();
-            in_sections["version"] = json!(4);
             in_sections["inputs"] = inputs();
             for (_, name) in STORIES {
                 in_sections[name] = json!(dice.in_sections(t[name].as_array().unwrap(), &[]));

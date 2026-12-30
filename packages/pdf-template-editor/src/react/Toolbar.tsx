@@ -6,6 +6,7 @@ import { isMac } from '../editor/keys.js'
 import { changeObject } from '../editor/objects.js'
 import * as paragraphs from '../editor/paragraphs.js'
 import { BODY } from '../editor/places.js'
+import { setAlign } from '../editor/tabs.js'
 import { count, lengthUnit, lines, point } from '../editor/units.js'
 import type { Align } from '../types.js'
 import { ColorButton } from './colors.js'
@@ -292,7 +293,7 @@ function ParagraphTools({ editor, snapshot }: ToolProps): ReactElement {
   // Objects with a line of their own are aligned like text.
   const isBlock = object?.isSelected && object.wrap === 'block'
   const align = isBlock ? object.look.align : shared.align
-  const setAlign = (align: Align) => run(isBlock ? changeObject({ align }) : paragraphs.setFormat({ align }))
+  const pick = (align: Align) => run(isBlock ? changeObject({ align }) : setAlign(align))
   return (
     <>
       <span className="pte-joined">
@@ -330,7 +331,7 @@ function ParagraphTools({ editor, snapshot }: ToolProps): ReactElement {
           shortcut={key}
           disabled={isBlock && value === 'justify'}
           isOn={align === value}
-          onClick={setAlign(value)}
+          onClick={pick(value)}
         />
       ))}
       <Dropdown icon="spacing" label="Spacing and indents">

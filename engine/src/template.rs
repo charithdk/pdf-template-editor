@@ -20,7 +20,9 @@ use std::fmt;
 
 pub const FORMAT: &str = "pdf-template";
 /// Goes up whenever a template can contain something that older versions of the libraries can't draw.
-pub const VERSION: u64 = 5;
+pub const VERSION: u64 = 6;
+/// Before this version, a tab was the same as a space.
+const FIRST_WITH_TABS: u64 = 6;
 
 /// The largest page a PDF viewer has to support, in points.
 const MAX_PAGE: f32 = 14_400.0;
@@ -35,8 +37,7 @@ pub const LIST_LEVELS: u8 = 9;
 pub struct Template {
     #[serde(rename = "format")]
     _format: String,
-    #[serde(rename = "version")]
-    _version: u32,
+    version: u64,
     #[serde(default)]
     pub title: String,
     /// What PDF programs show about the document.
@@ -1380,6 +1381,11 @@ impl Template {
         stories
     }
 
+    /// Whether tabs lead to places on the line.
+    pub fn has_tabs(&self) -> bool {
+        self.version >= FIRST_WITH_TABS
+    }
+
     /// How text looks that doesn't belong to a paragraph.
     pub fn usual_style(&self) -> Option<&Style> {
         self.styles.get("normal").or_else(|| self.styles.values().next())
@@ -2402,8 +2408,8 @@ pub mod tests {
     #[test]
     fn refuses_what_it_does_not_know() {
         assert_eq!(
-            messages(json!({ "version": 6 })),
-            ["This template uses format version 6, but this library only knows versions up to 5. Update the library."]
+            messages(json!({ "version": 7 })),
+            ["This template uses format version 7, but this library only knows versions up to 6. Update the library."]
         );
         assert_eq!(messages(json!({ "format": "x" })), ["This isn't a template: \"format\" must be \"pdf-template\"."]);
         assert_eq!(

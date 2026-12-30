@@ -1,4 +1,3 @@
-import { history } from 'prosemirror-history'
 import { keydownHandler, keymap } from 'prosemirror-keymap'
 import { Fragment, type Node } from 'prosemirror-model'
 import { EditorState, NodeSelection, type Command, type Transaction } from 'prosemirror-state'
@@ -42,6 +41,7 @@ import {
   textWidth,
   type Size,
 } from './objects.js'
+import { numbersIn, placeNumbers, type NumberLook, type NumberPlace } from './page-numbers.js'
 import { div, Pages, type Frame, type Point, type Zoom } from './pages.js'
 import { clipboard } from './paste.js'
 import type { Span } from './paths.js'
@@ -62,13 +62,15 @@ import { repeatTargetOf } from './repeating.js'
 import { repair, rules } from './rules.js'
 import { fromNode, nodes, toNode } from './schema.js'
 import { cursorAt, currentPdfPage, isOnPdf, selectBetween, selectedPart, selectPart, settingsOf } from './select.js'
+import { freeSlots } from './slots.js'
 import { describeText, mergeSnapshots, type Question, type Snapshot, type TextSnapshot } from './snapshot.js'
 import { readPart, Speaker, type Topic } from './speaker.js'
+import { dropUnusedTabs } from './tabs.js'
 import { targetAt } from './targets.js'
 import { cursorBehind, deleteSelected, needLine } from './typing.js'
-import { alone, apart, applyChange } from './undo.js'
+import { alone, apart, applyChange, undoPlugins, unnoticed } from './undo.js'
 
-const { BODY, FIRST_HEADER, isHeader, paragraphAt, storyAt, storyNode, storyStart, toPlace, toPosition } = places
+const { BODY, FIRST_HEADER, FOOTER, HEADER, isHeader, paragraphAt, storyAt, storyNode, storyStart, toPlace, toPosition } = places
 type Story = places.Story
 
 const undoOrRedo = keydownHandler(historyKeys)
@@ -214,7 +216,7 @@ export class Editor {
             notify: (notice) => this.notify(notice),
           }),
           keymap(commandKeys(helpers)),
-          history(),
+          ...undoPlugins(),
         ],
       }),
       attributes: {
@@ -591,8 +593,7 @@ export class Editor {
   }
 
   /** Whether there are pages that show a header or footer, or would be if the text were longer. */
-  canShow(story: Story): boolean {
-    const { doc } = this.state
+  canShow(story: Story, doc: Node = this.state.doc): boolean {
     return this.#pageWith(doc, story) !== undefined || this.#missingPages(doc, story) > 0
   }
 
@@ -652,6 +653,7 @@ export class Editor {
     pages.setCaret(target ? layout.caret(story, cursor.page, target) : usual)
     pages.setFrame(frame ?? this.#frame())
     pages.setGuide(guide ?? null)
+    pages.setSlots(this.#preview ? [] : freeSlots(this))
     this.scroller.toggleAttribute('data-dragging', this.#preview !== undefined)
   }
 
@@ -779,7 +781,7 @@ export class Editor {
     const page = this.pageInView
     this.#leave(tr, story)
     const selection = selectPart(tr.doc, tr.mapping.map(from), tr.mapping.map(to))
-    this.#apply(tr.setSelection(selection).setMeta('cursor', { page, trailing: false }))
+    this.#apply(unnoticed(tr.setSelection(selection).setMeta('cursor', { page, trailing: false }), this.state))
     this.#scrollToSelection(true)
   }
 
@@ -832,8 +834,13 @@ export class Editor {
 
   /** Goes to the header or footer of a page, or back to the body. If there's text around a point, the cursor goes there. */
   enter(story: Story, page: number, point?: Point): void {
-    if (!point && story !== BODY && story === this.story && page === this.cursor.page) return this.focus()
-    const { tr } = this.state
+    const isThere = !point && story !== BODY && story === this.story && page === this.cursor.page
+    if (!isThere) this.#apply(unnoticed(this.#goToStory(this.state.tr, story, page, point), this.state))
+    this.focus()
+  }
+
+  /** Does the same as a part of another change. */
+  #goToStory(tr: Transaction, story: Story, page: number, point?: Point): Transaction {
     this.#leave(tr, story)
     const place = point && this.layout.hit(story, page, point.x, point.y)?.place
     let pos = storyStart(tr.doc, story)
@@ -842,8 +849,7 @@ export class Editor {
     else if (storyNode(tr.doc, story).childCount === 0) needLine(tr, story)
     tr.setSelection(cursorAt(tr.doc, pos)).setMeta('cursor', { page, trailing: place?.trailing ?? false })
     // The point is where somebody has just clicked, so it can be seen.
-    this.#apply(place ? tr : tr.scrollIntoView())
-    this.focus()
+    return place ? tr : tr.scrollIntoView()
   }
 
   /** Where the cursor goes on a page when it comes from a header or footer: where it was before, or to the start. */
@@ -857,10 +863,16 @@ export class Editor {
     return pdf ? pdfPages(tr.doc).get(pdf.block)!.pos + 1 : storyStart(tr.doc, BODY)
   }
 
-  /** Leaves no empty lines behind in a header or footer that wasn't used, if the cursor goes somewhere else. */
+  /**
+   * When the cursor goes somewhere else, tabs that lead to no text don't stay behind in a header or footer, and no empty
+   * lines in one that wasn't used.
+   */
   #leave(tr: Transaction, next: Story): void {
     const old = this.story
-    if (old === next || old === BODY || !places.isEmpty(tr.doc, old)) return
+    const isThere = places.stories.indexOf(old) < tr.doc.childCount
+    if (old === next || old === BODY || !isThere) return
+    dropUnusedTabs(tr, old)
+    if (!places.isEmpty(tr.doc, old)) return
     const start = storyStart(tr.doc, old)
     tr.delete(start, start + storyNode(tr.doc, old).content.size)
   }
@@ -901,16 +913,43 @@ export class Editor {
     this.ask(about, about === 'condition' ? conditionTargetOf(this.state, from) : repeatTargetOf(this.state, from))
   }
 
-  /** Gives the first page a header and footer of its own, or not. The cursor stays in the header or footer of its page. */
-  setDifferentFirstPage(isDifferent: boolean): void {
+  /** Runs a command that can change which header and footer a page has. The cursor stays in the header or footer of its page. */
+  runForPages(command: Command): void {
     const { story, cursor } = this
-    this.run(setFirstPage(isDifferent))
-    if (story === BODY) return
-    const { doc } = this.state
-    const next = isHeader(story) ? places.headerOn(doc, cursor.page) : places.footerOn(doc, cursor.page)
-    if (next !== this.story) return this.enter(next, cursor.page)
-    // The page that only showed the header of the other pages is gone.
-    this.#scrollToSelection()
+    const follow = (tr: Transaction): Transaction => {
+      if (story === BODY) return tr
+      const { doc, selection } = tr
+      const next = isHeader(story) ? places.headerOn(doc, cursor.page) : places.footerOn(doc, cursor.page)
+      // If it's the same one, the page can still be another one: the one that was only there to show it may be gone.
+      return next === storyAt(selection.$head) ? tr.scrollIntoView() : this.#goToStory(tr, next, cursor.page)
+    }
+    this.run((state, dispatch) => command(state, (tr) => dispatch?.(follow(tr))))
+  }
+
+  /** Gives the first page a header and footer of its own, or not. */
+  setDifferentFirstPage(isDifferent: boolean): void {
+    this.runForPages(setFirstPage(isDifferent))
+    if (this.story !== BODY) this.focus()
+  }
+
+  /** Moves the page numbers to a place, or adds some there, and goes to the one on the page in view. */
+  placeNumbers(place: NumberPlace, look: NumberLook, isOnFirst: boolean): void {
+    const page = this.pageInView
+    const { place: old, isOnFirst: wasOnFirst } = this.#snapshot.pageNumbers ?? {}
+    const isThere = old?.kind === place.kind && old.side === place.side && wasOnFirst === isOnFirst
+    const goThere = (tr: Transaction): Transaction => {
+      const { doc } = tr
+      const wanted: Story[] = place.kind === 'header' ? [places.headerOn(doc, page), HEADER] : [places.footerOn(doc, page), FOOTER]
+      const story = wanted.find((story) => numbersIn(doc, story).length > 0 && this.canShow(story, doc))
+      if (story !== undefined) {
+        this.#leave(tr, story)
+        const { to } = numbersIn(tr.doc, story)[0]!
+        tr.setSelection(cursorAt(tr.doc, to)).setMeta('cursor', { page, trailing: true })
+      }
+      return tr.scrollIntoView()
+    }
+    if (isThere) this.#apply(goThere(this.state.tr))
+    else this.run((state, dispatch) => placeNumbers(place, look, isOnFirst)(state, (tr) => dispatch?.(goThere(tr))))
     this.focus()
   }
 

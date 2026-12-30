@@ -5,7 +5,7 @@ import type { KeyboardEvent } from 'react'
 const focusable = 'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)'
 
 /** What belongs together, so that Tab only stops there once, and the arrow keys go through it. */
-const groups = '[role=menu], .pte-swatches, .pte-grid'
+const groups = '[role=menu], .pte-swatches, .pte-grid, .pte-tiles'
 
 const isUsable = (element: Element) => element.matches(focusable) && element.getClientRects().length > 0
 

@@ -83,6 +83,7 @@ export const shortcuts: [group: string, Shortcut[]][] = [
       ['One screen up or down', 'PageUp', 'PageDown'],
       ['Select on the way', 'Shift'],
       ['To the next or previous cell of a table', 'Tab', 'Shift-Tab'],
+      ['To the middle or end of a line in a header, or back', 'Tab', 'Shift-Tab'],
     ],
   ],
   [
@@ -113,6 +114,7 @@ export const shortcuts: [group: string, Shortcut[]][] = [
       ['Numbered list', 'Shift-Mod-7'],
       ['Next or previous level of a list', 'Tab', 'Shift-Tab'],
       ['Move in or out', 'Mod-]', 'Mod-['],
+      ['Move the first line in, or leave a gap further on', 'Tab'],
       ['Line spacing of 1, 1.5 or 2', 'Mod-1', 'Mod-5', 'Mod-2'],
       ['New line without a new paragraph', 'Shift-Enter'],
     ],

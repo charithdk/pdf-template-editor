@@ -56,7 +56,9 @@ test('makes a whole template without a mouse', async ({ page }) => {
   await reach(page, 'Tab', 'Document')
 
   await keyboard.type('Tour of the lighthouse')
-  await press('ControlOrMeta+Alt+1', 'Enter')
+  await press('ControlOrMeta+Alt+1')
+  await expect(said(page)).toHaveText('Heading 1.')
+  await press('Enter')
   // A word becomes an input, in the panel.
   await keyboard.type('Dear Ada')
   await press('Shift+ArrowLeft', 'Shift+ArrowLeft', 'Shift+ArrowLeft', 'ControlOrMeta+F6', 'ControlOrMeta+F6')

@@ -1,5 +1,18 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { button, caret, openEmptyPage, openPdf, openTemplate, pick, savedDocument, savedTemplate, sheet, text, textOf } from './tools.js'
+import {
+  button,
+  caret,
+  openEmptyPage,
+  openPdf,
+  openTemplate,
+  pick,
+  readPdf,
+  savedDocument,
+  savedTemplate,
+  sheet,
+  text,
+  textOf,
+} from './tools.js'
 
 // Headers and footers are edited on the page, as in Word.
 
@@ -10,6 +23,11 @@ const edge = (page: Page | Locator) => page.locator('.pte-edge-name:visible')
 /** What a screen reader was told last. */
 const said = (page: Page) => page.locator('.pte-scroller [role=log] > *').last()
 const header = (page: Page) => page.locator('.ProseMirror header')
+const footer = (page: Page) => page.locator('.ProseMirror footer')
+/** The places without text on the line with the cursor. */
+const free = (page: Page) => page.locator('.pte-slot:visible')
+/** The window for page numbers, if it's open. */
+const numbers = (page: Page) => page.locator('.pte-popover:popover-open')
 
 /** Where a page starts in the window. */
 const topOf = async (page: Page, number = 1): Promise<number> => (await sheet(page, number).boundingBox())!.y
@@ -120,6 +138,38 @@ test('shows where the header and footer are while the mouse is there', async ({ 
   await expect(edge(page)).toHaveCount(0)
 })
 
+test('takes back what was written in a header, and nothing if that was nothing', async ({ page }) => {
+  const { keyboard } = page
+  const [undo, redo] = [button(page, 'Undo'), button(page, 'Redo')]
+  await openEmptyPage(page)
+  await button(page, 'Header').click()
+  await expect(close(page)).toBeVisible()
+  await keyboard.press('Escape')
+  await expect(close(page)).toBeHidden()
+  await expect(undo).toBeDisabled()
+
+  await keyboard.type('Hello')
+  await button(page, 'Header').click()
+  await keyboard.type('Draft')
+  await keyboard.press('Escape')
+  await expect(close(page)).toBeHidden()
+  // It shows what it takes back.
+  await undo.click()
+  await expect(close(page)).toBeVisible()
+  await expect(header(page)).toHaveText('')
+  expect(await text(page)).toEqual(['Hello'])
+  await undo.click()
+  await expect(close(page)).toBeHidden()
+  expect(await text(page)).toEqual([''])
+  await expect(undo).toBeDisabled()
+
+  await redo.click()
+  await redo.click()
+  await expect(header(page)).toHaveText('Draft')
+  expect(await text(page)).toEqual(['Hello'])
+  await expect(redo).toBeDisabled()
+})
+
 test('removes headers and footers, and brings them back', async ({ page }) => {
   const { keyboard } = page
   await openTemplate(page, 'invoice')
@@ -191,6 +241,146 @@ test('edits the header of the other pages while there is only one', async ({ pag
   await expect(page.locator('.pte-find-count')).toHaveText('1 of 1')
   await expect(pages(page)).toHaveCount(2)
   await expect(page.locator('.pte-find')).toBeVisible()
+})
+
+test('writes at the left, in the middle and at the right of one line', async ({ page }) => {
+  const { keyboard } = page
+  await openEmptyPage(page)
+  await keyboard.type('Hello')
+  await button(page, 'Header').click()
+  // The cursor is at the left. The other places say what they are for, and a click leads there.
+  await expect(free(page)).toHaveText(['Write here', 'Write here'], { useInnerText: true })
+  await keyboard.type('Lantern Works')
+  await free(page).first().click()
+  await expect(said(page)).toContainText('Middle of the line.')
+  await keyboard.type('Report')
+  // So does the Tab key, as in Word.
+  await keyboard.press('Tab')
+  await expect(said(page)).toContainText('End of the line.')
+  await expect(free(page)).toHaveCount(0)
+  await keyboard.type('Page ')
+  await button(page, 'Page number').click()
+  const { x, width } = (await sheet(page, 1).boundingBox())!
+  const margin = (72 / 595.28) * width
+  expect(Math.abs((await caret(page)).x - (x + width - margin))).toBeLessThan(2)
+
+  // The tools for the alignment move the text to another place on the line.
+  await keyboard.press('Shift+Tab')
+  await expect(button(page, 'Center')).toHaveAttribute('aria-pressed', 'true')
+  await button(page, 'Align at the start').click()
+  await expect(header(page)).toHaveText(/^Report\tLantern Works\tPage 1/)
+  await keyboard.press('ControlOrMeta+z')
+  await expect(header(page)).toHaveText(/^Lantern Works\tReport\tPage 1/)
+  await keyboard.press('Escape')
+  await expect(free(page)).toHaveCount(0)
+
+  const template = await savedTemplate(page)
+  expect(template.document.header).toMatchObject([{ content: [{ text: 'Lantern Works\tReport\tPage ' }, { field: 'page-number' }] }])
+  const [first] = await readPdf(await template.render({}))
+  const edgesOf = (text: RegExp) => {
+    const { transform, width } = first!.items.filter(({ str }) => text.test(str)).at(-1)!
+    return [transform[4], transform[4] + width] as [number, number]
+  }
+  const [start, end] = edgesOf(/Report/)
+  expect(edgesOf(/Lantern/)[0]).toBeCloseTo(72, 0)
+  expect((start + end) / 2).toBeCloseTo(595.28 / 2, 0)
+  expect(edgesOf(/1$/)[1]).toBeCloseTo(595.28 - 72, 0)
+})
+
+test('has the places the other way round for text from right to left', async ({ page }) => {
+  const { keyboard } = page
+  await openTemplate(page, 'languages')
+  await button(page, 'Header').click()
+  await keyboard.type('دليل')
+  await expect(free(page)).toHaveCount(2)
+  const [middle, end] = [await free(page).first().boundingBox(), await free(page).last().boundingBox()]
+  expect(end!.x).toBeLessThan(middle!.x)
+  await free(page).last().click()
+  await keyboard.type('7')
+  const { x, width } = (await sheet(page, 1).boundingBox())!
+  const start = x + (72 / 595.28) * width
+  expect((await caret(page)).x).toBeGreaterThan(start)
+  expect((await caret(page)).x).toBeLessThan(start + 12)
+  // A double-click also leads to such a place, and doesn't select anything.
+  await free(page).dblclick()
+  await keyboard.type('1')
+  await expect(header(page)).toHaveText('دليل\t1\t7')
+})
+
+test('puts page numbers at one of six places', async ({ page }) => {
+  const { keyboard } = page
+  await openEmptyPage(page)
+  await keyboard.type('one')
+  await keyboard.press('ControlOrMeta+Enter')
+  await keyboard.type('two')
+  await expect(pages(page)).toHaveCount(2)
+  const { header: noHeader, footer: noFooter } = await savedDocument(page)
+  const pressed = numbers(page).getByRole('button', { pressed: true })
+
+  await button(page, 'Page numbers').click()
+  await expect(numbers(page).getByRole('button', { name: 'Remove page numbers' })).toBeDisabled()
+  await numbers(page).getByRole('button', { name: 'Page 1 of 3' }).click()
+  await expect(pressed).toHaveText('Page 1 of 3')
+  await numbers(page).getByRole('button', { name: 'Bottom center' }).click()
+  // The cursor is behind the new number, so that people can go on there.
+  await expect(numbers(page)).toHaveCount(0)
+  await expect(said(page)).toHaveText('Footer.')
+  await expect(footer(page)).toHaveText('Page 1 of 2')
+  await keyboard.type('!')
+  await expect(footer(page)).toHaveText('Page 1 of 2!')
+  await keyboard.press('Backspace')
+  expect(await textOf(await (await savedTemplate(page)).render({}))).toEqual(['Page 1 of 2 one', 'Page 2 of 2 two'])
+
+  // The window shows how it is now. What the numbers look like changes at once.
+  await button(page, 'Page numbers').click()
+  await expect(pressed).toHaveCount(2)
+  await expect(pressed.last()).toHaveAccessibleName('Bottom center')
+  await numbers(page).getByRole('button', { name: '1 / 3' }).click()
+  await expect(footer(page)).toHaveText('1 / 2')
+  await numbers(page).getByLabel('On the first page, too').uncheck()
+  await expect(edge(sheet(page, 2))).toHaveText('Footer of the other pages', { useInnerText: true })
+  await numbers(page).getByRole('button', { name: 'Top right' }).click()
+  await expect(said(page)).toHaveText('Header of the other pages.')
+  await expect(edge(sheet(page, 2))).toHaveText('Header of the other pages', { useInnerText: true })
+  expect(await textOf(await (await savedTemplate(page)).render({}))).toEqual(['one', '2 / 2 two'])
+
+  // Everything is as before without them, and each step can be taken back on its own.
+  await pick(page, 'Page numbers', 'Remove page numbers')
+  await expect(said(page)).toContainText('Page numbers removed.')
+  await keyboard.press('Escape')
+  const empty = await savedDocument(page)
+  expect(empty).not.toHaveProperty('firstPage')
+  expect([empty.header, empty.footer]).toEqual([noHeader, noFooter])
+  await keyboard.press('ControlOrMeta+z')
+  await expect(header(page).first()).toHaveText('1 / 2')
+  await keyboard.press('ControlOrMeta+z')
+  await expect(footer(page).first()).toHaveText('1 / 2')
+  await expect(footer(page)).toHaveCount(2)
+  await keyboard.press('ControlOrMeta+z')
+  await expect(footer(page)).toHaveCount(1)
+})
+
+test('knows the page numbers of a document, and needs no mouse for them', async ({ page }) => {
+  const { keyboard } = page
+  await openTemplate(page, 'letter')
+  const focused = page.locator(':focus')
+  const pressed = numbers(page).getByRole('button', { pressed: true })
+  await button(page, 'Page numbers').press('Enter')
+  await expect(focused).toHaveText('Page 1 of 3')
+  await expect(pressed.last()).toHaveAccessibleName('Bottom center')
+  await expect(numbers(page).getByLabel('On the first page, too')).not.toBeChecked()
+  await keyboard.press('ArrowLeft')
+  await expect(focused).toHaveText('Page 1')
+  await keyboard.press('Enter')
+  await keyboard.press('Tab')
+  await expect(focused).toHaveAccessibleName('Bottom center')
+  await keyboard.press('ArrowLeft')
+  await keyboard.press('Enter')
+  await expect(numbers(page)).toHaveCount(0)
+  const { footer: lines, firstPage } = await savedDocument(page)
+  expect(lines).toMatchObject([{ content: [{ text: 'Page ' }, { field: 'page-number' }] }])
+  expect(lines![0]).not.toHaveProperty('align', 'center')
+  expect(JSON.stringify(firstPage)).not.toContain('page-number')
 })
 
 test('changes how far they are from the edge of the page', async ({ page }) => {

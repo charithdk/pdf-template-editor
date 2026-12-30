@@ -2,7 +2,7 @@
 
 A template is a JSON document that describes the pages, together with the fonts, images and PDFs that it uses. The editor writes this for you. You can also write templates by hand or with a program, for example to turn templates from another system into these.
 
-This page describes version 5 of the format. Templates of the versions 1 to 4 can still be opened.
+This page describes version 6 of the format. Templates of the versions 1 to 5 can still be opened.
 
 ```ts
 import { readFile, writeFile } from 'node:fs/promises'
@@ -21,7 +21,7 @@ await writeFile('invoice.pdftemplate', await template.toFile())
 ```json
 {
   "format": "pdf-template",
-  "version": 5,
+  "version": 6,
   "title": "Invoice",
   "language": "en-GB",
   "styles": {
@@ -102,7 +102,7 @@ await writeFile('invoice.pdftemplate', await template.toFile())
 
 | Field | Meaning |
 |---|---|
-| `format`, `version` | Always `"pdf-template"` and `5`. |
+| `format`, `version` | Always `"pdf-template"` and `6`. |
 | `title` | The name of the template. The PDF has the same title, unless `details` say something else. |
 | `language` | The language of the text, such as `en-GB`. Screen readers use it, and dates get their names of months and weekdays from it. Without it, `en-US`. |
 | `page` | [The size of the pages](#pages). Without it, A4. |
@@ -372,7 +372,7 @@ A paragraph has a list of pieces. Each is one of these:
 
 | Piece | What is printed |
 |---|---|
-| `{ "text": "Dear " }` | This text. `\n` starts a new line. |
+| `{ "text": "Dear " }` | This text. `\n` starts a new line, and `\t` is a [tab](#tabs). |
 | `{ "variable": "customer.name" }` | The value of an input. A `format` says how it looks. |
 | `{ "field": "page-number" }` | The number of the page. This and `page-count` only work in headers and footers. |
 | `{ "field": "entry-number" }` | In what repeats, the number of the entry, counted from 1. |
@@ -393,6 +393,25 @@ Each piece can look different from the style of its paragraph. For that, it has 
   ]
 }
 ```
+
+### Tabs
+
+After a tab, a line goes on at a certain place:
+
+- **In headers and footers**, every line has three places. The first tab leads to the middle between the margins, and the text after it is centred there. The second one leads to the end of the line, where the text after it ends.
+- **Everywhere else**, also in the tables and text boxes of a header, a tab leads to the next multiple of 36 points from the edge of the text.
+
+So this header has a name at one side and the page number at the other:
+
+```json
+{
+  "header": [
+    { "type": "paragraph", "content": [{ "text": "Northfold Joinery\t\tPage " }, { "field": "page-number" }] }
+  ]
+}
+```
+
+A line with tabs doesn't follow the `align` of its paragraph. If its texts are too long for their places, they move on, at last to the next line. In the values of inputs, and in templates of older versions, a tab is only a space.
 
 ## Formats
 
