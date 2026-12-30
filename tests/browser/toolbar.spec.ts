@@ -6,6 +6,15 @@ import { button, openEmptyPage, openPdf, parityUrl, pick, sheet } from './tools.
 
 const widths = [1280, 1366, 1440, 1536, 1680, 1920]
 
+// The letters are wider on some systems than on others. With a bit of space between them, they are wide everywhere.
+test.beforeEach(({ page }) =>
+  page.addInitScript(() => {
+    const style = new CSSStyleSheet()
+    style.replaceSync('.pte-root * { letter-spacing: 0.6px !important }')
+    document.adoptedStyleSheets = [style]
+  }),
+)
+
 /** How much of each row can only be seen after scrolling, by the width of the window. */
 async function hidden(page: Page): Promise<Record<number, number[]>> {
   const found: Record<number, number[]> = {}

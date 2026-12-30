@@ -46,6 +46,7 @@ export function ObjectTools({ editor, snapshot, object }: ObjectToolProps): Reac
     editor.focus()
   }
   const [, wrapName] = wraps.find(([value]) => value === wrap)!
+  const textAction = hasText ? 'Edit text' : 'Add text'
   return (
     <div className="pte-context" role="group" aria-label={titles[type]}>
       <Dropdown
@@ -116,8 +117,8 @@ export function ObjectTools({ editor, snapshot, object }: ObjectToolProps): Reac
         </Dropdown>
       )}
       {isBox && isSelected && (
-        <Button icon="textBox" onClick={run(objects.editShape)}>
-          {hasText ? 'Edit text' : 'Add text'}
+        <Button icon="textBox" label={textAction} onClick={run(objects.editShape)}>
+          <span className="pte-text">{textAction}</span>
         </Button>
       )}
       {isSelected && (
