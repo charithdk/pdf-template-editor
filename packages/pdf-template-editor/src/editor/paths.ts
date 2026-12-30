@@ -1,5 +1,17 @@
 import type { Node } from 'prosemirror-model'
-import { BODY, FIRST_FOOTER, FIRST_HEADER, FOOTER, HEADER, hasFirstPage, storyNode, storyStart, type Story } from './places.js'
+import {
+  BODY,
+  EVEN_FOOTER,
+  EVEN_HEADER,
+  FIRST_FOOTER,
+  FIRST_HEADER,
+  FOOTER,
+  HEADER,
+  hasStory,
+  storyNode,
+  storyStart,
+  type Story,
+} from './places.js'
 import { isPartOfPdf, nodes, piecesOf } from './schema.js'
 
 /** A part of the document, by where it starts and ends. */
@@ -14,6 +26,8 @@ const storyNames = new Map<string, Story>([
   ['footer', FOOTER],
   ['firstPage.header', FIRST_HEADER],
   ['firstPage.footer', FIRST_FOOTER],
+  ['evenPages.header', EVEN_HEADER],
+  ['evenPages.footer', EVEN_FOOTER],
 ])
 
 /** Which children the steps of a path count. */
@@ -34,7 +48,7 @@ const counted: Record<string, (child: Node) => boolean> = {
 export function spanOf(doc: Node, path: string): Span | undefined {
   const [, name = '', steps = ''] = /^([\w.]+?)(\[.*)$/.exec(path) ?? []
   const story = storyNames.get(name)
-  if (story === undefined || (story >= FIRST_HEADER && !hasFirstPage(doc))) return undefined
+  if (story === undefined || !hasStory(doc, story)) return undefined
   return follow(storyNode(doc, story), storyStart(doc, story), `.content${steps}`)
 }
 

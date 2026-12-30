@@ -90,7 +90,7 @@ test('the engine counts paragraphs and objects', () => {
   const { doc, selection } = state
   expect(toPlace(selection.$head)).toEqual({ paragraph: 2, offset: 1, trailing: false })
   expect(toPosition(doc, BODY, { paragraph: 2, offset: 1 })).toBe(selection.head)
-  expect(toPosition(doc, HEADER, { paragraph: 0, offset: 0 })).toBe(1)
+  expect(toPosition(doc, HEADER, { paragraph: 0, offset: 0 })).toBe(2)
   const image = objectPosition(doc, BODY, 1)!
   expect(doc.nodeAt(image)!.type.name).toBe('figure')
   expect(objectNumber(doc, image)).toBe(1)

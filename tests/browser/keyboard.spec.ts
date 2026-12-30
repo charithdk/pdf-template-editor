@@ -3,7 +3,7 @@ import { fileURLToPath } from 'node:url'
 import { expect, test, type Page } from '@playwright/test'
 import { loadTemplate } from 'pdf-template-editor/generate'
 import { printAsShown } from './looks.js'
-import { button, openEmptyPage, openTab, openTemplate, parityUrl, readPdf, sheet, text, titleField } from './tools.js'
+import { button, focusDocument, openEmptyPage, openTab, openTemplate, parityUrl, readPdf, sheet, text, titleField } from './tools.js'
 
 // Everything has to work for people who have no mouse, and for those who hear from a screen reader what others see.
 
@@ -403,6 +403,36 @@ test('shows all keys, and goes back to where it was', async ({ page }) => {
   await page.keyboard.press('F1')
   await page.mouse.click(5, 5)
   await expect(titleField(page)).toBeFocused()
+})
+
+test('goes on where the cursor was after a visit to another text field', async ({ page }) => {
+  const { keyboard } = page
+  const visitTitle = async () => {
+    await openTab(page, 'Document')
+    await titleField(page).click()
+    await focusDocument(page)
+  }
+  await openEmptyPage(page)
+  await keyboard.type('one')
+  await keyboard.press('Enter')
+  await keyboard.type('two three')
+  for (let i = 0; i < 6; i++) await keyboard.press('ArrowLeft')
+  await visitTitle()
+  await keyboard.type('!')
+  expect(await text(page)).toEqual(['one', 'two! three'])
+  await button(page, 'Footer').click()
+  await keyboard.type('Page')
+  await visitTitle()
+  await keyboard.type('s')
+  await expect(page.locator('.ProseMirror footer')).toHaveText('Pages')
+
+  // Where a picture comes first, browsers put their cursor nowhere by themselves.
+  await openTemplate(page, 'sales')
+  await sheet(page, 1).click({ position: { x: 200, y: 175 } })
+  await keyboard.type('A')
+  await visitTitle()
+  await keyboard.type('B')
+  expect((await text(page))[1]).toContain('AB')
 })
 
 test('keeps the focus in the text after a click with the right button', async ({ page }) => {

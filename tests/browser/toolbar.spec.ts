@@ -46,6 +46,12 @@ const openHeader: Step = (page) => button(page, 'Header').click()
 const steps: [name: string, ...steps: Step[]][] = [
   ['text'],
   ['a header', openHeader],
+  [
+    'headers of all pages',
+    openHeader,
+    (page) => button(page, 'Different first page').click(),
+    (page) => button(page, 'Different odd and even pages').click(),
+  ],
   ['a table', insertTable],
   ['a table in a header', openHeader, insertTable],
   ['a shape', insertShape('Ellipse')],

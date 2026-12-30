@@ -179,6 +179,12 @@ impl Dice {
             .collect()
     }
 
+    /// A header or footer with a page number in it, or none.
+    pub fn furniture(&mut self) -> Vec<Value> {
+        let number = json!({ "field": self.one_of(&[json!("page-number"), json!("page-count")]) });
+        (0..self.roll(3)).map(|_| json!({ "type": "paragraph", "content": [{ "text": "Page " }, number] })).collect()
+    }
+
     /// A list that can still repeat in something that repeats for others.
     fn list(&mut self, lists: &[&str]) -> Option<&'static str> {
         let free: Vec<_> = LISTS.into_iter().filter(|list| !lists.contains(list)).collect();

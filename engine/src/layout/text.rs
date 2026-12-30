@@ -6,7 +6,7 @@ use super::pictures::{Caption, depth, fit};
 use super::tabs::{self, Tabs};
 use crate::content::{Filled, Format, Look, Paragraph, Picture, PictureKind, Run, RunContent, Stops};
 use crate::fonts::{Fonts, style, weight};
-use crate::template::{Align, ListKind, Original, OriginalLine, Position};
+use crate::template::{Align, ListKind, Original, OriginalLine, PageNumbering, Position};
 use parley::layout::{BreakLines, BreakReason};
 use parley::style::{FontFamily, FontFamilyName, OverflowWrap, StyleProperty};
 use parley::{Alignment, BaseDirection, IndentOptions, InlineBox, Layout, LineHeight, TextWrapMode, VerticalAlign};
@@ -217,7 +217,7 @@ pub struct Link {
     pub bytes: Range<usize>,
 }
 
-/// The current page and the number of pages.
+/// The current page and the number of pages. The first one is page 1 here, whatever its number is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub struct PageNumbers {
     pub page: usize,
@@ -235,6 +235,7 @@ pub struct Shaper<'a> {
     pub fallback: &'a [String],
     /// The families that take the place of incomplete fonts from existing PDFs.
     pub substitutes: &'a BTreeMap<String, String>,
+    pub numbering: PageNumbering,
     pub next_id: &'a Cell<u32>,
     /// Pictures in the text are never higher than this, so they fit on a page.
     pub max_height: f32,
@@ -440,7 +441,8 @@ impl Shaper<'_> {
         let mut lines: Vec<Line> = match paragraph.line_height {
             Some(height) => {
                 let original = paragraph.original.as_deref().map(|original| &*original.lines).unwrap_or_default();
-                let original = with_numbers(original, &source, paragraph, numbers);
+                let shown = [self.numbering.write(numbers.page), numbers.count.to_string()];
+                let original = with_numbers(original, &source, paragraph, shown);
                 break_exactly(&mut layout, &source, &original, left, inner, height)
             }
             None => {
@@ -512,7 +514,7 @@ impl Shaper<'_> {
                     source.finish(run, kind, Some(path.clone()));
                 }
                 RunContent::PageNumber => {
-                    source.add(&numbers.page.to_string());
+                    source.add(&self.numbering.write(numbers.page));
                     source.finish(run, PieceKind::Field, None);
                 }
                 RunContent::PageCount => {
@@ -753,14 +755,15 @@ fn with_numbers<'a>(
     original: &'a [OriginalLine],
     source: &Source,
     paragraph: &Paragraph,
-    numbers: PageNumbers,
+    [new_page, new_count]: [String; 2],
 ) -> Cow<'a, [OriginalLine]> {
     let has_changed = |line: &OriginalLine| {
-        let Some([page, count]) = line.numbers else { return false };
+        let Some(numbers) = line.numbers else { return false };
+        let [page, count] = numbers.map(|number| number.to_string());
         source.pieces.iter().any(|piece| {
             let is_right = match paragraph.runs[piece.run].content {
-                RunContent::PageNumber => page == numbers.page,
-                RunContent::PageCount => count == numbers.count,
+                RunContent::PageNumber => page == new_page,
+                RunContent::PageCount => count == new_count,
                 _ => true,
             };
             !is_right && (line.from..line.to).contains(&piece.start)

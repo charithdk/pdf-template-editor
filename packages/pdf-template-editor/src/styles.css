@@ -1338,6 +1338,10 @@ textarea.pte-text-input {
   gap: 6px;
 }
 
+.pte-check:has(:disabled) {
+  opacity: 0.4;
+}
+
 .pte-add {
   color: var(--pte-accent);
 }
@@ -1786,6 +1790,11 @@ textarea.pte-text-input {
     color: GrayText;
     opacity: 1;
     forced-color-adjust: none;
+  }
+
+  .pte-check:has(:disabled) {
+    color: GrayText;
+    opacity: 1;
   }
 
   .pte-separator {

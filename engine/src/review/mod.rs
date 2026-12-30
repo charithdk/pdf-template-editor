@@ -12,6 +12,7 @@ use crate::fonts::Fonts;
 use crate::format::Format;
 use crate::images::Images;
 use crate::layout::Pages;
+use crate::layout::page::Page;
 use crate::pdf::options::STANDARDS;
 use crate::template::{Block, Color, Input, InputType, Template, Words, find_input};
 use contrast::{contrast, shade};
@@ -69,6 +70,8 @@ pub struct Subject<'a> {
     pub template: &'a Template,
     /// The pages with the sample data. Everything is there once.
     pub pages: &'a Pages,
+    /// The headers and footers that none of these pages has.
+    pub missing: &'a [Page],
     pub fonts: &'a Fonts,
     pub images: &'a Images,
 }
@@ -109,7 +112,7 @@ impl Finding {
 /// `mistakes` are the ones that are known already.
 pub fn review(subject: Subject, mistakes: Vec<Problem>) -> Review {
     let template = subject.template;
-    let first = template.first_page.as_ref();
+    let (first, even) = (template.first_page.as_ref(), template.even_pages.as_ref());
     // In the order of the numbers that stories have.
     let places = [
         Places::of(&template.body, "body"),
@@ -117,6 +120,8 @@ pub fn review(subject: Subject, mistakes: Vec<Problem>) -> Review {
         Places::of(&template.footer, "footer"),
         Places::of(first.map_or(&[], |first| &first.header), "firstPage.header"),
         Places::of(first.map_or(&[], |first| &first.footer), "firstPage.footer"),
+        Places::of(even.map_or(&[], |even| &even.header), "evenPages.header"),
+        Places::of(even.map_or(&[], |even| &even.footer), "evenPages.footer"),
     ];
     let mut findings = damaged_images(subject, &places);
     let existing = template.body.iter().position(has_existing_page);
@@ -151,7 +156,7 @@ fn has_existing_page(block: &Block) -> bool {
 }
 
 /// Image files that can't be read to the end. Only their start is looked at when they're added.
-fn damaged_images<'a>(Subject { images, .. }: Subject, places: &[Places<'a>; 5]) -> Vec<Finding> {
+fn damaged_images<'a>(Subject { images, .. }: Subject, places: &[Places<'a>]) -> Vec<Finding> {
     let mut damaged: BTreeMap<&str, Vec<String>> = BTreeMap::new();
     for place in places.iter().flat_map(Places::images) {
         if let Some(source) = &place.item.source
@@ -263,10 +268,10 @@ fn structure(Subject { template, pages, .. }: Subject, body: &Places) -> Vec<Fin
 }
 
 /// Letters that can't be printed, and those that are hard to read.
-fn texts(subject: Subject, places: &[Places; 5], mistakes: &[Problem], is_tagged: bool) -> Vec<Finding> {
-    let Subject { template, pages, fonts, .. } = subject;
+fn texts(subject: Subject, places: &[Places], mistakes: &[Problem], is_tagged: bool) -> Vec<Finding> {
+    let Subject { template, pages, missing, fonts, .. } = subject;
     let mut check = PageCheck::new(fonts, places);
-    check.run(pages);
+    check.run(pages, missing);
     let mut findings = too_long(subject, places);
     let is_known = |problem: &Problem| mistakes.iter().any(|mistake| mistake.path.starts_with(&problem.path));
     findings.extend(check.problems.iter().filter(|problem| !is_known(problem)).cloned().map(Finding::hint));
@@ -317,7 +322,7 @@ fn texts(subject: Subject, places: &[Places; 5], mistakes: &[Problem], is_tagged
 }
 
 /// Text boxes grow with their text, but they are never broken.
-fn too_long(Subject { template, pages, .. }: Subject, places: &[Places; 5]) -> Vec<Finding> {
+fn too_long(Subject { template, pages, .. }: Subject, places: &[Places]) -> Vec<Finding> {
     let mut findings = Vec::new();
     for placed in pages.pages.iter().flat_map(|sheet| &sheet.body.objects) {
         if !placed.object.text.items.is_empty()

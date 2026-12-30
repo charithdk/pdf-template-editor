@@ -168,7 +168,7 @@ test('text with a font of the PDF looks the same when it comes back', async () =
   // Everything is laid out again if the settings change, here without any text.
   layout.open(empty.doc, false)
   expect(lines().flatMap(({ runs }) => runs)).toEqual([])
-  layout.update(written.doc, false)
+  layout.update(written.doc, false, BODY)
   expect(lines()).toEqual(before)
 })
 
@@ -227,7 +227,8 @@ test('a PDF that carries its template opens with it', async () => {
   const made = await next.render({ title: 'Statement for December' }, { includeTemplate: true })
   const opened = await loadTemplate(made)
   expect(opened.document).toEqual(next.document)
-  expect(await opened.render({ title: 'B' })).toEqual(await next.render({ title: 'B' }))
+  const date = new Date('2026-12-23T10:00:00Z')
+  expect(await opened.render({ title: 'B' }, { date })).toEqual(await next.render({ title: 'B' }, { date }))
   // Without the template inside, it's a PDF like any other.
   const plain = await loadTemplate(await next.render({ title: 'Statement for December' }))
   expect(pageOf(plain)).toMatchObject({ type: 'pdf-page', page: 0 })

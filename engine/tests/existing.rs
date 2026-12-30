@@ -123,6 +123,18 @@ fn objects_stay_where_they_are_dropped() {
 }
 
 #[test]
+fn tells_pages_from_a_pdf_from_the_others() {
+    let mut pdf_page = invoice(1);
+    let (engine, pages) = open(&pdf_page);
+    assert_eq!(pages, 3);
+    let own = (595.28, 841.89, 1, false);
+    assert_eq!(engine.editor_sizes().unwrap(), [own, (300.0, 400.0, 1, true), own]);
+    // They can also have the same size.
+    (pdf_page["width"], pdf_page["height"]) = (json!(595.28), json!(841.89));
+    assert_eq!(open(&pdf_page).0.editor_sizes().unwrap(), [own, (595.28, 841.89, 1, true), own]);
+}
+
+#[test]
 fn clicks_and_arrows_go_to_the_closest_letters_where_texts_share_their_room() {
     // Names and their values, each with room up to the right margin.
     let names = frame([40.0, 40.0, 220.0, 24.0], json!([line(40.0, "Number"), line(52.0, "Date")]));

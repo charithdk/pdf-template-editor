@@ -10,6 +10,7 @@ use crate::data;
 use crate::error::{Code, Error, Problem, Result};
 use crate::format::Format;
 use crate::json;
+use crate::numerals::Numerals;
 use crate::package::{ATTACHMENTS, IMAGES};
 use serde::de::value::MapAccessDeserializer;
 use serde::de::{DeserializeOwned, MapAccess, Visitor};
@@ -68,7 +69,12 @@ pub struct Template {
     pub footer: Vec<Block>,
     /// The header and footer of the first page, if they are different there.
     #[serde(default)]
-    pub first_page: Option<FirstPage>,
+    pub first_page: Option<HeaderFooter>,
+    /// Those of all pages with an even number, if they are different there. The others are for odd ones then.
+    #[serde(default)]
+    pub even_pages: Option<HeaderFooter>,
+    #[serde(default)]
+    pub page_numbers: PageNumbering,
     #[serde(default)]
     pub bookmarks: Bookmarks,
     /// Files that every PDF gets.
@@ -128,9 +134,44 @@ impl Attachment {
 
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(deny_unknown_fields, default)]
-pub struct FirstPage {
+pub struct HeaderFooter {
     pub header: Vec<Block>,
     pub footer: Vec<Block>,
+}
+
+/// How page numbers are written, and which one the first page has.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields, default)]
+pub struct PageNumbering {
+    pub format: Numerals,
+    pub start: u32,
+}
+
+impl Default for PageNumbering {
+    fn default() -> Self {
+        PageNumbering { format: Numerals::Digits, start: 1 }
+    }
+}
+
+impl PageNumbering {
+    /// The number that a page has. The first one is page 1 here, whatever its number is.
+    pub fn number(&self, page: usize) -> u32 {
+        self.start.saturating_add(u32::try_from(page - 1).unwrap_or(u32::MAX))
+    }
+
+    pub fn write(&self, page: usize) -> String {
+        self.format.write(self.number(page))
+    }
+
+    /// The page whose number is the widest in most fonts.
+    pub fn widest(&self, pages: impl Iterator<Item = usize>) -> Option<usize> {
+        let width = |letter: char| match letter {
+            'm' | 'w' | 'M' | 'W' => 3,
+            'i' | 'j' | 'l' | 'I' => 1,
+            _ => 2,
+        };
+        pages.max_by_key(|page| self.write(*page).chars().map(width).sum::<u32>())
+    }
 }
 
 fn default_language() -> String {
@@ -1360,8 +1401,9 @@ impl Template {
             _ => return Err(Error::new(Code::InvalidTemplate, "The template has no valid \"version\".")),
         }
         let mut template: Template = json::read(json).map_err(unreadable)?;
-        let first = template.first_page.iter_mut().flat_map(|first| [&mut first.header, &mut first.footer]);
-        for story in [&mut template.header, &mut template.body, &mut template.footer].into_iter().chain(first) {
+        let others = [&mut template.first_page, &mut template.even_pages].into_iter().flatten();
+        let others = others.flat_map(|pages| [&mut pages.header, &mut pages.footer]);
+        for story in [&mut template.header, &mut template.body, &mut template.footer].into_iter().chain(others) {
             fill_empty_cells(story);
         }
         Ok(template)
@@ -1377,6 +1419,9 @@ impl Template {
         let mut stories = vec![("header", &*self.header), ("body", &*self.body), ("footer", &*self.footer)];
         if let Some(first) = &self.first_page {
             stories.extend([("firstPage.header", &*first.header), ("firstPage.footer", &*first.footer)]);
+        }
+        if let Some(even) = &self.even_pages {
+            stories.extend([("evenPages.header", &*even.header), ("evenPages.footer", &*even.footer)]);
         }
         stories
     }
@@ -1708,6 +1753,14 @@ impl<'a> Check<'a> {
             self.add("page", "bad-size", format!("Page sizes and margins must be between 0 and {MAX_PAGE} points"));
         } else if p.text_width() < MIN_TEXT_AREA || p.text_height() < MIN_TEXT_AREA {
             self.add("page", "bad-size", "The margins leave no room for text".into());
+        }
+        let PageNumbering { format, start } = self.template.page_numbers;
+        if start > MAX_NUMBER {
+            let message = format!("Page numbers can't start at more than {MAX_NUMBER}");
+            self.add("pageNumbers.start", "bad-page-numbers", message);
+        } else if start == 0 && format != Numerals::Digits {
+            let message = "There is no 0 in letters and Roman numerals, so such page numbers can't start there";
+            self.add("pageNumbers.start", "bad-page-numbers", message.into());
         }
     }
 
@@ -2760,6 +2813,62 @@ pub mod tests {
         assert_eq!(table.header_columns, 1);
         // Only fields with text in them need a font.
         assert_eq!(t.fonts_used(), [("Caladea".into(), false, true), ("Carlito".into(), false, false)]);
+    }
+
+    #[test]
+    fn reads_everything_that_came_with_version_6() {
+        let t = Template::parse(&template(json!({
+            "version": 6,
+            "header": [{ "type": "paragraph", "content": [{ "text": "Left\tMiddle\tRight" }] }],
+            "evenPages": { "footer": [{ "type": "paragraph", "content": [{ "field": "page-number" }] }] },
+            "pageNumbers": { "format": "i", "start": 3 }
+        })))
+        .unwrap();
+        assert_eq!(
+            t.stories().iter().map(|(name, _)| *name).collect::<Vec<_>>(),
+            ["header", "body", "footer", "evenPages.header", "evenPages.footer"]
+        );
+        let numbers = t.page_numbers;
+        assert_eq!((numbers.number(1), numbers.write(2)), (3, "iv".into()));
+        assert_eq!(Template::parse(&template(json!({}))).unwrap().page_numbers, PageNumbering::default());
+
+        // Mistakes are found in every story.
+        let unknown = json!([{ "type": "paragraph", "content": [{ "variable": "nobody" }] }]);
+        let found = messages(json!({ "evenPages": { "header": unknown, "footer": unknown } }));
+        assert_eq!(found.len(), 2);
+        assert!(found[0].starts_with("evenPages.header[0].content[0]: "), "{found:?}");
+        assert!(found[1].starts_with("evenPages.footer[0].content[0]: "), "{found:?}");
+    }
+
+    #[test]
+    fn explains_mistakes_in_page_numbers() {
+        let with = |numbers: Value| messages(json!({ "pageNumbers": numbers }));
+        assert_eq!(with(json!({ "format": "A", "start": 1 })), Vec::<String>::new());
+        assert_eq!(with(json!({ "start": 0 })), Vec::<String>::new());
+        assert_eq!(
+            with(json!({ "format": "a", "start": 0 })),
+            ["pageNumbers.start: There is no 0 in letters and Roman numerals, so such page numbers can't start there"]
+        );
+        assert_eq!(
+            with(json!({ "start": 1_000_000 })),
+            ["pageNumbers.start: Page numbers can't start at more than 999999"]
+        );
+        assert!(with(json!({ "format": "x" }))[0].contains("unknown variant `x`"));
+        assert!(with(json!({ "start": -1 }))[0].contains("expected u32"));
+        assert!(with(json!({ "from": 1 }))[0].contains("unknown field `from`"));
+    }
+
+    #[test]
+    fn knows_which_page_number_is_the_widest() {
+        let widest = |first: char, start: u32, count: usize| {
+            let numbering = PageNumbering { format: Numerals::starting_with(first), start };
+            numbering.widest(1..=count).map(|page| numbering.write(page))
+        };
+        assert_eq!(widest('1', 1, 120).unwrap(), "120");
+        assert_eq!(widest('1', 95, 3).unwrap(), "97");
+        assert_eq!(widest('I', 1, 12).unwrap(), "VIII");
+        assert_eq!(widest('a', 1, 20).unwrap(), "m");
+        assert_eq!(widest('a', 1, 0), None);
     }
 
     #[test]

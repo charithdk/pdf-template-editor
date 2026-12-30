@@ -7,8 +7,8 @@ import { BODY, cursorNear, paragraphBeside, storyNode, storyStart, toPlace, toPo
 import { nudgeObject } from './objects.js'
 import { pdfPages } from './pdf-pages.js'
 import { findNode, textBeside } from './placing.js'
-import { nodes } from './schema.js'
-import { cursorAt, isWhole } from './select.js'
+import { newLine, nodes } from './schema.js'
+import { cursorAt, isWhole, settingsOf } from './select.js'
 import { tableRow } from './tables.js'
 
 /** The end of the selection that moves. */
@@ -135,12 +135,13 @@ export function selectNext(editor: Editor, direction: 1 | -1): void {
 
 /** Below a table at the end of a header or footer there is no line to go to, so this adds one. */
 function moveBelowTable(editor: Editor, step: Step, extend: boolean): void {
-  const row = tableRow(editor.state.selection.$head)
+  const { story, state } = editor
+  const row = tableRow(state.selection.$head)
   if (step !== Step.Down || extend || !row) return
   const end = row.tablePos + row.table.nodeSize
-  if (editor.state.doc.resolve(end).nodeAfter) return
+  if (state.doc.resolve(end).nodeAfter) return
   editor.run((state, dispatch) => {
-    const tr = state.tr.insert(end, nodes.paragraph.create())
+    const tr = state.tr.insert(end, story === BODY ? nodes.paragraph.create() : newLine(settingsOf(state)))
     dispatch?.(tr.setSelection(cursorAt(tr.doc, end + 1)).scrollIntoView())
     return true
   })

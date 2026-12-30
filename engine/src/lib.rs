@@ -22,6 +22,7 @@ mod images;
 mod json;
 mod layout;
 mod names;
+mod numerals;
 mod package;
 mod pdf;
 mod reduce;

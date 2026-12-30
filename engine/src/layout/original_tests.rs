@@ -400,6 +400,19 @@ fn page_numbers_move_nothing() {
     assert_eq!(drawn(&pages[0]), ["Page 1", "of 1"]);
 }
 
+#[test]
+fn page_numbers_of_existing_pages_follow_the_document() {
+    let mut sheet = letter();
+    sheet.frames[1]["content"][0]["original"]["lines"][0]["numbers"] = json!([1, 1]);
+    let drawn_with = |numbers: Value| {
+        let document = with_style(json!({ "body": [sheet.page()], "pageNumbers": numbers }));
+        drawn(&pages(document).pages[0].body)
+    };
+    assert_eq!(drawn_with(json!({})), Vec::<String>::new(), "as it is in the PDF");
+    assert_eq!(drawn_with(json!({ "format": "i" })), ["Page i of 1"]);
+    assert_eq!(drawn_with(json!({ "start": 7 })), ["Page 7 of 1"]);
+}
+
 /// A page with two columns and a page number in its footer, below a line.
 fn page_with_footer() -> Sheet {
     let mut sheet = Sheet::default();

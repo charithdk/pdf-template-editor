@@ -26,7 +26,8 @@ use crate::fonts::Fonts;
 use crate::images::AllImages;
 use crate::layout::Pages;
 use crate::layout::flow::Shaped;
-use crate::template::{Bookmarks, Template};
+use crate::numerals::Numerals;
+use crate::template::{Bookmarks, PageNumbering, Template};
 use attached::Attached;
 use lopdf::{Dictionary, Document, Object, ObjectId};
 use objects::{compressed, dict, name, text};
@@ -95,6 +96,10 @@ pub fn write(job: Job, extras: Extras) -> Result<Vec<u8>> {
         if wanted == Bookmarks::Shown {
             catalog.set("PageMode", name("UseOutlines"));
         }
+    }
+    let numbering = job.template.page_numbers;
+    if numbering != PageNumbering::default() {
+        catalog.set("PageLabels", page_labels(numbering, pages.len()));
     }
     let count = pages.len() as i64;
     doc.set_object(page_tree, dict([("Type", name("Pages")), ("Kids", pages.into()), ("Count", count.into())]));
@@ -275,6 +280,33 @@ fn catalog(doc: &mut Document, language: &str, extras: Extras, page_tree: Object
         catalog.set("Extensions", dict([("ADBE", extension.into())]));
     }
     catalog
+}
+
+/// What PDF programs call the pages in their lists.
+fn page_labels(numbering: PageNumbering, count: usize) -> Dictionary {
+    let mut labels: Vec<Object> = Vec::new();
+    let mut before = None;
+    for page in 0..count {
+        let number = numbering.number(page + 1);
+        // Labels that count can't start at 0.
+        let kind = (number > 0).then(|| numbering.format.suited_to(number));
+        if before.replace(kind) == Some(kind) {
+            continue;
+        }
+        let style = kind.map(|kind| match kind {
+            Numerals::Digits => "D",
+            Numerals::SmallLetters => "a",
+            Numerals::Letters => "A",
+            Numerals::SmallRoman => "r",
+            Numerals::Roman => "R",
+        });
+        let label = match style {
+            Some(style) => dict([("S", name(style)), ("St", i64::from(number).into())]),
+            None => dict([("P", text("0"))]),
+        };
+        labels.extend([(page as i64).into(), label.into()]);
+    }
+    dict([("Nums", labels.into())])
 }
 
 fn missing_letters(missing: &[Missing]) -> Error {

@@ -2,7 +2,7 @@ import type { PagePieces } from '../pdfs.js'
 import type { FieldKind } from '../types.js'
 import type { Box, Drawing, GlyphRun, Layer, Layout, ObjectView, PageView, PdfView, TextLine } from './layout.js'
 import { PdfDrawing } from './pdf-drawing.js'
-import { BODY, FIRST_FOOTER, FIRST_HEADER, FOOTER, HEADER, type Story } from './places.js'
+import { BODY, EVEN_FOOTER, EVEN_HEADER, FIRST_FOOTER, FIRST_HEADER, FOOTER, HEADER, type Story } from './places.js'
 
 type Attributes = Record<string, string | number>
 
@@ -12,6 +12,8 @@ export const storyClass: Record<Story, string> = {
   [FOOTER]: 'pte-in-footer',
   [FIRST_HEADER]: 'pte-in-header',
   [FIRST_FOOTER]: 'pte-in-footer',
+  [EVEN_HEADER]: 'pte-in-header',
+  [EVEN_FOOTER]: 'pte-in-footer',
 }
 
 function svg(tag: string, attributes: Attributes, parent?: Element): SVGElement {

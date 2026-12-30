@@ -42,7 +42,7 @@ function languageOptions(current: string): (readonly [string, string])[] {
 
 /** Title, language and pages, and what comes with them in the PDF. */
 export function DocumentPanel({ editor, snapshot }: ToolProps): ReactElement {
-  const { settings, hasFirstPage } = snapshot
+  const { settings, hasFirstPage, hasEvenPages } = snapshot
   const { page, title, language } = settings
   const { width, height, margins, headerDistance, footerDistance } = page
   const [problem, setProblem] = useState<string>()
@@ -121,8 +121,11 @@ export function DocumentPanel({ editor, snapshot }: ToolProps): ReactElement {
           onCommit={(footerDistance) => change({ footerDistance })}
         />
       </div>
-      <Check isOn={hasFirstPage} onChange={(isOn) => editor.setDifferentFirstPage(isOn)}>
+      <Check isOn={hasFirstPage} onChange={(isOn) => editor.setDifferent('firstPage', isOn)}>
         Different on the first page
+      </Check>
+      <Check isOn={hasEvenPages} onChange={(isOn) => editor.setDifferent('evenPages', isOn)}>
+        Different on odd and even pages
       </Check>
       <h2>Properties of the PDF</h2>
       <DetailFields editor={editor} snapshot={snapshot} />

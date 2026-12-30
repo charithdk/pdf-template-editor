@@ -218,6 +218,36 @@ fn bookmarks_of(pdf: &Document) -> Vec<String> {
 }
 
 #[test]
+fn pdf_programs_know_the_numbers_of_pages() {
+    // For each label the page where it starts, its style, the first number and what stands before it.
+    let labels = |numbers: Value, pages: usize| {
+        let next = json!({ "type": "page-break" });
+        let mut document = simple(&["One"]);
+        document["body"] =
+            json!((1..pages).fold(vec![paragraph("a")], |body, _| [body, vec![next.clone(), paragraph("a")]].concat()));
+        document["pageNumbers"] = numbers;
+        let pdf = Document::load_mem(&open(&document).0.render("{}", DATE).unwrap()).unwrap();
+        assert_eq!(pdf.get_pages().len(), pages);
+        let labels = pdf.catalog().unwrap().get(b"PageLabels").ok()?.as_dict().unwrap();
+        let labels = labels.get(b"Nums").unwrap().as_array().unwrap().chunks(2).map(|pair| {
+            let label = pair[1].as_dict().unwrap();
+            let style = if label.has(b"S") { name_in(label, "S") } else { Default::default() };
+            let start = label.get(b"St").map_or(0, |start| start.as_i64().unwrap());
+            format!("{} {style}{start}{}", pair[0].as_i64().unwrap(), text_in(label, "P").unwrap_or_default())
+        });
+        Some(labels.collect::<Vec<_>>())
+    };
+    assert_eq!(labels(json!({}), 2), None);
+    assert_eq!(labels(json!({ "format": "1", "start": 1 }), 2), None);
+    assert_eq!(labels(json!({ "format": "i" }), 3).unwrap(), ["0 r1"]);
+    assert_eq!(labels(json!({ "format": "I", "start": 4 }), 1).unwrap(), ["0 R4"]);
+    assert_eq!(labels(json!({ "format": "A" }), 1).unwrap(), ["0 A1"]);
+    // Labels can't count from 0, and letters end at some point.
+    assert_eq!(labels(json!({ "start": 0 }), 3).unwrap(), ["0 00", "1 D1"]);
+    assert_eq!(labels(json!({ "format": "a", "start": 259 }), 4).unwrap(), ["0 a259", "2 D261"]);
+}
+
+#[test]
 fn headings_become_bookmarks() {
     let mut document = simple(&[]);
     document["fallbackFonts"] = json!(["Tajawal"]);

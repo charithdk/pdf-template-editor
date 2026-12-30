@@ -111,6 +111,8 @@ await writeFile('invoice.pdftemplate', await template.toFile())
 | `inputs`, `sample` | [What changes from one PDF to the next](#inputs-and-data), and a complete example of it. |
 | `header`, `body`, `footer` | Lists of [blocks](#blocks). Only `body` has to be there. |
 | `firstPage` | `{ "header": […], "footer": […] }`, if they are different on the first page. |
+| `evenPages` | The same for the pages with an even number. `header` and `footer` are only on the odd ones then. |
+| `pageNumbers` | [How the pages are counted](#page-numbers). Without it, 1, 2, 3. |
 | `details`, `bookmarks`, `attachments` | [What comes with the pages](#what-comes-with-the-pages) in the PDF. |
 | `fontSubstitutes` | Written by the editor for [pages of existing PDFs](#pages-of-existing-pdfs). |
 
@@ -131,6 +133,23 @@ This is what a document without `page` gets: A4 with margins of one inch.
 ```
 
 The two distances are those of the header and the footer from the edge of the page. If the header or footer needs more room than the margin has, the text makes room for it.
+
+### Page numbers
+
+With these, the first page has the number iv, and the next one has v:
+
+```json
+{
+  "pageNumbers": { "format": "i", "start": 4 }
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `format` | `1` for 1, 2, 3, `a` for a, b, c, `A` for A, B, C, `i` for i, ii, iii, or `I` for I, II, III. Without it, `1`. After z come aa and bb. Numbers above 260 in letters and above 3999 in Roman numerals have digits. |
+| `start` | The number of the first page. Without it, 1. Letters and Roman numerals have no 0. |
+
+They count for every field with a `page-number`, and PDF programs show them beside the pages. They also say which pages are even, so here the first one is. `firstPage` is always about the first page, whatever its number is, and `page-count` is how many pages there are.
 
 ### Styles
 

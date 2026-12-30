@@ -7,9 +7,7 @@ use std::collections::BTreeSet;
 
 mod common;
 use common::random::{Dice, inputs};
-use common::{caret, every_place, line, page, paragraph, picture, simple, template, walk, with_fonts};
-
-const STORIES: [(Story, &str); 3] = [(Story::Body, "body"), (Story::Header, "header"), (Story::Footer, "footer")];
+use common::{STORIES, caret, every_place, line, page, paragraph, picture, simple, template, walk, with_fonts};
 
 const START: Place = Place { paragraph: 0, offset: 0, trailing: false };
 
@@ -346,14 +344,14 @@ fn editing_gives_the_same_pages_as_opening() {
     let table = t["body"].as_array().unwrap().iter().position(|b| b["type"] == "table").unwrap();
     let long = json!({ "type": "paragraph", "content": [{ "text": "More text. ".repeat(80) }] });
     let edits = [
-        ("body", 2, 1, json!([paragraph("Changed")])),
-        ("body", 5, 0, json!([long, { "type": "page-break" }, long])),
-        ("body", 0, 3, json!([])),
-        ("header", 0, 1, json!([paragraph("One"), paragraph("Two"), paragraph("Three")])),
-        ("body", table, 1, json!([])),
-        ("footer", 0, 1, json!([{ "type": "paragraph", "content": [{ "field": "page-count" }] }])),
-        ("body", 1, 4, json!([long])),
-        ("header", 0, 3, json!([])),
+        ("/body", 2, 1, json!([paragraph("Changed")])),
+        ("/body", 5, 0, json!([long, { "type": "page-break" }, long])),
+        ("/body", 0, 3, json!([])),
+        ("/header", 0, 1, json!([paragraph("One"), paragraph("Two"), paragraph("Three")])),
+        ("/body", table, 1, json!([])),
+        ("/footer", 0, 1, json!([{ "type": "paragraph", "content": [{ "field": "page-count" }] }])),
+        ("/body", 1, 4, json!([long])),
+        ("/header", 0, 3, json!([])),
     ];
     let mut fresh = with_fonts();
     for (story, from, delete, blocks) in edits {
@@ -364,11 +362,15 @@ fn editing_gives_the_same_pages_as_opening() {
     assert!(pages > 2);
 }
 
+fn blocks_of<'a>(t: &'a mut Value, name: &str) -> &'a mut Vec<Value> {
+    t.pointer_mut(name).and_then(Value::as_array_mut).unwrap()
+}
+
 /// Changes blocks in the editor and in the document.
 fn splice(engine: &mut Engine, t: &mut Value, name: &str, from: usize, delete: usize, blocks: Value) -> usize {
     let story = STORIES.iter().find(|(_, other)| *other == name).unwrap().0;
     let pages = engine.editor_splice(story, from, delete, &blocks.to_string()).unwrap();
-    t[name].as_array_mut().unwrap().splice(from..from + delete, blocks.as_array().unwrap().clone());
+    blocks_of(t, name).splice(from..from + delete, blocks.as_array().unwrap().clone());
     pages
 }
 
@@ -397,26 +399,38 @@ fn any_document_can_be_edited() {
         let height = 90 + dice.roll(400);
         t["page"] =
             json!({ "width": 260, "height": height, "margins": { "top": 20, "right": 20, "bottom": 20, "left": 20 } });
+        // Some have other headers and footers on the first page, on even pages, or on both.
+        for name in ["firstPage", "evenPages"] {
+            if dice.roll(3) == 0 {
+                t[name] = json!({ "header": dice.furniture(), "footer": dice.furniture() });
+            }
+        }
+        let format = ["1", "a", "I"][dice.roll(3) as usize];
+        t["pageNumbers"] = json!({ "format": format, "start": 1 + dice.roll(12) });
+        let stories: Vec<&str> =
+            STORIES.iter().map(|(_, name)| *name).filter(|name| t.pointer(name).is_some()).collect();
         // One letter on each line fills hundreds of pages, which only takes time.
         if engine.editor_open(&t.to_string(), false).unwrap() > 20 {
             continue;
         }
         for change in 0..4 {
             println!("round {round}, change {change}"); // only shown if the test fails
-            let (_, name) = STORIES[dice.roll(4).saturating_sub(1) as usize];
-            let mut length = t[name].as_array().unwrap().len();
+            let name = stories[dice.roll(stories.len() as u64 + 1).saturating_sub(1) as usize];
+            let is_body = name == "/body";
+            let mut length = blocks_of(&mut t, name).len();
             let from = dice.roll(length as u64 + 1) as usize;
             let delete = dice.roll((length - from) as u64 + 1) as usize;
-            let mut blocks: Vec<Value> = dice.body();
-            blocks.truncate(if name == "body" { 3 } else { 1 });
-            blocks.retain(|block| name == "body" || block["type"] != "page-break");
+            let mut blocks: Vec<Value> = if is_body || dice.roll(2) == 0 { dice.body() } else { dice.furniture() };
+            blocks.truncate(if is_body { 3 } else { 1 });
+            blocks.retain(|block| is_body || block["type"] != "page-break");
             length += blocks.len();
             assert!(length < 40);
             let pages = splice(&mut engine, &mut t, name, from, delete, json!(blocks));
             let mut in_sections = t.clone();
             in_sections["inputs"] = inputs();
-            for (_, name) in STORIES {
-                in_sections[name] = json!(dice.in_sections(t[name].as_array().unwrap(), &[]));
+            for name in &stories {
+                let blocks = blocks_of(&mut in_sections, name);
+                *blocks = dice.in_sections(blocks, &[]);
             }
             assert_eq!(pages, fresh.editor_open(&in_sections.to_string(), false).unwrap());
             assert!(picture(&mut engine, pages) == picture(&mut fresh, pages), "after changing the {name} at {from}");
@@ -681,6 +695,34 @@ fn has_a_header_of_its_own_on_the_first_page() {
     assert!(caret(&mut engine, Story::FirstHeader, 1).is_none() && caret(&mut engine, Story::Header, 1).is_some());
     engine.editor_splice(Story::FirstHeader, 1, 1, "[]").unwrap();
     assert_eq!(numbers(&page(&mut engine, 0), 0, "text", "paragraph"), [(3, 0)]);
+}
+
+#[test]
+fn has_headers_of_their_own_on_even_pages() {
+    let next = json!({ "type": "page-break" });
+    let body = [paragraph("a"), next.clone(), paragraph("b"), next.clone(), paragraph("c"), next, paragraph("d")];
+    let mut t = simple(json!(body));
+    let numbered =
+        |text: &str| json!([{ "type": "paragraph", "content": [{ "text": text }, { "field": "page-number" }] }]);
+    t["header"] = numbered("odd ");
+    t["evenPages"] = json!({ "header": [paragraph("even")], "footer": numbered("") });
+    t["pageNumbers"] = json!({ "format": "i" });
+    let (mut engine, pages) = open(&t);
+    assert_eq!(pages, 4);
+    let mut below = |p: usize| numbers(&page(&mut engine, p), 0, "text", "paragraph");
+    assert_eq!(
+        [below(0), below(1), below(2), below(3)],
+        [vec![(1, 0)], vec![(5, 0), (6, 0)], vec![(1, 0)], vec![(5, 0), (6, 0)]]
+    );
+    let mut has = |story, page| engine.editor_caret(story, page, START).unwrap().is_some();
+    assert_eq!([0, 1, 2, 3].map(|page| has(Story::Header, page)), [true, false, true, false]);
+    assert_eq!([0, 1, 2, 3].map(|page| has(Story::EvenHeader, page)), [false, true, false, true]);
+    // Text can only be changed for all of these pages at once.
+    let places = [1, 3].map(|page| engine.editor_caret(Story::EvenFooter, page, START).unwrap().unwrap().y);
+    engine.editor_splice(Story::EvenFooter, 0, 1, &json!([paragraph("x"), paragraph("y")]).to_string()).unwrap();
+    let after = [1, 3].map(|page| engine.editor_caret(Story::EvenFooter, page, START).unwrap().unwrap().y);
+    assert!(after[0] < places[0] && after[1] < places[1], "a longer footer starts further up");
+    assert!(engine.editor_splice(Story::FirstHeader, 0, 1, "[]").is_err(), "there is none");
 }
 
 #[test]

@@ -66,15 +66,28 @@ function numbersFrom(seed: number): () => number {
   }
 }
 
+/** What a run does more often than others. */
+interface Focus {
+  /** The parts of the editor whose tools it uses. */
+  tools: string
+  /** How often it does that: 0 is never, 1 is always. */
+  often: number
+}
+
+/** The tools for what is selected, such as a table, an image or the page of a PDF, and the list of problems. */
+const usual: Focus = { tools: '.pte-context, .pte-page-tools, .pte-story-tools, .pte-checks', often: 0 }
+/** Going in and out of headers and footers between changes is the hardest thing for "Undo". */
+const headers: Focus = { tools: '.pte-places, .pte-story-tools', often: 0.45 }
+
 /** Does one random thing, and says what. */
-async function act(page: Page, next: () => number, texts: string[]): Promise<string> {
+async function act(page: Page, next: () => number, texts: string[], focus: Focus): Promise<string> {
   const { keyboard, mouse } = page
   const any = <T>(list: readonly T[]): T => list[Math.floor(next() * list.length)]!
   const between = (from: number, to: number) => Math.round(from + next() * (to - from))
   const area = (await page.locator('.pte-scroller').boundingBox())!
   const spot = () => [between(area.x + 20, area.x + area.width - 20), between(area.y + 5, area.y + area.height - 15)] as const
   const isWindowOpen = (await page.locator('.pte-popover:popover-open').count()) > 0
-  const kind = isWindowOpen && next() < 0.7 ? 1 : next()
+  const kind = next() < (isWindowOpen ? 0.7 : focus.often) ? 1 : next()
   if (kind < 0.3) {
     const key = any(keys)
     await keyboard.press(key)
@@ -114,21 +127,21 @@ async function act(page: Page, next: () => number, texts: string[]): Promise<str
     await mouse.up()
     return `drag ${handle ? 'a handle ' : ''}from ${x}, ${y} to ${toX}, ${toY}`
   }
-  return useTool(page, any(values), any(['Enter', 'Tab', 'Escape']), [next(), next(), next()])
+  return useTool(page, focus, any(values), any(['Enter', 'Tab', 'Escape']), [next(), next(), next()])
 }
 
 type Tool = HTMLButtonElement | HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement
 
-/**
- * Uses a random button or field of the editor: often in the small window if one is open, or among the tools for what is
- * selected, such as a table, an image or the page of a PDF, and in the list of problems if it can be seen.
- */
-async function useTool(page: Page, value: string, key: string, dice: [number, number, number]): Promise<string> {
-  const tool = await page.evaluateHandle(([where, which]) => {
+type Dice = [where: number, which: number, choice: number]
+
+/** Uses a random button or field of the editor: often in the small window if one is open, or in what the run is about. */
+async function useTool(page: Page, { tools, often }: Focus, value: string, key: string, dice: Dice): Promise<string> {
+  const pick = { tools, share: often > 0 ? 0.8 : 0.5, where: dice[0], which: dice[1] }
+  const tool = await page.evaluateHandle(({ tools: special, share, where, which }) => {
     const root = document.querySelector('.pte-root')!
     const open = root.querySelector('.pte-popover:popover-open')
-    const special = [...root.querySelectorAll('.pte-context, .pte-page-tools, .pte-story-tools, .pte-checks')]
-    const scopes = open && where < 0.85 ? [open] : where < 0.5 && special.length > 0 ? special : [root]
+    const parts = [...root.querySelectorAll(special)]
+    const scopes = open && where < 0.85 ? [open] : where < share && parts.length > 0 ? parts : [root]
     const toolsIn = (scope: Element) => {
       const fields = 'button, select, input:not([type=file], [type=color]), textarea'
       return [...scope.querySelectorAll<Tool>(fields)].filter((tool) => !tool.disabled && tool.checkVisibility())
@@ -137,7 +150,7 @@ async function useTool(page: Page, value: string, key: string, dice: [number, nu
     // Some windows only say something.
     const tools = found.length > 0 ? found : toolsIn(root)
     return tools[Math.floor(which * tools.length)]!
-  }, dice)
+  }, pick)
   const { tag, type, name, choices } = await tool.evaluate((tool: Tool) => ({
     tag: tool.tagName,
     type: tool.type,
@@ -237,7 +250,8 @@ const first = Number(process.env.SEED)
 for (let seed = first; seed < first + RUNS; seed++) {
   const { name, open } = starts[seed % starts.length]!
   const isPrinted = Math.floor(seed / starts.length) % 2 === 0
-  test(`run ${seed}: ${name}`, async ({ page, browser, baseURL }, info) => {
+  const focus = seed % 3 === 0 ? headers : usual
+  test(`run ${seed}: ${name}${focus === headers ? ', mostly headers' : ''}`, async ({ page, browser, baseURL }, info) => {
     const problems: string[] = []
     page.on('pageerror', (error) => problems.push(error.stack ?? error.message))
     page.on('console', (message) => message.type() === 'error' && problems.push(message.text()))
@@ -256,7 +270,7 @@ for (let seed = first; seed < first + RUNS; seed++) {
       if (seed % 5 < 2) await openTab(page, 'Checks')
       const next = numbersFrom(seed)
       while (done.length < ACTIONS) {
-        done.push(await act(page, next, isPrinted ? texts : [...texts, ...rareTexts]))
+        done.push(await act(page, next, isPrinted ? texts : [...texts, ...rareTexts], focus))
         expect(problems).toEqual([])
         await expect(page.locator('.pte-failure')).toHaveCount(0)
       }

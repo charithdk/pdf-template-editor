@@ -46,7 +46,7 @@ pub struct Editor {
     show_names: bool,
     body: Vec<Shaped>,
     /// The headers and footers, in the order of [`Story`].
-    furniture: [Vec<Block>; 4],
+    furniture: [Vec<Block>; 6],
     /// The text of each page.
     pages: Vec<Page>,
     /// How many of them only exist on the screen. They come last and are empty.
@@ -311,9 +311,16 @@ impl Engine {
     pub fn editor_open(&mut self, json: &str, show_names: bool) -> Result<usize> {
         let template = Rc::new(Template::read(json)?);
         let filler = Filler::new(&template, values(show_names));
-        let first = template.first_page.clone().unwrap_or_default();
-        let furniture = [&template.header, &template.footer, &first.header, &first.footer];
-        let furniture = furniture.map(|blocks| filler.furniture(blocks, ""));
+        let (first, even) = (template.first_page.as_ref(), template.even_pages.as_ref());
+        let furniture = [
+            Some(&template.header),
+            Some(&template.footer),
+            first.map(|first| &first.header),
+            first.map(|first| &first.footer),
+            even.map(|even| &even.header),
+            even.map(|even| &even.footer),
+        ];
+        let furniture = furniture.map(|blocks| blocks.map(|blocks| filler.furniture(blocks, "")).unwrap_or_default());
         let known = Known::default();
         let substitutes = Rc::new(template.font_substitutes.clone());
         let mut shaper = shaper(&mut self.fonts, &template, &substitutes, &self.next_id, Some(&known));
@@ -394,16 +401,17 @@ impl Engine {
         Ok(())
     }
 
-    /// The width and height of the pages, and how many like this follow each other.
-    pub fn editor_sizes(&self) -> Result<Vec<(f32, f32, usize)>> {
+    /// The width and height of the pages, how many like this follow each other, and whether they come from a PDF.
+    pub fn editor_sizes(&self) -> Result<Vec<(f32, f32, usize, bool)>> {
         let editor = self.editor.as_ref().ok_or_else(not_open)?;
         let usual = &editor.template.page;
-        let mut sizes: Vec<(f32, f32, usize)> = Vec::new();
+        let mut sizes: Vec<(f32, f32, usize, bool)> = Vec::new();
         for page in &editor.pages {
             let [width, height] = page.pdf.as_ref().map_or([usual.width, usual.height], |sheet| sheet.page.size);
-            match sizes.last_mut().filter(|last| (last.0, last.1) == (width, height)) {
+            let is_from_pdf = page.pdf.is_some();
+            match sizes.last_mut().filter(|last| (last.0, last.1, last.3) == (width, height, is_from_pdf)) {
                 Some(last) => last.2 += 1,
-                None => sizes.push((width, height, 1)),
+                None => sizes.push((width, height, 1, is_from_pdf)),
             }
         }
         Ok(sizes)
@@ -780,19 +788,23 @@ fn shaper<'a>(
         fonts,
         fallback: &template.fallback_fonts,
         substitutes,
+        numbering: template.page_numbers,
         next_id,
         max_height: template.page.text_height(),
         known,
     }
 }
 
-fn furniture<'a>(template: &'a Template, blocks: &'a [Vec<Block>; 4]) -> Furniture<'a> {
-    let [header, footer, first_header, first_footer] = blocks;
+fn furniture<'a>(template: &'a Template, blocks: &'a [Vec<Block>; 6]) -> Furniture<'a> {
+    let [header, footer, first_header, first_footer, even_header, even_footer] = blocks;
     let first = Pair { header: first_header, footer: first_footer };
+    let even = Pair { header: even_header, footer: even_footer };
     Furniture {
         page: &template.page,
         usual: Pair { header, footer },
         first: template.first_page.as_ref().map(|_| first),
+        even: template.even_pages.as_ref().map(|_| even),
+        numbering: template.page_numbers,
     }
 }
 

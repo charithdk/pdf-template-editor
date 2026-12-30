@@ -14,7 +14,7 @@ import { currentObject, wrapOf, type Wrap } from './objects.js'
 import type { Zoom } from './pages.js'
 import { sharedFormat, type SharedFormat } from './paragraphs.js'
 import { describeNumbers, type PageNumbers } from './page-numbers.js'
-import { canHaveFields, hasFirstPage, hasOwnPages, storyAt, type Story } from './places.js'
+import { canHaveFields, hasEvenPages, hasFirstPage, hasOwnPages, storyAt, type Story } from './places.js'
 import { repeatTargets, type RepeatTarget } from './repeating.js'
 import { isBarcode, isField, isSame, type Settings } from './schema.js'
 import { currentPdfPage, settingsOf } from './select.js'
@@ -76,6 +76,8 @@ export interface TextSnapshot {
   settings: Settings
   /** Whether the first page has a header and footer of its own. */
   hasFirstPage: boolean
+  /** Whether the pages with an even number have one. */
+  hasEvenPages: boolean
   /** Whether there are pages that can have a header and footer. */
   hasOwnPages: boolean
   /** What the page numbers in the headers and footers are like, if there are any. */
@@ -134,6 +136,7 @@ export function describeText(state: EditorState): TextSnapshot {
   return {
     settings: settingsOf(state),
     hasFirstPage: hasFirstPage(doc),
+    hasEvenPages: hasEvenPages(doc),
     hasOwnPages: hasOwnPages(doc),
     pageNumbers: describeNumbers(doc),
     story: storyAt(selection.$head),

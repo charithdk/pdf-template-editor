@@ -8,6 +8,9 @@ import {
   removeNumbers,
   setNumberLook,
   setNumberOnFirst,
+  setNumbersMirrored,
+  type NumberChoice,
+  type NumberLook,
   type NumberPlace,
 } from '../src/editor/page-numbers.js'
 import { fromNode } from '../src/editor/schema.js'
@@ -27,22 +30,41 @@ function line(text: string, align?: Align, style = footerStyle): Paragraph {
 const edit = (document: Partial<TemplateDocument>): EditorState =>
   openDocument({ ...blankDocument(), body: [line('body', undefined, 'normal')], ...document })
 
-const stories = { header: 0, footer: 2, firstHeader: 3, firstFooter: 4 }
+const stories = {
+  header: 'header',
+  footer: 'footer',
+  firstHeader: 'first_header',
+  firstFooter: 'first_footer',
+  evenHeader: 'even_header',
+  evenFooter: 'even_footer',
+}
 
-/** The lines of a header or footer, with their alignment. */
-function linesOf(state: EditorState, story: keyof typeof stories): string[] {
-  const lines = show(state, stories[story]) as string[]
-  const { header, footer, firstPage } = fromNode(state.doc)
-  const blocks = { header, footer, firstHeader: firstPage?.header, firstFooter: firstPage?.footer }[story] ?? []
-  return lines.map((text, i) => {
-    const { align } = blocks[i] as Paragraph
-    const words = text.replace('|', '').replaceAll('<page-number>', '#').replaceAll('<page-count>', '$').replace(/^headerFooter: /, '')
-    return `${align ? `${align}: ` : ''}${words}`
+/** The lines of a header or footer, with their alignment. If there's none like this, there's nothing. */
+function linesOf(state: EditorState, story: keyof typeof stories): string[] | undefined {
+  const index = state.doc.children.findIndex(({ type }) => type.name === stories[story])
+  if (index < 0) return undefined
+  const lines = show(state, index) as string[]
+  const { header, footer, firstPage, evenPages } = fromNode(state.doc)
+  const blocks = {
+    header,
+    footer,
+    firstHeader: firstPage?.header,
+    firstFooter: firstPage?.footer,
+    evenHeader: evenPages?.header,
+    evenFooter: evenPages?.footer,
+  }[story]!
+  return (blocks as Paragraph[]).map(({ align }, i) => {
+    const text = lines[i]!.replace('|', '').replace(/^headerFooter: /, '')
+    return `${align ? `${align}: ` : ''}${text.replaceAll('<page-number>', '#').replaceAll('<page-count>', '$')}`
   })
 }
 
-const place = (kind: NumberPlace['kind'], side: NumberPlace['side'], look: 0 | 1 | 2 | 3 = 0, isOnFirst = true): Command =>
-  placeNumbers({ kind, side }, look, isOnFirst)
+const place = (
+  kind: NumberPlace['kind'],
+  side: NumberPlace['side'],
+  look: NumberLook = 0,
+  { isOnFirst = true, isMirrored = false }: Partial<NumberChoice> = {},
+): Command => placeNumbers({ kind, side }, { look, isOnFirst, isMirrored })
 
 test('shows page numbers in the language of the document', () => {
   expect(numberLooks('en-US')).toEqual(['1', '1 / 3', 'Page 1', 'Page 1 of 3'])
@@ -61,7 +83,7 @@ test('adds page numbers at one of six places', () => {
   expect(linesOf(run(blank, place('footer', 'left')), 'footer')).toEqual(['#'])
   expect(linesOf(run(blank, place('header', 'right', 1)), 'header')).toEqual(['end: # / $'])
   const state = run(blank, place('header', 'right', 1))
-  expect(describeNumbers(state.doc)).toEqual({ look: 1, place: { kind: 'header', side: 'right' }, isOnFirst: true })
+  expect(describeNumbers(state.doc)).toEqual({ look: 1, place: { kind: 'header', side: 'right' }, isOnFirst: true, isMirrored: false })
   expect(describeNumbers(blank.doc)).toBeUndefined()
   // An empty line that somebody left there isn't needed.
   expect(linesOf(run(edit({ footer: [line('')] }), place('footer', 'right')), 'footer')).toEqual(['end: #'])
@@ -133,7 +155,7 @@ test('page numbers can be in tables', () => {
   const cell = (...content: Block[]) => ({ content: content as Paragraph[] })
   const footer: Block[] = [{ type: 'table', columns: [1, 1], rows: [{ cells: [cell(line('Confidential')), cell(line('Page # of $', 'end'))] }] }]
   const state = edit({ footer })
-  expect(describeNumbers(state.doc)).toEqual({ look: 3, place: undefined, isOnFirst: true })
+  expect(describeNumbers(state.doc)).toEqual({ look: 3, place: undefined, isOnFirst: true, isMirrored: false })
   const shown = (state: EditorState) => show(state, 2)
   expect(shown(run(state, setNumberLook(1)))).toEqual([[['headerFooter: Confidential', 'headerFooter: <page-number> / <page-count>']]])
   expect(shown(run(state, removeNumbers))).toEqual([[['headerFooter: Confidential', 'headerFooter: ']]])
@@ -169,7 +191,7 @@ test('in languages from right to left, page numbers stay at their side', () => {
 
 test('the first page can go without a number', () => {
   const header = [line('Lantern Works')]
-  const state = run(edit({ header }), place('footer', 'center', 0, false))
+  const state = run(edit({ header }), place('footer', 'center', 0, { isOnFirst: false }))
   expect([linesOf(state, 'header'), linesOf(state, 'footer')]).toEqual([['Lantern Works'], ['center: #']])
   expect([linesOf(state, 'firstHeader'), linesOf(state, 'firstFooter')]).toEqual([['Lantern Works'], []])
   expect(describeNumbers(state.doc)!.isOnFirst).toBe(false)
@@ -189,7 +211,51 @@ test('a first page with a header of its own keeps it', () => {
   expect([linesOf(without, 'footer'), linesOf(without, 'firstFooter')]).toEqual([['Lantern Works\t\t#'], []])
   const again = run(without, setNumberOnFirst(true))
   expect([linesOf(again, 'firstHeader'), linesOf(again, 'firstFooter')]).toEqual([['Welcome'], ['end: #']])
-  const moved = run(without, place('header', 'left', 0, false))
+  const moved = run(without, place('header', 'left', 0, { isOnFirst: false }))
   expect([linesOf(moved, 'header'), linesOf(moved, 'firstHeader')]).toEqual([['#'], ['Welcome']])
   expect(fromNode(run(state, removeNumbers).doc).firstPage).toEqual(firstPage)
+})
+
+test('even pages can have their numbers at the other side', () => {
+  const mirrored = { isMirrored: true }
+  const footers = (state: EditorState) => [linesOf(state, 'footer'), linesOf(state, 'evenFooter')]
+  const header = [line('Lantern Works')]
+  const state = run(edit({ header, footer: [line('Care guide', 'center')] }), place('footer', 'right', 2, mirrored))
+  expect(footers(state)).toEqual([['\tCare guide\tPage #'], ['Page #\tCare guide']])
+  expect(linesOf(state, 'evenHeader')).toEqual(['Lantern Works'])
+  expect(describeNumbers(state.doc)).toEqual({ look: 2, place: { kind: 'footer', side: 'right' }, isOnFirst: true, isMirrored: true })
+  // They move and change together.
+  expect(footers(run(state, place('footer', 'left', 2, mirrored)))).toEqual([['Page #\tCare guide'], ['\tCare guide\tPage #']])
+  expect(footers(run(state, setNumberLook(1)))).toEqual([['\tCare guide\t# / $'], ['# / $\tCare guide']])
+  // At the same side again, even pages don't need a header and footer of their own. In the middle, they never do.
+  const same = run(state, setNumbersMirrored(false))
+  expect(footers(same)).toEqual([['\tCare guide\tPage #'], undefined])
+  expect(fromNode(run(same, setNumbersMirrored(true)).doc)).toEqual(fromNode(state.doc))
+  expect(linesOf(run(state, place('header', 'center', 2, mirrored)), 'evenHeader')).toBeUndefined()
+  expect(fromNode(run(state, removeNumbers).doc)).toEqual(fromNode(edit({ header, footer: [line('\tCare guide')] }).doc))
+})
+
+test('even pages with a header of their own keep it', () => {
+  const evenPages = { header: [line('Chapter one')], footer: [] }
+  const state = run(edit({ evenPages }), place('footer', 'right'))
+  expect([linesOf(state, 'footer'), linesOf(state, 'evenFooter')]).toEqual([['end: #'], ['end: #']])
+  const mirrored = run(state, setNumbersMirrored(true))
+  expect([linesOf(mirrored, 'footer'), linesOf(mirrored, 'evenFooter')]).toEqual([['end: #'], ['#']])
+  expect(fromNode(run(mirrored, setNumbersMirrored(false)).doc)).toEqual(fromNode(state.doc))
+  expect(fromNode(run(mirrored, removeNumbers).doc).evenPages).toEqual(evenPages)
+})
+
+test('the first page has its number where its own number says', () => {
+  const firstPage = { header: [line('Welcome')], footer: [] }
+  const sides = (start: number, isOnFirst: boolean) => {
+    const state = run(edit({ firstPage, pageNumbers: { start } }), place('footer', 'right', 0, { isMirrored: true, isOnFirst }))
+    return [linesOf(state, 'firstFooter'), linesOf(state, 'evenFooter'), linesOf(state, 'footer')]
+  }
+  expect(sides(1, true)).toEqual([['end: #'], ['#'], ['end: #']])
+  expect(sides(2, true)).toEqual([['#'], ['#'], ['end: #']])
+  expect(sides(2, false)).toEqual([[], ['#'], ['end: #']])
+  // Without its own header, it's one of the even pages.
+  const state = run(edit({ pageNumbers: { start: 2 } }), place('footer', 'right', 0, { isMirrored: true, isOnFirst: false }))
+  expect(linesOf(state, 'firstFooter')).toEqual([])
+  expect(linesOf(run(state, setNumberOnFirst(true)), 'firstFooter')).toBeUndefined()
 })

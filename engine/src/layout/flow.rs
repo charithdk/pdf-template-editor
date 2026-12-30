@@ -134,11 +134,22 @@ pub struct Room {
 pub struct Rooms {
     pub first: Room,
     pub others: Room,
+    /// The room on the third page, the fifth and so on, if odd and even pages differ.
+    pub third: Option<Room>,
 }
 
 impl Rooms {
+    /// The same room on every page.
+    pub fn same(room: Room) -> Rooms {
+        Rooms { first: room.clone(), others: room, third: None }
+    }
+
     pub fn get(&self, page: usize) -> &Room {
-        if page == 0 { &self.first } else { &self.others }
+        match &self.third {
+            _ if page == 0 => &self.first,
+            Some(third) if page.is_multiple_of(2) => third,
+            _ => &self.others,
+        }
     }
 }
 
@@ -501,7 +512,8 @@ impl Flow<'_> {
             return Some(Wrapped { block: block.clone(), parts });
         }
         let mut surroundings = vec![self.y, f32::from(u8::from(is_empty))];
-        for page in 0..2 {
+        // All pages after these are like one of them.
+        for page in 0..3 {
             let Room { area, obstacles } = self.room(page);
             surroundings.append(&mut describe(area, &obstacles));
         }

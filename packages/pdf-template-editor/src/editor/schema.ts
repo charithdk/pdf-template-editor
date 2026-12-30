@@ -23,6 +23,7 @@ import type {
   Inline,
   Look,
   PageField,
+  PageNumbering,
   PageSetup,
   Paragraph,
   PdfFrame,
@@ -38,10 +39,12 @@ import { fieldNames, shapeNames } from './names.js'
 import { currentOriginal, rememberOriginal } from './originals.js'
 import { wordsToText } from './words.js'
 
-type Story = 'header' | 'body' | 'footer' | 'firstPage'
+type Story = 'header' | 'body' | 'footer' | 'firstPage' | 'evenPages'
 
 /** Everything in a template except its text. It's part of the edited document, so that undo covers it. */
-export type Settings = Required<Omit<TemplateDocument, 'format' | 'version' | 'fontSubstitutes' | Story>>
+export type Settings = Required<Omit<TemplateDocument, 'format' | 'version' | 'fontSubstitutes' | 'pageNumbers' | Story>> & {
+  pageNumbers: Required<PageNumbering>
+}
 
 /** What the engine assumes if a template says nothing about its pages. */
 const usualPage: PageSetup = {
@@ -51,6 +54,8 @@ const usualPage: PageSetup = {
   headerDistance: 36,
   footerDistance: 36,
 }
+
+const usualNumbers: Required<PageNumbering> = { format: '1', start: 1 }
 
 /** How new tables look, and those that are pasted from elsewhere. */
 export const newTable: Partial<Table> = {
@@ -110,7 +115,7 @@ const spoken = (...names: string[]) => ({ role: 'img', 'aria-label': names.filte
 /** Reads and writes attributes as JSON in the clipboard, so that copying inside the editor loses nothing. */
 export function data(attrs: Attrs): { 'data-template': string } {
   // What is copied doesn't look like it did in its PDF, because it goes somewhere else.
-  const { original: _original, alternate: _alternate, ...others } = attrs
+  const { original: _original, alternate: _alternate, isKept: _isKept, ...others } = attrs
   return { 'data-template': JSON.stringify(others) }
 }
 
@@ -189,7 +194,7 @@ const pageFields: Record<PageField | EntryField, [name: string, example: string]
 export const schema: Schema = new Schema({
   nodes: {
     doc: {
-      content: 'header body footer (first_header first_footer)?',
+      content: 'header body footer (first_header first_footer)? (even_header even_footer)?',
       // Undo doesn't cover the substitutes for fonts, which come with the pages of PDFs.
       attrs: { settings: {}, substitutes: { default: {} } },
     },
@@ -198,6 +203,8 @@ export const schema: Schema = new Schema({
     footer: story('footer', 'block*', 'Footer'),
     first_header: story('header', 'block*', 'Header of the first page'),
     first_footer: story('footer', 'block*', 'Footer of the first page'),
+    even_header: story('header', 'block*', 'Header of the even pages'),
+    even_footer: story('footer', 'block*', 'Footer of the even pages'),
     paragraph: {
       group: 'block',
       content: 'inline*',
@@ -214,6 +221,8 @@ export const schema: Schema = new Schema({
         list: null,
         when: null,
         original: null,
+        // Whether a header or footer keeps this line although it looks like one that nobody has used.
+        isKept: false,
       }),
       parseDOM: ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'li', 'blockquote', 'pre'].map((tag) => ({
         tag,
@@ -536,14 +545,43 @@ export function isSame(a: unknown, b: unknown): boolean {
 
 const isObject = (value: unknown) => typeof value === 'object' && value !== null
 
+/** Whether there's a place to write between some blocks. There's none if they are only pictures, or text boxes with their own text. */
+export function hasPlaceForText(blocks: readonly Node[]): boolean {
+  const { paragraph, table, pdf_page, section } = nodes
+  return blocks.some(({ type, children }) => {
+    return [paragraph, table, pdf_page].includes(type) || (type === section && hasPlaceForText(children))
+  })
+}
+
+/**
+ * An empty line for the cursor. As in Word, there's always a place to write in headers and footers, also if there's nothing in them
+ * or just a logo. But the line only belongs to the template if somebody uses it.
+ */
+export function newLine({ styles }: Settings): Node {
+  return nodes.paragraph.create({ style: 'headerFooter' in styles ? 'headerFooter' : 'normal' })
+}
+
+/** Whether a header or footer ends with such a line. Tabs alone are nothing, but a line can have a format of its own. */
+export function endsUnused({ type, children }: Node, settings: Settings): boolean {
+  const line = children.at(-1)
+  if (type === schema.nodes.body || !line?.sameMarkup(newLine(settings)) || hasPlaceForText(children.slice(0, -1))) return false
+  return line.children.every(({ text }) => text !== undefined && /^\t*$/.test(text))
+}
+
+/** Whether there's nothing in a header or footer but such a line. */
+export function isUnused(story: Node, settings: Settings): boolean {
+  return story.childCount === 1 && endsUnused(story, settings)
+}
+
 /** Makes a document for ProseMirror from a template. */
 export function toNode(template: TemplateDocument): Node {
-  const { format: _format, version, header = [], body, footer = [], firstPage, page, ...others } = template
-  const { fontSubstitutes: substitutes = {}, ...rest } = others
+  const { format: _format, version, header, body, footer, firstPage, evenPages, ...others } = template
+  const { fontSubstitutes: substitutes = {}, page, pageNumbers, ...rest } = others
   const settings: Settings = {
     title: '',
     language: 'en-US',
     page: { ...usualPage, ...page },
+    pageNumbers: { ...usualNumbers, ...pageNumbers },
     fallbackFonts: [SYMBOLS],
     inputs: [],
     sample: {},
@@ -552,14 +590,20 @@ export function toNode(template: TemplateDocument): Node {
     attachments: [],
     ...rest,
   }
-  const story = (name: string, blocks: Block[]) => schema.node(name, null, blocks.map(blockToNode))
-  const stories = [
-    story('header', header),
-    story('body', body.length > 0 ? body : [{ type: 'paragraph' }]),
-    story('footer', footer),
-  ]
-  if (firstPage) {
-    stories.push(story('first_header', firstPage.header ?? []), story('first_footer', firstPage.footer ?? []))
+  const story = (name: string, blocks: Block[] = []) => {
+    const children = blocks.map(blockToNode)
+    if (!hasPlaceForText(children)) children.push(newLine(settings))
+    // An empty line that the template has is there for a reason.
+    else if (endsUnused(schema.node(name, null, children), settings)) {
+      const { attrs, content } = children.pop()!
+      children.push(nodes.paragraph.create({ ...attrs, isKept: true }, content))
+    }
+    return schema.node(name, null, children)
+  }
+  const text = schema.node('body', null, body.length > 0 ? body.map(blockToNode) : nodes.paragraph.create())
+  const stories = [story('header', header), text, story('footer', footer)]
+  for (const [name, own] of [['first', firstPage], ['even', evenPages]] as const) {
+    if (own) stories.push(story(`${name}_header`, own.header), story(`${name}_footer`, own.footer))
   }
   const doc = schema.node('doc', { settings, substitutes }, stories)
   return version < FIRST_WITH_TABS ? withoutTabs(doc) : doc
@@ -655,14 +699,17 @@ export function fromNode(
     if (node.type !== nodes.section || convert === blockFromNode) return convert(node)
     return { ...sectionFromNode(node), content: node.children.map(convertAll) }
   }
-  const [header, body, footer, firstHeader, firstFooter] = doc.children.map((story) => story.children.map(convertAll))
   const settings = doc.attrs.settings as Settings
-  const { details, bookmarks, attachments, ...others } = settings
+  const blocksIn = (story: Node) => story.children.slice(0, endsUnused(story, settings) ? -1 : undefined).map(convertAll)
+  const found = Object.fromEntries(doc.children.map((story) => [story.type.name, blocksIn(story)]))
+  const { header, footer, first_header: firstHeader, first_footer: firstFooter, even_header: evenHeader, even_footer: evenFooter } = found
+  const { details, bookmarks, attachments, pageNumbers, ...others } = settings
   const stories = {
     header,
-    body: body!,
+    body: found.body!,
     footer,
     ...(firstHeader && { firstPage: { header: firstHeader, footer: firstFooter } }),
+    ...(evenHeader && { evenPages: { header: evenHeader, footer: evenFooter } }),
   }
   // Text from a PDF can also be on other pages, and styles can use its fonts.
   const used = Object.keys(substitutes).length > 0 ? fontsIn([settings, stories]) : new Set()
@@ -674,6 +721,7 @@ export function fromNode(
     ...(Object.keys(details).length > 0 && { details }),
     ...(bookmarks !== 'headings' && { bookmarks }),
     ...(attachments.length > 0 && { attachments }),
+    ...(!isSame(pageNumbers, usualNumbers) && { pageNumbers }),
     ...(needed.length > 0 && { fontSubstitutes: Object.fromEntries(needed) }),
     ...stories,
   }
@@ -810,7 +858,7 @@ function inlineFromPiece({ node, text }: Piece): Inline {
 
 function paragraphFromNode(node: Node): Paragraph {
   const content = piecesOf(node).map(inlineFromPiece)
-  const { original: _original, ...attrs } = given(node)
+  const { original: _original, isKept: _isKept, ...attrs } = given(node)
   const original = currentOriginal(node)
   return { type: 'paragraph', ...attrs, ...(content.length > 0 && { content }), ...(original && { original }) }
 }

@@ -65,6 +65,22 @@ pub fn paginate(body: &[Shaped], paper: Paper, mut rooms_for: impl FnMut(usize) 
     (pages, rooms)
 }
 
+/// The headers and footers that no page has yet, as they would be on the next ones. Pages come in at most three kinds,
+/// and only the first page can have those of its own.
+pub fn missing_furniture(shaper: &mut Shaper, furniture: Furniture, pages: &Pages) -> Vec<Page> {
+    let count = pages.pages.len();
+    let own = pages.pages.iter().enumerate().filter(|(_, sheet)| sheet.body.pdf.is_none());
+    let mut there: Vec<usize> = own.map(|(page, _)| page + 1).collect();
+    let mut missing = Vec::new();
+    for page in [count + 1, count + 2] {
+        if !there.iter().any(|other| furniture.are_alike(*other, page)) {
+            missing.push(furniture.place(shaper, PageNumbers { page, count: page }));
+            there.push(page);
+        }
+    }
+    missing
+}
+
 /// Lays out the whole document.
 pub fn lay_out(shaper: &mut Shaper, furniture: Furniture, body: &[Block]) -> Pages {
     let page = furniture.page;

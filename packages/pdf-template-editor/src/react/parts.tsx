@@ -545,14 +545,15 @@ export function Choice<T extends string>({ label, value, options, onPick, ...res
 export interface CheckProps {
   isOn: boolean
   title?: string
+  disabled?: boolean
   onChange: (isOn: boolean) => void
   children: ReactNode
 }
 
-export function Check({ isOn, title, onChange, children }: CheckProps): ReactElement {
+export function Check({ isOn, title, disabled, onChange, children }: CheckProps): ReactElement {
   return (
     <label className="pte-check" title={title}>
-      <input type="checkbox" checked={isOn} onChange={() => onChange(!isOn)} />
+      <input type="checkbox" checked={isOn} disabled={disabled} onChange={() => onChange(!isOn)} />
       {children}
     </label>
   )

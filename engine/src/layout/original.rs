@@ -178,7 +178,7 @@ fn lay_out_still(
 ) -> Page {
     let Rect { x, width, .. } = frame.rect;
     let room = Room { area: Area { left: x, top: y, width, bottom: f32::INFINITY }, obstacles: Vec::new() };
-    let rooms = Rooms { first: room.clone(), others: room };
+    let rooms = Rooms::same(room);
     let wraps = Wraps::default();
     let paper = Paper { size: page.size, next_id, wraps: &wraps };
     let mut flow = Flow::on_page(paper, &rooms, 0, y, first);
@@ -319,7 +319,7 @@ impl<'a> Placer<'a> {
             shaped,
             firsts,
             next_id,
-            rooms: Rooms { first: endless.clone(), others: endless },
+            rooms: Rooms::same(endless),
             wraps: Wraps::default(),
             repeats_header: true,
             repeats_footer: true,
@@ -361,7 +361,8 @@ impl<'a> Placer<'a> {
             lowest += LEEWAY.min(((self.page.size[1] - lowest) / 2.0).max(0.0));
         }
         let PdfPage { top: next, bottom, .. } = **self.page;
-        Rooms { first: room(self.page, top, lowest - self.rise), others: room(self.page, next, bottom - self.rise) }
+        let others = room(self.page, next, bottom - self.rise);
+        Rooms { first: room(self.page, top, lowest - self.rise), others, third: None }
     }
 
     fn frames(&self) -> impl Iterator<Item = (usize, &'a Frame)> + use<'a> {

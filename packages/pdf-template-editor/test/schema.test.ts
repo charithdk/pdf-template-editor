@@ -152,6 +152,8 @@ test('keeps everything that a template can say', () => {
     fallbackFonts: [],
     body,
     firstPage: { header: [text], footer: [] },
+    evenPages: { header: [], footer: [text, text] },
+    pageNumbers: { format: 'i', start: 5 },
     details: { title: [{ text: 'For ' }, { variable: 'x' }], author: 'Ada' },
     bookmarks: 'none',
     attachments: [{ file: 'attachments/a.pdf', name: 'Terms.pdf', description: 'All terms', relationship: 'supplement', type: 'application/pdf' }],

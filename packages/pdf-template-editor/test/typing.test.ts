@@ -4,16 +4,16 @@ import { CellSelection } from 'prosemirror-tables'
 import type { EditorView } from 'prosemirror-view'
 import { expect, test } from 'vitest'
 import { blankDocument } from '../src/blank.js'
-import { setFormat, startList } from '../src/editor/paragraphs.js'
+import { setDifferent } from '../src/editor/document.js'
+import { setFormat, setStyle, startList } from '../src/editor/paragraphs.js'
 import { toggle } from '../src/editor/format.js'
 import { HEADER, storyStart } from '../src/editor/places.js'
-import { nodes } from '../src/editor/schema.js'
 import { cursorAt, selectStory, selectWord } from '../src/editor/select.js'
 import { tab } from '../src/editor/tabs.js'
 import * as typing from '../src/editor/typing.js'
 import { insertField, insertTable } from '../src/editor/insert.js'
 import { commandKeys } from '../src/editor/keys.js'
-import { alone, applyChange, undoPlugins, unnoticed } from '../src/editor/undo.js'
+import { alone, applyChange, canGoUnnoticed, undoPlugins, unnoticed } from '../src/editor/undo.js'
 import { any, bodyOf, moveTo, open, openDocument, paragraph, pick, run, show, type } from './notation.js'
 
 const backspace = any(typing.backspace)
@@ -262,13 +262,15 @@ test('what is typed in a header stays there', () => {
     expect(both(inHeader(alone), insertField('page-number'))).toEqual([[alone, 'headerFooter: <page-number>|'], ['page']])
     expect(both(inHeader(alone), backspace, insertText('x'))).toEqual([['headerFooter: x|'], ['page']])
   }
-  expect(both(inHeader('<rectangle square: a>'), insertText('x'), insertText('y'))).toEqual([['<rectangle square: axy|>'], ['page']])
+  const beside = 'headerFooter: '
+  expect(both(inHeader('<rectangle square: a>'), insertText('x'), insertText('y'))).toEqual([['<rectangle square: axy|>', beside], ['page']])
 })
 
 test('takes back letters together, but each command on its own', () => {
   const nothing = () => () => true
   const keys = commandKeys({ ask: nothing, selectNext: nothing })
-  let state = EditorState.create({ doc: open('|').doc, plugins: undoPlugins() })
+  const { doc, selection } = open('|')
+  let state = EditorState.create({ doc, selection, plugins: undoPlugins() })
   const seen = [bodyOf(state)]
   const does = (...commands: Command[]) => {
     for (const command of commands) command(state, (tr) => (state = applyChange(state, tr).state))
@@ -287,27 +289,54 @@ test('takes back letters together, but each command on its own', () => {
   }
 })
 
-test('takes back what people didn’t notice together with the change before it', () => {
-  let state = EditorState.create({ doc: open('|').doc, plugins: undoPlugins() })
+test('undo and redo show what they change', () => {
+  const footer = [paragraph('ef')]
+  const start = openDocument({ ...blankDocument(), body: [paragraph('ab'), paragraph('cd')], footer })
+  let state = EditorState.create({ doc: start.doc, selection: start.selection, plugins: undoPlugins() })
   const does = (...commands: Command[]) => {
     for (const command of commands) command(state, (tr) => (state = applyChange(state, tr).state))
+    return [show(state), show(state, 2)]
   }
-  // Such as the empty lines that come and go with the cursor in a header.
-  const add: Command = (state, dispatch) => {
-    dispatch?.(unnoticed(state.tr.insert(state.doc.content.size - 3, nodes.paragraph.create()), state))
+  const centre = alone(setFormat({ align: 'center' }))
+  const heading = alone(setStyle('heading1'))
+  // After the second one, the history doesn't know any more where the cursor was.
+  does(moveTo(1, 1), centre, heading, undo, undo)
+  expect(does(redo)).toEqual([['ab', 'cd|'], ['ef']])
+  expect(does(redo)).toEqual([['ab', 'heading1: c|d'], ['ef']])
+  does(moveTo(0, 1), centre, heading, undo, undo)
+  expect(does(redo)).toEqual([['ab|', 'heading1: cd'], ['ef']])
+  // A header that comes back leaves the cursor where it is.
+  does(moveTo(0, 1), alone(setDifferent('firstPage', true)), alone(type('x')), undo, undo)
+  expect(does(redo)).toEqual([['a|b', 'heading1: cd'], ['ef']])
+})
+
+test('takes back what people didn’t notice together with the change before it', () => {
+  const { doc, selection } = open('ab|', 'cd')
+  let state = EditorState.create({ doc, selection, plugins: undoPlugins() })
+  const does = (...commands: Command[]) => {
+    for (const command of commands) command(state, (tr) => (state = applyChange(state, tr).state))
+    return show(state)
+  }
+  // This takes something away in front of the cursor, as it happens in a header when the cursor leaves it.
+  const tidy: Command = (state, dispatch) => {
+    if (!canGoUnnoticed(state)) return false
+    dispatch?.(unnoticed(state.tr.delete(state.selection.head - 2, state.selection.head - 1), state))
     return true
   }
-  does(add)
-  expect([bodyOf(state).length, undoDepth(state)]).toEqual([2, 0])
-  does(alone(type('a')), add, add, type('b'), add)
-  expect([bodyOf(state).length, undoDepth(state)]).toEqual([5, 2])
-  does(undo)
-  expect([bodyOf(state).length, undoDepth(state)]).toEqual([4, 1])
-  // It doesn't get in the way of "Redo" either, and taking that back leads to where it was before.
-  does(add, redo)
-  expect([bodyOf(state).length, undoDepth(state)]).toEqual([5, 2])
-  does(undo)
-  expect([bodyOf(state).length, undoDepth(state)]).toEqual([5, 1])
-  does(undo)
-  expect([bodyOf(state).length, undoDepth(state), show(state)[0]]).toEqual([3, 0, '|'])
+  // It can't be taken back without a change to go with.
+  expect(does(tidy)).toEqual(['ab|', 'cd'])
+  expect(does(alone(type('1')), tidy)).toEqual(['a1|', 'cd'])
+  expect(does(alone(type('2')), tidy, tidy)).toEqual(['2|', 'cd'])
+  expect(undoDepth(state)).toBe(2)
+  // As long as there's something to redo, everything has to stay where it was.
+  expect(does(undo, tidy)).toEqual(['a1|', 'cd'])
+  expect(does(undo, tidy)).toEqual(['ab|', 'cd'])
+  expect(does(redo, tidy)).toEqual(['a1|', 'cd'])
+  expect(does(redo)).toEqual(['2|', 'cd'])
+  expect(does(type('34'), tidy)).toEqual(['24|', 'cd'])
+  expect(does(undo)).toEqual(['2|', 'cd'])
+  expect(does(redo, tidy)).toEqual(['4|', 'cd'])
+  expect(does(undo, undo, undo)).toEqual(['ab|', 'cd'])
+  does(redo, redo, redo)
+  expect(bodyOf(state)).toEqual([paragraph('4'), paragraph('cd')])
 })

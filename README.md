@@ -12,7 +12,7 @@ Templates can have:
 - tables with merged cells, borders and shading
 - PNG, JPEG and SVG images, shapes, text boxes, QR codes and barcodes, with text around them if you like
 - fields that people fill in, tick, choose from or sign
-- pages of any size, with headers, footers and page numbers, also different ones on the first page
+- pages of any size, with headers, footers and page numbers, also other ones on the first page and on even pages
 - pages of existing PDFs
 
 What changes from one PDF to the next comes from the data:

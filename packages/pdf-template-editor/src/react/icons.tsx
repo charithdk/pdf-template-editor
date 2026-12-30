@@ -54,6 +54,7 @@ const icons = {
   footer: ['M3.5 11v3h9v-3z', 'M3.5 11V2h9v9'],
   pageCount: 'M2 13L4.6 3M8.6 4.6l-1.1 7.6M12.3 4.6l-1.1 7.6M6.6 7h7.6M6.2 9.8h7.6',
   firstPage: ['M7 8l1.4-1v4.8', 'M3.5 4.6V2h9v2.6zM3.5 4.6V14h9V4.6'],
+  evenPages: ['M3.4 5.4h2M10.6 5.4h2', 'M8 3v10H1.5V3zM8 3v10h6.5V3z'],
 
   rowAbove: 'M2.5 9.5h11v4h-11zM8 1.5v5M5.5 4h5',
   rowBelow: 'M2.5 2.5h11v4h-11zM8 9.5v5M5.5 12h5',

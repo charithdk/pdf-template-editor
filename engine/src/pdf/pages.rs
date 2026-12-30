@@ -107,8 +107,12 @@ impl Sheet {
         self.open(match story {
             Story::Body if is_content => "/Artifact <</Type /Pagination>> BDC\n",
             Story::Body => LAYOUT,
-            Story::Header | Story::FirstHeader => "/Artifact <</Type /Pagination /Subtype /Header>> BDC\n",
-            Story::Footer | Story::FirstFooter => "/Artifact <</Type /Pagination /Subtype /Footer>> BDC\n",
+            Story::Header | Story::FirstHeader | Story::EvenHeader => {
+                "/Artifact <</Type /Pagination /Subtype /Header>> BDC\n"
+            }
+            Story::Footer | Story::FirstFooter | Story::EvenFooter => {
+                "/Artifact <</Type /Pagination /Subtype /Footer>> BDC\n"
+            }
         });
     }
 
