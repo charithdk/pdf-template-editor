@@ -102,6 +102,7 @@
       }
     ]
   },
+  "pageNumbers": { "format": "i", "start": 4 },
   "firstPage": {
     "header": [
       {
@@ -165,12 +166,45 @@
         { "text": "hello@lanternprint.example", "link": "mailto:hello@lanternprint.example", "color": "#0563C1", "underline": true },
         { "text": "\t\tPage " },
         { "field": "page-number" },
-        { "text": " of " },
+        { "text": "\n3 Mill Lane, Cork\t\t" },
         { "field": "page-count" },
-        { "text": "\n3 Mill Lane\t\tCork" }
+        { "text": " pages in all" }
       ]
     }
   ],
+  "evenPages": {
+    "header": [
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "content": [
+          { "variable": "from", "format": { "type": "date", "pattern": "d MMMM" } },
+          { "text": " to " },
+          { "variable": "to", "format": { "type": "date", "pattern": "d MMMM" } },
+          { "text": "\t" },
+          { "variable": "event", "bold": true },
+          { "text": " – draft", "when": { "all": [{ "input": "draft", "is": "yes" }] } },
+          { "text": "\tLantern Print Studio" }
+        ]
+      },
+      { "type": "shape", "shape": "line", "width": 323.53, "height": 0, "border": { "color": "#C5CDD6", "width": 0.75 } }
+    ],
+    "footer": [
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "content": [
+          { "text": "Page " },
+          { "field": "page-number" },
+          { "text": "\t\t" },
+          { "text": "hello@lanternprint.example", "link": "mailto:hello@lanternprint.example", "color": "#0563C1", "underline": true },
+          { "text": "\n" },
+          { "field": "page-count" },
+          { "text": " pages in all\t\t3 Mill Lane, Cork" }
+        ]
+      }
+    ]
+  },
   "body": [
     { "type": "paragraph", "style": "title", "content": [{ "variable": "event" }] },
     {
@@ -254,6 +288,7 @@
         }
       ]
     },
+    { "type": "page-break" },
     { "type": "paragraph", "style": "heading2", "content": [{ "text": "Come along" }] },
     {
       "type": "paragraph",

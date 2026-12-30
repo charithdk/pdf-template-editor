@@ -1,18 +1,23 @@
 import { useLayoutEffect, useRef, type ReactElement } from 'react'
-import { setPage } from '../editor/document.js'
+import { setPage, type OwnPages } from '../editor/document.js'
 import { insertField } from '../editor/insert.js'
+import { pagesName, storyName } from '../editor/names.js'
 import {
   BODY,
+  EVEN_FOOTER,
+  EVEN_HEADER,
   FIRST_FOOTER,
   FIRST_HEADER,
   FOOTER,
   footerOn,
+  hasStory,
   HEADER,
   headerOn,
-  isEmpty,
   isHeader,
+  storyNode,
   type Story,
 } from '../editor/places.js'
+import { isUnused } from '../editor/schema.js'
 import { lengthUnit } from '../editor/units.js'
 import { PageNumbers } from './PageNumbers.js'
 import { Button, Dropdown, Menu, MenuItem, Separator, ValueInput, type ButtonProps } from './parts.js'
@@ -21,10 +26,17 @@ import { runner, type ToolProps } from './tools.js'
 
 type Kind = 'header' | 'footer'
 
-const kinds = {
-  header: { usual: HEADER, first: FIRST_HEADER, storyOn: headerOn },
-  footer: { usual: FOOTER, first: FIRST_FOOTER, storyOn: footerOn },
-} as const
+/** All that a document can have, in the order in which its pages show them. */
+const kinds: Record<Kind, { stories: Story[]; storyOn: typeof headerOn }> = {
+  header: { stories: [FIRST_HEADER, HEADER, EVEN_HEADER], storyOn: headerOn },
+  footer: { stories: [FIRST_FOOTER, FOOTER, EVEN_FOOTER], storyOn: footerOn },
+}
+
+/** The pages that can have a header and footer of their own, and what says in the snapshot whether they do. */
+const differences: { pages: OwnPages; has: 'hasFirstPage' | 'hasEvenPages'; label: string; name: string }[] = [
+  { pages: 'firstPage', has: 'hasFirstPage', label: 'Different first page', name: 'the first page' },
+  { pages: 'evenPages', has: 'hasEvenPages', label: 'Different odd and even pages', name: 'odd and even pages' },
+]
 
 /** Opens the header and the footer, takes them away, and puts page numbers there. */
 export function StoryMenus({ editor, snapshot }: ToolProps): ReactElement | null {
@@ -75,18 +87,12 @@ function StoryMenu({ editor, snapshot, kind }: ToolProps & { kind: Kind }): Reac
 }
 
 function StoryOptions({ editor, snapshot, kind }: ToolProps & { kind: Kind }): ReactElement {
-  const { hasFirstPage } = snapshot
   const { doc } = editor.state
-  const { usual, first } = kinds[kind]
-  const stories: [Story, name: string][] = hasFirstPage
-    ? [
-        [first, `the first page’s ${kind}`],
-        [usual, `the ${kind} of the other pages`],
-      ]
-    : [[usual, `the ${kind}`]]
+  const stories = kinds[kind].stories.filter((story) => hasStory(doc, story))
+  const nameOf = (story: Story) => `the ${storyName(doc, story).toLowerCase()}`
   return (
     <Menu label={`Options for the ${kind}`}>
-      {stories.map(([story, name], i) => (
+      {stories.map((story, i) => (
         <MenuItem
           key={story}
           icon="edit"
@@ -94,33 +100,36 @@ function StoryOptions({ editor, snapshot, kind }: ToolProps & { kind: Kind }): R
           disabled={!editor.canShow(story)}
           onPick={() => editor.enter(story, editor.pageInView)}
         >
-          Edit {name}
+          Edit {nameOf(story)}
         </MenuItem>
       ))}
-      {stories.map(([story, name]) => (
+      {stories.map((story) => (
         <MenuItem
           key={story}
           icon="trash"
-          disabled={isEmpty(doc, story)}
+          disabled={isUnused(storyNode(doc, story), snapshot.settings)}
           onPick={() => {
             editor.clearStory(story)
             editor.focus()
           }}
         >
-          Remove {name}
+          Remove {nameOf(story)}
         </MenuItem>
       ))}
-      <MenuItem
-        role="menuitemcheckbox"
-        icon="firstPage"
-        isOn={hasFirstPage}
-        onPick={() => {
-          editor.setDifferentFirstPage(!hasFirstPage)
-          editor.focus()
-        }}
-      >
-        Different on the first page
-      </MenuItem>
+      {differences.map(({ pages, has, name }) => (
+        <MenuItem
+          key={pages}
+          role="menuitemcheckbox"
+          icon={pages}
+          isOn={snapshot[has]}
+          onPick={() => {
+            editor.setDifferent(pages, !snapshot[has])
+            editor.focus()
+          }}
+        >
+          Different on {name}
+        </MenuItem>
+      ))}
     </Menu>
   )
 }
@@ -128,10 +137,10 @@ function StoryOptions({ editor, snapshot, kind }: ToolProps & { kind: Kind }): R
 /** A row of tools that is only there while people edit a header or footer. */
 export function StoryTools({ editor, snapshot }: ToolProps): ReactElement {
   const run = runner(editor)
-  const { toolsFor: story, hasFirstPage } = snapshot
-  const kind = isHeader(story) ? 'header' : 'footer'
-  const isFirst = story === FIRST_HEADER || story === FIRST_FOOTER
-  const goTo = (story: Story) => () => editor.enter(story, editor.cursor.page)
+  const { toolsFor: current } = snapshot
+  const { doc } = editor.state
+  const kind = isHeader(current) ? 'header' : 'footer'
+  const stories = kinds[kind].stories.filter((story) => hasStory(doc, story))
   const row = useRef<HTMLDivElement>(null)
   // The pages stay where they are on the screen when this row comes or goes.
   useLayoutEffect(() => {
@@ -148,18 +157,24 @@ export function StoryTools({ editor, snapshot }: ToolProps): ReactElement {
         <span className="pte-text">Number of pages</span>
       </Button>
       <Separator />
-      {/* Before the switch that comes with it, so that it stays where it is. */}
-      <Button icon="firstPage" label="Different first page" isOn={hasFirstPage} onClick={() => editor.setDifferentFirstPage(!hasFirstPage)}>
-        <span className="pte-text">Different first page</span>
-      </Button>
-      {hasFirstPage && (
+      {differences.map(({ pages, has, label }) => (
+        <Button key={pages} icon={pages} label={label} isOn={snapshot[has]} onClick={() => editor.setDifferent(pages, !snapshot[has])}>
+          <span className="pte-text">{label}</span>
+        </Button>
+      ))}
+      {/* After the buttons that it comes with, so that they stay where they are. */}
+      {stories.length > 1 && (
         <div className="pte-switch" role="group" aria-label="Pages with this">
-          <Button isOn={isFirst} disabled={!editor.canShow(kinds[kind].first)} onClick={goTo(kinds[kind].first)}>
-            First page
-          </Button>
-          <Button isOn={!isFirst} onClick={goTo(kinds[kind].usual)}>
-            Other pages
-          </Button>
+          {stories.map((story) => (
+            <Button
+              key={story}
+              isOn={story === current}
+              disabled={!editor.canShow(story)}
+              onClick={() => editor.enter(story, editor.cursor.page)}
+            >
+              {pagesName(doc, story)!.replace(/^./, (letter) => letter.toUpperCase())}
+            </Button>
+          ))}
         </div>
       )}
       <Distance editor={editor} snapshot={snapshot} kind={kind} />

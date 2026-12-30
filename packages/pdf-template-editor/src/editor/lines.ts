@@ -3,8 +3,8 @@ import { Decoration, type DecorationAttrs } from 'prosemirror-view'
 import type { Style } from '../types.js'
 import type { Lines } from './layout.js'
 import { storyName } from './names.js'
-import { BODY, stories } from './places.js'
-import { headingTags, nodes } from './schema.js'
+import { BODY, storyOf, type Story } from './places.js'
+import { headingTags, isUnused, nodes } from './schema.js'
 import { settingsOf } from './select.js'
 
 /** Keyboards on phones and tablets with Android would delete these breaks instead of the letters in front of them. */
@@ -43,16 +43,19 @@ export function showLines(doc: Node, pos: number, { starts, label }: Lines, line
   return [...looks.map((look) => Decoration.node(pos, pos + paragraph.nodeSize, look)), ...breaks]
 }
 
-/** Tells screen readers in which language the text is. All else in the editor is in English. They don't mention headers that aren't there. */
-export function describeStories(doc: Node): Decoration[] {
-  const { language } = settingsOf({ doc })
+/**
+ * Tells screen readers in which language the text is. All else in the editor is in English. They don't mention headers that
+ * nobody has used, apart from the one with the cursor.
+ */
+export function describeStories(doc: Node, edited: Story): Decoration[] {
+  const settings = settingsOf({ doc })
   const described: Decoration[] = []
-  doc.forEach((node, pos, i) => {
-    const story = stories[i]!
+  doc.forEach((node, pos) => {
+    const story = storyOf(node)
     const look = {
-      lang: language,
+      lang: settings.language,
       ...(story !== BODY && { 'aria-label': storyName(doc, story) }),
-      ...(node.childCount === 0 && { hidden: '' }),
+      ...(story !== edited && isUnused(node, settings) && { hidden: '' }),
     }
     described.push(Decoration.node(pos, pos + node.nodeSize, look))
   })

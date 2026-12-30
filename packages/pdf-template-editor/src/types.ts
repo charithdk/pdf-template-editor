@@ -27,7 +27,10 @@ export interface TemplateDocument {
   body: Block[]
   footer?: Block[]
   /** The header and footer of the first page, if they are different there. */
-  firstPage?: { header?: Block[]; footer?: Block[] }
+  firstPage?: HeaderAndFooter
+  /** Those of the pages with an even number, if they are different there. */
+  evenPages?: HeaderAndFooter
+  pageNumbers?: PageNumbering
   /**
    * PDF programs can show a list of the headings that leads to them. `shown` makes them show it when they open the file.
    * Without it, that's up to them.
@@ -36,6 +39,22 @@ export interface TemplateDocument {
   /** Files that every PDF gets, without showing them on its pages. */
   attachments?: TemplateAttachment[]
 }
+
+export interface HeaderAndFooter {
+  header?: Block[]
+  footer?: Block[]
+}
+
+/** How the pages are counted. That goes for all fields with the number of a page, but not for the number of all pages. */
+export interface PageNumbering {
+  /** Without it, `1`. */
+  format?: NumberKind
+  /** The number of the first page. Without it, 1. */
+  start?: number
+}
+
+/** What the first number looks like: a digit, a letter or a Roman numeral. */
+export type NumberKind = '1' | 'a' | 'A' | 'i' | 'I'
 
 export type Bookmarks = 'headings' | 'shown' | 'none'
 

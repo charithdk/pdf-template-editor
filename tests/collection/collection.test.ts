@@ -65,14 +65,14 @@ function addLetters(layout: Layout, given: EditorState): { state: EditorState; p
       const { from = 0 } = (text.node.attrs.original as Original).lines!.at(-1)!
       const [before, last] = [boxesOf(layout, state, page, text), boxesOf(layout, state, page, text, from)]
       const next = state.apply(state.tr.insertText(letter, text.pos + 1 + text.node.content.size))
-      layout.update(next.doc, false)
+      layout.update(next.doc, false, BODY)
       const longer = { pos: text.pos, node: next.doc.nodeAt(text.pos)! }
       if (heights(boxesOf(layout, next, page, longer)) === heights(before) && layout.pageCount === pdfPages(next.doc).size) {
         changed.push(...last, ...boxesOf(layout, next, page, longer, from))
         state = next
         done++
       } else {
-        layout.update(state.doc, false)
+        layout.update(state.doc, false, BODY)
       }
     }
     places.push(changed.map(([x, y, width, height]) => [x - 0.4 * height - 2, y - 0.4 * height, width + 0.8 * height + 4, 1.8 * height]))

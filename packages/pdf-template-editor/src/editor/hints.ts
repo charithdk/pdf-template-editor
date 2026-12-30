@@ -14,7 +14,7 @@ import {
   isSection,
   objectPosition,
   partsOf,
-  stories,
+  storiesOf,
   storyStart,
   toPlace,
   type Part,
@@ -60,7 +60,7 @@ export interface Edge {
 }
 
 const EXTRA_PAGE =
-  'This page is only here to show the header and footer of the other pages. With the sample data, there aren’t any yet.'
+  'This page is only here to show its header and footer. With the sample data, the document isn’t that long yet.'
 
 // All in pixels: how far lines are from the text and from each other, how high names are, and their least width.
 const DISTANCE = 6
@@ -89,7 +89,7 @@ export function hintsFor(page: number, layout: Layout, doc: Node, height: number
     y,
   })
   return {
-    marks: stories.slice(0, doc.childCount).flatMap((story) => marksFor(page, story, layout, doc, height, scale)),
+    marks: storiesOf(doc).flatMap((story) => marksFor(page, story, layout, doc, height, scale)),
     outlines: isInvisible.map(boxOf),
     conditional: isConditional.map(boxOf),
     // Pages of existing PDFs have no header or footer.

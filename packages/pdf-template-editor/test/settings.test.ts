@@ -9,15 +9,35 @@ import * as commands from '../src/editor/input-commands.js'
 import { nameProblem, valueAt, withValue } from '../src/editor/inputs.js'
 import { insertList } from '../src/editor/insert.js'
 import { setFormat } from '../src/editor/paragraphs.js'
-import { FIRST_FOOTER, FIRST_HEADER, HEADER, hasFirstPage, storyAt, storyStart } from '../src/editor/places.js'
+import {
+  BODY,
+  EVEN_FOOTER,
+  EVEN_HEADER,
+  FIRST_FOOTER,
+  FIRST_HEADER,
+  FOOTER,
+  HEADER,
+  hasFirstPage,
+  storiesOf,
+  storyAt,
+  storyStart,
+  type Story,
+} from '../src/editor/places.js'
 import { fromNode } from '../src/editor/schema.js'
-import { cursorAt, selectBetween } from '../src/editor/select.js'
+import { cursorAt, selectBetween, selectStory } from '../src/editor/select.js'
 import * as styles from '../src/editor/styles.js'
+import { backspace, splitParagraph } from '../src/editor/typing.js'
 import { centimetre, parse } from '../src/editor/units.js'
-import type { InputType, TemplateDocument } from '../src/types.js'
-import { bodyOf, inputs, open, openDocument, paragraph, run, sample, show, tableOf, type } from './notation.js'
+import type { Block, InputType, Paragraph, TemplateDocument } from '../src/types.js'
+import { any, bodyOf, inputs, open, openDocument, paragraph, run, sample, show, tableOf, type } from './notation.js'
 
 const documentOf = (state: ReturnType<typeof open>): TemplateDocument => fromNode(state.doc)
+
+/** Puts the cursor into a part of the document, as a click there does. */
+const goTo = (story: Story): Command => ({ tr }, dispatch) => {
+  dispatch?.(tr.setSelection(cursorAt(tr.doc, storyStart(tr.doc, story))).setMeta('cursor', {}))
+  return true
+}
 
 test('a new style looks like the selected text', () => {
   const state = run(open('ab[cd]'), setLook({ size: 20, color: '#FF0000' }), setFormat({ align: 'center', spaceAfter: 0 }))
@@ -145,33 +165,73 @@ test('paper and margins', () => {
 })
 
 test('the first page can have a header of its own', () => {
-  const state = run(open('ab|'), pageSetup.setFirstPage(true))
+  const state = run(open('ab|'), pageSetup.setDifferent('firstPage', true))
   expect(hasFirstPage(state.doc)).toBe(true)
   const inHeader = run(state, (state, dispatch) => {
-    const tr = state.tr.insert(storyStart(state.doc, FIRST_HEADER), state.doc.child(1).firstChild!)
-    dispatch?.(tr.setSelection(cursorAt(tr.doc, storyStart(tr.doc, FIRST_HEADER))).setMeta('cursor', {}))
+    const start = storyStart(state.doc, FIRST_HEADER)
+    const tr = state.tr.replaceWith(start, start + 2, state.doc.child(1).firstChild!)
+    dispatch?.(tr.setSelection(cursorAt(tr.doc, start)).setMeta('cursor', {}))
     return true
   })
   expect(storyAt(inHeader.selection.$head)).toBe(FIRST_HEADER)
   expect(documentOf(inHeader).firstPage).toEqual({ header: [paragraph('ab')], footer: [] })
   // Without it, the cursor has to go elsewhere.
-  const back = run(inHeader, pageSetup.setFirstPage(false))
+  const back = run(inHeader, pageSetup.setDifferent('firstPage', false))
   expect(documentOf(back)).not.toHaveProperty('firstPage')
   expect(show(back)).toEqual(['|ab'])
 })
 
+test('even pages can have a header of their own', () => {
+  const set = pageSetup.setDifferent
+  const state = run(open('ab|'), set('evenPages', true), goTo(EVEN_FOOTER), type('even'))
+  expect(documentOf(state).evenPages).toEqual({ header: [], footer: [{ ...paragraph('even'), style: 'headerFooter' }] })
+  // The first page gets its own before them, and takes nothing along when that goes again.
+  const both = run(state, set('firstPage', true))
+  expect(storiesOf(both.doc)).toEqual([HEADER, BODY, FOOTER, FIRST_HEADER, FIRST_FOOTER, EVEN_HEADER, EVEN_FOOTER])
+  const one = run(both, set('firstPage', false), type('!'))
+  expect(documentOf(one)).toEqual({ ...documentOf(state), evenPages: { header: [], footer: [{ ...paragraph('even!'), style: 'headerFooter' }] } })
+  const [without, back] = [set('evenPages', false), set('evenPages', true)]
+  expect(storiesOf(run(both, without).doc)).toEqual([HEADER, BODY, FOOTER, FIRST_HEADER, FIRST_FOOTER])
+  // The cursor was there. Now it's in the text.
+  expect(show(run(one, without))).toEqual(['|ab'])
+  expect(without(open('ab|'))).toBe(false)
+  expect(back(both)).toBe(false)
+})
+
+test('the first page can start with what it had before', () => {
+  const document = { ...blankDocument(), header: [paragraph('odd')], evenPages: { header: [paragraph('even')] } }
+  const headerOf = (start: number) => {
+    const state = run(openDocument({ ...document, pageNumbers: { start } }), (state, dispatch) => {
+      const { tr } = state
+      pageSetup.addOwn(tr, 'firstPage', true)
+      dispatch?.(tr)
+      return true
+    })
+    return documentOf(state).firstPage!.header
+  }
+  expect([1, 2].map(headerOf)).toEqual([[paragraph('odd')], [paragraph('even')]])
+})
+
+test('page numbers can start anywhere, but there is no 0 in letters', () => {
+  const { setNumbering } = pageSetup
+  const numbering = (state: ReturnType<typeof open>) => documentOf(state).pageNumbers
+  const zero = run(open('ab|'), setNumbering({ start: 0 }))
+  expect(numbering(zero)).toEqual({ format: '1', start: 0 })
+  expect(numbering(run(zero, setNumbering({ format: 'i' })))).toEqual({ format: 'i', start: 1 })
+  expect(numbering(run(zero, setNumbering({ start: 7 }), setNumbering({ format: 'A' })))).toEqual({ format: 'A', start: 7 })
+  // What is usual doesn't have to be in the template.
+  expect(documentOf(run(zero, setNumbering({ start: 1 })))).not.toHaveProperty('pageNumbers')
+})
+
 test('the cursor stays in the header that is being edited', () => {
-  const at = (story: 1 | 4) => (state: ReturnType<typeof open>) => cursorAt(state.doc, storyStart(state.doc, story))
-  const state = run(
-    openDocument({ ...blankDocument(), header: [paragraph('ab')], firstPage: { footer: [paragraph('cd')] } }),
-    (state, dispatch) => (dispatch?.(state.tr.setSelection(at(HEADER)(state)).setMeta('cursor', {})), true),
-  )
-  // Deleting all of it leaves an empty line, as long as the cursor is there.
+  const furniture = { header: [paragraph('ab')], firstPage: { footer: [paragraph('cd')] } }
+  const state = run(openDocument({ ...blankDocument(), ...furniture }), goTo(HEADER))
+  // Deleting all of it leaves an empty line.
   const start = storyStart(state.doc, HEADER)
   const empty = state.apply(state.tr.delete(start, start + 4))
   expect(show(empty, 0)).toEqual(['headerFooter: |'])
   expect(show(run(empty, type('x')), 0)).toEqual(['headerFooter: x|'])
-  const inFooter = run(state, (state, dispatch) => (dispatch?.(state.tr.setSelection(at(FIRST_FOOTER)(state)).setMeta('cursor', {})), true))
+  const inFooter = run(state, goTo(FIRST_FOOTER))
   expect(show(inFooter, 4)).toEqual(['|cd'])
   // For its own "Select all", Firefox names the start and the end of the whole document.
   const selectAll: Command = ({ tr, doc }, dispatch) => {
@@ -182,6 +242,56 @@ test('the cursor stays in the header that is being edited', () => {
   expect([0, 1, 4].map((story) => show(typed, story))).toEqual([['ab'], [''], ['x|']])
 })
 
+test('every header and footer has a line for the cursor, which isn’t in the template', () => {
+  const blank = { ...blankDocument(), evenPages: {} }
+  const { doc } = openDocument(blank)
+  expect(doc.children.map((story) => story.childCount)).toEqual([1, 1, 1, 1, 1])
+  expect(documentOf(openDocument(blank))).toMatchObject({ header: [], footer: [], evenPages: { header: [], footer: [] } })
+  expect(documentOf(open('')).body).toEqual([{ type: 'paragraph' }])
+  // Tabs alone, or text that is deleted again, don't change that.
+  const line: Paragraph = { type: 'paragraph', style: 'headerFooter' }
+  const headerAfter = (...commands: Command[]) => documentOf(run(open('ab'), goTo(HEADER), ...commands)).header
+  expect(headerAfter(type('\t'))).toEqual([])
+  expect(headerAfter(type('x'), selectStory, any(backspace))).toEqual([])
+  // Everything else is what somebody wants there.
+  expect(headerAfter(type(' '))).toEqual([{ ...line, content: [{ text: ' ' }] }])
+  expect(headerAfter(setFormat({ align: 'center' }))).toEqual([{ ...line, align: 'center' }])
+  expect(headerAfter(splitParagraph)).toEqual([line, line])
+  // That also goes for all that is in a template already.
+  const image = bodyOf(open('<image>'))[0]!
+  for (const header of [[line], [image, line], [{ ...line, content: [{ text: '\t' }] }], [line, line], [paragraph('')]]) {
+    const state = openDocument({ ...blankDocument(), header })
+    expect(documentOf(state).header).toEqual(header)
+    expect(documentOf(run(state, pageSetup.clearStory(HEADER))).header).toEqual([])
+  }
+  // Whatever deletes it, it comes back.
+  const state = openDocument({ ...blankDocument(), header: [paragraph('ab'), paragraph('cd')] })
+  const start = storyStart(state.doc, HEADER)
+  const without = state.apply(state.tr.delete(start, start + 8))
+  expect([show(without, 0), show(without)]).toEqual([['headerFooter: '], ['|']])
+})
+
+test('people can also write in a header with nothing but a logo', () => {
+  const footerOf = (...footer: Block[]) => openDocument({ ...blankDocument(), footer })
+  const [logo, line, front] = ['<image>', '<line>', '<image front>'].map((name) => bodyOf(open(name))[0]!)
+  const [box] = bodyOf(open('<rectangle: a>'))
+  for (const objects of [[logo!], [line!], [front!], [box!], [logo!, line!]]) {
+    const state = footerOf(...objects)
+    expect(state.doc.child(FOOTER).childCount).toBe(objects.length + 1)
+    expect(documentOf(state).footer).toEqual(objects)
+    const written = run(state, goTo(FOOTER), type('x'))
+    expect(documentOf(written).footer).toEqual([...objects, { ...paragraph('x'), style: 'headerFooter' }])
+    const { head } = written.selection
+    expect(documentOf(written.apply(written.tr.delete(head - 1, head))).footer).toEqual(objects)
+  }
+  // Below text and tables, empty lines are what somebody wants there.
+  const empty: Paragraph = { type: 'paragraph', style: 'headerFooter' }
+  for (const above of [paragraph('ab'), bodyOf(open([['a', 'b']]))[0]!]) {
+    expect(documentOf(footerOf(above)).footer).toEqual([above])
+    expect(documentOf(footerOf(above, empty)).footer).toEqual([above, empty])
+  }
+})
+
 test('takes headers away', () => {
   const state = openDocument({ ...blankDocument(), header: [paragraph('ab'), paragraph('cd')], footer: [paragraph('ef')] })
   const without = run(state, pageSetup.clearStory(HEADER))
@@ -189,11 +299,7 @@ test('takes headers away', () => {
   expect(documentOf(without).footer).toEqual([paragraph('ef')])
   expect(pageSetup.clearStory(HEADER)(without)).toBe(false)
   // Somebody who is in the header can go on writing there.
-  const goToHeader: Command = ({ tr, doc }, dispatch) => {
-    dispatch?.(tr.setSelection(cursorAt(doc, storyStart(doc, HEADER) + 5)).setMeta('cursor', {}))
-    return true
-  }
-  const empty = run(state, goToHeader, pageSetup.clearStory(HEADER))
+  const empty = run(state, goTo(HEADER), pageSetup.clearStory(HEADER))
   expect(show(empty, 0)).toEqual(['headerFooter: |'])
   expect(show(run(empty, type('x')), 0)).toEqual(['headerFooter: x|'])
 })

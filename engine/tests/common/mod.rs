@@ -49,9 +49,19 @@ pub fn page(engine: &mut Engine, page: usize) -> Value {
     serde_json::from_str(&engine.editor_page(page, false).unwrap()).unwrap()
 }
 
+/// The stories in the order of their numbers, and where they are in a template.
+pub const STORIES: [(Story, &str); 7] = [
+    (Story::Body, "/body"),
+    (Story::Header, "/header"),
+    (Story::Footer, "/footer"),
+    (Story::FirstHeader, "/firstPage/header"),
+    (Story::FirstFooter, "/firstPage/footer"),
+    (Story::EvenHeader, "/evenPages/header"),
+    (Story::EvenFooter, "/evenPages/footer"),
+];
+
 pub fn story(number: &Value) -> Story {
-    let all = [Story::Body, Story::Header, Story::Footer, Story::FirstHeader, Story::FirstFooter];
-    all[number.as_u64().unwrap() as usize]
+    STORIES[number.as_u64().unwrap() as usize].0
 }
 
 /// What to draw for one of the lines in [`page`].

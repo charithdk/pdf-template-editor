@@ -65,7 +65,7 @@ struct Area {
 pub struct PageCheck<'a> {
     pub fonts: &'a Fonts,
     /// The parts of every story, by the number of the story.
-    pub places: &'a [Places<'a>; 5],
+    pub places: &'a [Places<'a>],
     pub found: Vec<Found<'a>>,
     /// What's wrong with a single barcode or field.
     pub problems: Vec<Problem>,
@@ -74,20 +74,21 @@ pub struct PageCheck<'a> {
 }
 
 impl<'a> PageCheck<'a> {
-    pub fn new(fonts: &'a Fonts, places: &'a [Places<'a>; 5]) -> Self {
+    pub fn new(fonts: &'a Fonts, places: &'a [Places<'a>]) -> Self {
         let (found, problems, clear_styles) = Default::default();
         PageCheck { fonts, places, found, problems, clear_styles }
     }
 
-    pub fn run(&mut self, pages: &Pages) {
+    pub fn run(&mut self, pages: &Pages, missing: &[Page]) {
         // Most headers and footers are the same on many pages.
         let mut known = BTreeSet::new();
-        for sheet in &pages.pages {
+        let all = pages.pages.iter().map(|sheet| vec![&sheet.furniture, &sheet.body]);
+        for layers in all.chain(missing.iter().map(|furniture| vec![furniture])) {
             let mut areas = Vec::new();
-            if sheet.body.pdf.is_some() {
+            if layers.iter().any(|page| page.pdf.is_some()) {
                 areas.push(Area::unknown());
             }
-            for page in [&sheet.furniture, &sheet.body] {
+            for page in layers {
                 let mut is_new =
                     |text: &PlacedText| !text.repeated && (text.story == Story::Body || known.insert(text.block.id));
                 let texts: Vec<&PlacedText> = page.text.iter().filter(|text| is_new(text)).collect();

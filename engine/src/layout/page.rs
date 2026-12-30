@@ -18,6 +18,9 @@ pub enum Story {
     /// Header and footer of the first page, if they are different there.
     FirstHeader = 3,
     FirstFooter = 4,
+    /// Those of all pages with an even number, if they are different there.
+    EvenHeader = 5,
+    EvenFooter = 6,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq)]

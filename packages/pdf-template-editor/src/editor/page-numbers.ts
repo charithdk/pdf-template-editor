@@ -1,27 +1,27 @@
 import { Fragment, type Attrs, type Mark, type Node, type ResolvedPos } from 'prosemirror-model'
-import type { Command, Transaction } from 'prosemirror-state'
+import type { Command, EditorState, Transaction } from 'prosemirror-state'
 import type { PageField } from '../types.js'
-import { addFirstPage, dropFirstPage } from './document.js'
+import { addOwn, dropOwn, ownStories, usualStories, type OwnPages } from './document.js'
 import { sampleOf } from './inputs.js'
 import { attrsFor, formatOf, type Styles } from './paragraphs.js'
 import type { Span } from './paths.js'
 import {
   blocksOf,
   BODY,
-  FIRST_FOOTER,
-  FIRST_HEADER,
   FOOTER,
+  hasEvenPages,
   hasFirstPage,
+  hasStory,
   HEADER,
   isEmpty,
   isFloating,
   isHeader,
-  stories,
+  storiesOf,
   storyNode,
   storyStart,
   type Story,
 } from './places.js'
-import { marks, nodes, schema, type Settings } from './schema.js'
+import { marks, newLine, nodes, schema, type Settings } from './schema.js'
 import { settingsOf } from './select.js'
 import { alignments, dropUnusedTabs, reachSlot, slotAt, slotFor, slotLine, type Slot, type SlotLine } from './tabs.js'
 
@@ -160,13 +160,19 @@ export interface NumberPlace {
 
 type Side = NumberPlace['side']
 
-/** What the page numbers in the headers and footers of a document are like. */
-export interface PageNumbers {
+/** What people can choose for page numbers, besides their place. */
+export interface NumberChoice {
   look: NumberLook
-  /** In tables, text boxes and lists, numbers aren't at any of these places. */
-  place: NumberPlace | undefined
   /** Whether the first page has one, too. */
   isOnFirst: boolean
+  /** Whether even pages have them at the other side, for documents that are printed on both sides of the paper. */
+  isMirrored: boolean
+}
+
+/** What the page numbers in the headers and footers of a document are like. */
+export interface PageNumbers extends NumberChoice {
+  /** In tables, text boxes and lists, numbers aren't at any of these places. */
+  place: NumberPlace | undefined
 }
 
 /** A page number together with the words that belong to it. */
@@ -174,11 +180,11 @@ interface Found extends Span {
   look: NumberLook
 }
 
-const usual: Story[] = [HEADER, FOOTER]
-const first: Story[] = [FIRST_HEADER, FIRST_FOOTER]
+const usual: readonly Story[] = [HEADER, FOOTER]
+const { firstPage: first, evenPages: even } = ownStories
 
 /** The headers and footers that a document has. */
-const furniture = (doc: Node): Story[] => stories.slice(0, doc.childCount).filter((story) => story !== BODY)
+const furniture = (doc: Node): Story[] => storiesOf(doc).filter((story) => story !== BODY)
 
 /** The text of a paragraph in which everything has the place that it has in the document. */
 function textOf(paragraph: Node): string {
@@ -214,7 +220,7 @@ function numbersOf(story: Node): readonly Found[] {
 
 /** The page numbers in a header or footer, with their places in the document. */
 export function numbersIn(doc: Node, story: Story): Found[] {
-  if (stories.indexOf(story) >= doc.childCount) return []
+  if (!hasStory(doc, story)) return []
   const start = storyStart(doc, story)
   return numbersOf(storyNode(doc, story)).map(({ look, from, to }) => ({ look, from: start + from, to: start + to }))
 }
@@ -247,16 +253,26 @@ function sideOf($number: ResolvedPos): Side {
 
 const slotOn = (side: Side, isRtl: boolean): Slot => (side === 'center' ? 1 : (side === 'left') === isRtl ? 2 : 0)
 
+const opposite: Record<Side, Side> = { left: 'right', center: 'center', right: 'left' }
+
 /** Describes the page numbers in the headers and footers, if there are any. If they differ, the one of most pages counts. */
 export function describeNumbers(doc: Node): PageNumbers | undefined {
-  const all = [...usual, ...first]
-  const story = all.find((story) => numbersIn(doc, story).length > 0)
-  if (story === undefined) return undefined
-  const { look, from } = numbersIn(doc, story)[0]!
-  const $number = doc.resolve(from)
-  const place = slotLine($number) && ({ kind: isHeader(story) ? 'header' : 'footer', side: sideOf($number) } as const)
-  const isOnFirst = !hasFirstPage(doc) || first.some((story) => numbersIn(doc, story).length > 0)
-  return { look, place, isOnFirst }
+  const firstIn = (stories: readonly Story[]) => {
+    const story = stories.find((story) => numbersIn(doc, story).length > 0)
+    if (story === undefined) return undefined
+    const { look, from } = numbersIn(doc, story)[0]!
+    const $number = doc.resolve(from)
+    return { look, kind: isHeader(story) ? 'header' : 'footer', side: sideOf($number), hasPlace: slotLine($number) !== undefined } as const
+  }
+  const number = firstIn([...usual, ...even, ...first])
+  if (!number) return undefined
+  const { look, kind, side, hasPlace } = number
+  return {
+    look,
+    place: hasPlace ? { kind, side } : undefined,
+    isOnFirst: !hasFirstPage(doc) || firstIn(first) !== undefined,
+    isMirrored: side !== 'center' && firstIn(even)?.side === opposite[side],
+  }
 }
 
 // Taking them away
@@ -301,10 +317,12 @@ function removeAll(tr: Transaction, from: readonly Story[]): void {
   for (const story of from) dropUnusedTabs(tr, story)
 }
 
-/** Whether the first page has the same header and footer as the others, although it has its own. */
-function hasSameOnFirst(doc: Node): boolean {
-  return usual.every((story, i) => {
-    const other = first[i]!
+/** Whether some pages have the same header and footer as the others, although they have their own. */
+function hasSame(doc: Node, pages: OwnPages): boolean {
+  const own = ownStories[pages]
+  if (!hasStory(doc, own[0])) return false
+  return usualStories(doc, pages).every((story, i) => {
+    const other = own[i]!
     return (isEmpty(doc, story) && isEmpty(doc, other)) || storyNode(doc, story).content.eq(storyNode(doc, other).content)
   })
 }
@@ -379,7 +397,7 @@ function add(tr: Transaction, story: Story, side: Side, make: MakeNumber, like?:
     if (isFree && hasRoom(doc, line, slot, number)) return void tr.insert(reachSlot(tr, line, slot), number)
   }
   const { styles } = settings
-  const empty = nodes.paragraph.create(like ?? { style: 'headerFooter' in styles ? 'headerFooter' : 'normal' })
+  const empty = like ? nodes.paragraph.create(like) : newLine(settings)
   const align = attrsFor(empty, { align: alignments[slotOn(side, isRtl(words))]! }, styles)
   // Objects belong to the line below them. So a logo stays where it is, and the number goes beside it.
   const { children } = storyNode(doc, story)
@@ -431,22 +449,49 @@ export function setNumberLook(look: NumberLook): Command {
 }
 
 /**
- * Moves the page numbers to a place, or adds some if there are none yet. If the first page has none, it gets a header and
- * footer of its own, with what the others have.
+ * Moves the page numbers to a place, or adds some if there are none yet. Pages that have none, or have them at the other side,
+ * get a header and footer of their own, with what the others have.
  */
-export function placeNumbers({ kind, side }: NumberPlace, look: NumberLook, isOnFirst: boolean): Command {
+export function placeNumbers({ kind, side }: NumberPlace, { look, isOnFirst, isMirrored }: NumberChoice): Command {
   return (state, dispatch) => {
     const { tr, doc } = state
     const text = numberLooks(settingsOf(state).language)[look] ?? '1'
-    const old = [...usual, ...first].flatMap((story) => numbersIn(doc, story))[0]
+    const old = [...usual, ...even, ...first].flatMap((story) => numbersIn(doc, story))[0]
     const make: MakeNumber = (look) => (old ? doc.slice(old.from, old.to).content : contentFor(text, look))
-    if (!isOnFirst) addFirstPage(tr, true)
+    if (!isOnFirst) addOwn(tr, 'firstPage', true)
     removeAll(tr, furniture(tr.doc))
-    const wanted = isOnFirst && hasFirstPage(tr.doc) ? [usual, first] : [usual]
-    for (const stories of wanted) add(tr, stories[kind === 'header' ? 0 : 1]!, side, make, old && attrsAround(doc, old))
+    if (isMirrored && side !== 'center') addOwn(tr, 'evenPages', true)
+    else if (describeNumbers(doc)?.isMirrored && hasSame(tr.doc, 'evenPages')) dropOwn(tr, 'evenPages')
+    for (const story of furniture(tr.doc)) {
+      const isFirst = first.includes(story)
+      if (isHeader(story) !== (kind === 'header') || (isFirst && !isOnFirst)) continue
+      const isEven = (isFirst ? usualStories(tr.doc, 'firstPage') : [story]).some((story) => even.includes(story))
+      add(tr, story, isMirrored && isEven ? opposite[side] : side, make, old && attrsAround(doc, old))
+    }
     dispatch?.(tr)
     return true
   }
+}
+
+/** Gives pages with a header and footer of their own the numbers of the others, at the same side of the page or at the other one. */
+function copyNumbers(tr: Transaction, pages: OwnPages, isMirrored: boolean): void {
+  const { doc } = tr
+  const own = ownStories[pages]
+  removeAll(tr, own)
+  for (const [i, story] of usualStories(doc, pages).entries()) {
+    for (const number of numbersIn(doc, story)) {
+      const side = sideOf(doc.resolve(number.from))
+      const make = () => doc.slice(number.from, number.to).content
+      add(tr, own[i]!, isMirrored ? opposite[side] : side, make, attrsAround(doc, number))
+    }
+  }
+}
+
+/** Gives them the same numbers as the others. If nothing else is different there, they don't need their own any more. */
+function likeOthers(tr: Transaction, pages: OwnPages, { tr: without }: EditorState): void {
+  removeAll(without, furniture(without.doc))
+  if (hasSame(without.doc, pages)) dropOwn(tr, pages)
+  else copyNumbers(tr, pages, false)
 }
 
 /** Shows the page numbers on the first page, too, or not. */
@@ -454,21 +499,22 @@ export function setNumberOnFirst(isOnFirst: boolean): Command {
   return (state, dispatch) => {
     const { tr, doc } = state
     if (!isOnFirst) {
-      addFirstPage(tr, true)
+      addOwn(tr, 'firstPage', true)
       removeAll(tr, first)
-    } else if (hasFirstPage(doc)) {
-      const { tr: without } = state
-      removeAll(without, usual)
-      if (hasSameOnFirst(without.doc)) dropFirstPage(tr)
-      else {
-        for (const [i, story] of usual.entries()) {
-          for (const number of numbersIn(doc, story)) {
-            const make = () => doc.slice(number.from, number.to).content
-            add(tr, first[i]!, sideOf(doc.resolve(number.from)), make, attrsAround(doc, number))
-          }
-        }
-      }
-    }
+    } else if (hasFirstPage(doc)) likeOthers(tr, 'firstPage', state)
+    if (tr.docChanged) dispatch?.(tr)
+    return true
+  }
+}
+
+/** Puts the page numbers of even pages to the other side of the page than those of odd ones, or to the same side. */
+export function setNumbersMirrored(isMirrored: boolean): Command {
+  return (state, dispatch) => {
+    const { tr, doc } = state
+    if (isMirrored) {
+      addOwn(tr, 'evenPages', true)
+      copyNumbers(tr, 'evenPages', true)
+    } else if (hasEvenPages(doc)) likeOthers(tr, 'evenPages', state)
     if (tr.docChanged) dispatch?.(tr)
     return true
   }
@@ -479,8 +525,8 @@ export const removeNumbers: Command = (state, dispatch) => {
   const { tr } = state
   removeAll(tr, furniture(tr.doc))
   if (!tr.docChanged) return false
-  // The first page may have had its own header and footer only because of its number.
-  if (hasFirstPage(tr.doc) && hasSameOnFirst(tr.doc)) dropFirstPage(tr)
+  // Some pages may have had a header and footer of their own only because of their numbers.
+  for (const pages of ['evenPages', 'firstPage'] as const) if (hasSame(tr.doc, pages)) dropOwn(tr, pages)
   dispatch?.(tr)
   return true
 }

@@ -1,6 +1,6 @@
 import type { Node } from 'prosemirror-model'
 import type { Command } from 'prosemirror-state'
-import { stories, type Story } from './places.js'
+import { storyOf, type Story } from './places.js'
 import { plainText } from './select.js'
 
 export interface Query {
@@ -45,8 +45,8 @@ export class Search {
   find(doc: Node, isWanted: (story: Story) => boolean = () => true): Match[] {
     const matches: Match[] = []
     if (!this.query.text) return matches
-    doc.forEach((content, before, i) => {
-      if (content.childCount === 0 || !isWanted(stories[i]!)) return
+    doc.forEach((content, before) => {
+      if (content.childCount === 0 || !isWanted(storyOf(content))) return
       content.descendants((node, pos) => {
         if (!node.isTextblock) return true
         const start = before + pos + 2

@@ -121,7 +121,7 @@ test('lists and text boxes in a header have no such places', () => {
   expect(headerOf(run(inHeader('* a|b'), tab(1)))).toEqual(['  * a|b'])
   expect(run(inHeader('* a|b'), goToSlot(1)).doc.textContent).toBe('abbody')
   const box: Block = { type: 'shape', shape: 'rectangle', width: 100, height: 50, content: [paragraph('a|b')] }
-  expect(headerOf(run(inHeader(box), tab(1)))).toEqual(['<rectangle: a\t|b>'])
+  expect(headerOf(run(inHeader(box), tab(1)))).toEqual(['<rectangle: a\t|b>', 'headerFooter: '])
   expect(alignmentsOf(run(inHeader('[a', 'b]'), setAlign('end')))).toEqual(['end', 'end'])
 })
 

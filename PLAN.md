@@ -82,7 +82,7 @@ What "like Word" covers:
 |---|---|---|
 | Text | Font, size, bold, italic, underline, strikethrough, colour, highlight, superscript, subscript, links | |
 | Paragraphs | Styles such as Normal and Heading 1, alignment, spacing, indents, bulleted and numbered lists | Hyphenation, columns |
-| Pages | Size, margins, page breaks, headers and footers with text at the left, in the middle and at the right, page numbers, different first page | Portrait and landscape in one document, footnotes, table of contents |
+| Pages | Size, margins, page breaks, headers and footers with text at the left, in the middle and at the right, other ones on the first page and on even pages, page numbers | Portrait and landscape in one document, footnotes, table of contents |
 | Tables | Column widths, merged cells, borders, shading, header row repeated on each page | |
 | Objects | Images, shapes, text boxes, QR codes and barcodes, in the text or with text wrapping around them. Fields that people fill in or sign | Charts (SVG images of them work) |
 | Editing | Undo, find and replace, keyboard shortcuts, pasting from Word and web pages | Opening .docx files, comments, tracked changes |
@@ -355,6 +355,17 @@ Done when each one passes the same shared tests as Java.
 - **Other computers.** On GitHub, every library makes the same PDFs on Linux with an Intel and with an ARM processor, on Windows, and on a Mac with an ARM processor.
 - **A trial of the release.** The workflow makes the packages for all languages on GitHub. Only the steps that publish them have never run.
 
+### After M6: headers and footers as in Word
+
+**Added on 30 December 2026.** Before, a double-click at the top or bottom of a page led there, but not much else helped with them.
+
+- **Tools.** "Header", "Footer" and "Page numbers" are above the pages. There is one more row of tools while somebody edits a header or footer.
+- **Three places on a line.** Text can be on the left, in the middle and on the right, without a table. Tabs lead there, which is new in version 6 of the template format. Templates of older versions look as before.
+- **Page numbers.** A window shows how they can look and where they can be. They can also be letters or Roman numerals, and start at any number.
+- **Different pages.** The first page and the even pages can each have a header and footer of their own. If the sample data fills too few pages for one of them, there is an empty page as long as somebody edits it.
+- **A place to write.** There is always a line for the cursor, also below a logo that is alone in a header. If nobody writes there, it isn't saved and takes no room.
+- **Same results.** The shared set has 99 cases now.
+
 ## Testing
 
 - **Same PDF everywhere.** The shared set runs in every library on Linux, Windows and macOS, and on Linux also with an ARM processor. With an Intel processor, it runs there with the oldest and the newest versions of each language that the library supports, and most of those between them. macOS has a workflow of its own, for the main branch and on request, because GitHub often has no free Mac.
@@ -412,7 +423,8 @@ Editor:
 - Read pasted HTML before ProseMirror does. Word writes lists as ordinary paragraphs, and spreadsheets put the look of cells into a style sheet.
 - Try random clicks and keys on every sample now and then, and compare the result with its PDF: `pnpm --filter browser-tests test:random`. That found mistakes that no planned test had.
 - Try the real browsers too. Safari sends a letter for Escape. Firefox sends an emoji as two halves of a letter. WebKit loses the focus if React's `autoFocus` is in a window that isn't open yet. With small changes, the code in `tests/browser/safari.ts` that controls Safari can do the same with Firefox (geckodriver) and with WebKitGTK on Linux.
-- After each change, the editor puts right what a template can't have, such as a field of a list where nothing repeats for it any more. That has to be done before a change becomes part of the history. The history doesn't know about anything that is put right after an "Undo", and the next "Undo" then fails.
+- After each change, the editor puts right what a template can't have, such as a field of a list where nothing repeats for it any more. That has to be done before a change becomes part of the history. The history doesn't know about anything that is put right after an "Undo", and the next "Undo" then fails. So every header and footer has a line for the cursor from the start, as in Word. When such lines came and went, "Undo" failed in a third of the random runs that mostly used headers.
+- When the hidden text field gets the focus, put the browser's cursor back at once. Browsers may have forgotten it. If the document starts with a picture, Chromium even puts it nowhere, and typing does nothing.
 - Commands are tried out before they are done, to see whether their buttons can be used. So nothing may be remembered about a document that was only tried.
 - Ask the browser for the parts of a number or date (`formatToParts`), and don't compare them with the finished text (`format`). In times like 9:05 PM, that one has an ordinary space where the parts have a narrow one.
 - Keep small windows steady while somebody uses them. If a field commits its value and the window changes, the button that somebody is pressing moves away, and the click is lost.

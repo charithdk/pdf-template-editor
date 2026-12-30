@@ -4,6 +4,7 @@ import {
   caret,
   openEmptyPage,
   openPdf,
+  openTab,
   openTemplate,
   pick,
   readPdf,
@@ -170,6 +171,49 @@ test('takes back what was written in a header, and nothing if that was nothing',
   await expect(redo).toBeDisabled()
 })
 
+test('takes back the right things after a look into a header', async ({ page }) => {
+  const { keyboard } = page
+  const [undo, redo] = [button(page, 'Undo'), button(page, 'Redo')]
+  await openEmptyPage(page)
+  await keyboard.type('one')
+  await button(page, 'Bold').click()
+  await keyboard.press('Enter')
+  await keyboard.type('two')
+  await undo.click()
+  expect(await text(page)).toEqual(['one'])
+
+  // The line for the cursor there belongs to no template, because nobody has written in it.
+  await button(page, 'Header').click()
+  await expect(close(page)).toBeVisible()
+  expect((await savedDocument(page)).header ?? []).toEqual([])
+  await undo.click()
+  await expect(close(page)).toBeHidden()
+  expect(await text(page)).toEqual([''])
+  await expect(undo).toBeDisabled()
+
+  await button(page, 'Footer').click()
+  await redo.click()
+  expect(await text(page)).toEqual(['one'])
+  await button(page, 'Header').click()
+  await redo.click()
+  expect(await text(page)).toEqual(['one', 'two'])
+  await expect(redo).toBeDisabled()
+})
+
+test('writes below a logo that is alone in a header', async ({ page }) => {
+  await openTemplate(page, 'sales')
+  const [logo, ...others] = (await savedDocument(page)).header!
+  expect([logo!.type, others]).toEqual(['image', []])
+  await button(page, 'Header').click()
+  await expect(button(page, 'Undo')).toBeDisabled()
+  expect((await savedDocument(page)).header).toEqual([logo])
+  await page.keyboard.type('Since 1987')
+  const line = { type: 'paragraph', style: 'headerFooter', content: [{ text: 'Since 1987' }] }
+  expect((await savedDocument(page)).header).toEqual([logo, line])
+  await button(page, 'Undo').click()
+  expect((await savedDocument(page)).header).toEqual([logo])
+})
+
 test('removes headers and footers, and brings them back', async ({ page }) => {
   const { keyboard } = page
   await openTemplate(page, 'invoice')
@@ -209,7 +253,7 @@ test('edits the header of the other pages while there is only one', async ({ pag
   // They come into view on a page that is only there as long as the cursor is in one of them.
   await button(page, 'Other pages').click()
   await expect(pages(page)).toHaveCount(2)
-  await expect(sheet(page, 2)).toContainText('This page is only here to show the header and footer of the other pages.')
+  await expect(sheet(page, 2)).toContainText('This page is only here to show its header and footer.')
   await expect(edge(sheet(page, 2))).toHaveText('Header of the other pages', { useInnerText: true })
   await keyboard.type('Page ')
   await button(page, 'Page number').click()
@@ -241,6 +285,49 @@ test('edits the header of the other pages while there is only one', async ({ pag
   await expect(page.locator('.pte-find-count')).toHaveText('1 of 1')
   await expect(pages(page)).toHaveCount(2)
   await expect(page.locator('.pte-find')).toBeVisible()
+})
+
+test('has other headers on odd and even pages', async ({ page }) => {
+  const { keyboard } = page
+  await openEmptyPage(page)
+  await keyboard.type('one')
+  await button(page, 'Header').click()
+  await keyboard.type('Odd')
+  await button(page, 'Different odd and even pages').click()
+  await expect(edge(page)).toHaveText('Header of the odd pages', { useInnerText: true })
+  await keyboard.type(' pages')
+  await button(page, 'Even pages').click()
+  await expect(pages(page)).toHaveCount(2)
+  await expect(said(page)).toHaveText('Header of the even pages.')
+  await expect(edge(sheet(page, 2))).toHaveText('Header of the even pages', { useInnerText: true })
+  await keyboard.type('Even pages')
+
+  // The first page isn't one of the odd ones any more, so there's only one of them after the next page.
+  await button(page, 'Different first page').click()
+  await expect(edge(sheet(page, 2))).toHaveText('Header of the even pages', { useInnerText: true })
+  await button(page, 'Odd pages').click()
+  await expect(pages(page)).toHaveCount(3)
+  await expect(edge(sheet(page, 3))).toHaveText('Header of the odd pages', { useInnerText: true })
+  await pick(page, 'Options for the footer', 'Edit the footer of the first page')
+  await expect(pages(page)).toHaveCount(1)
+  await keyboard.type('First')
+  await close(page).click()
+
+  for (const text of ['two', 'three', 'four']) {
+    await keyboard.press('ControlOrMeta+End')
+    await keyboard.press('ControlOrMeta+Enter')
+    await keyboard.type(text)
+  }
+  const template = await savedTemplate(page)
+  expect(await textOf(await template.render({}))).toEqual(['First one', 'Even pages two', 'Odd pages three', 'Even pages four'])
+
+  // A double-click leads to the header that a page has. Without its own, it's the usual one.
+  await sheet(page, 4).dblclick({ position: { x: 300, y: 60 } })
+  await expect(edge(sheet(page, 4))).toHaveText('Header of the even pages', { useInnerText: true })
+  await openTab(page, 'Document')
+  await page.getByLabel('Different on odd and even pages').uncheck()
+  await expect(edge(sheet(page, 4))).toHaveText('Header of the other pages', { useInnerText: true })
+  expect(await savedDocument(page)).not.toHaveProperty('evenPages')
 })
 
 test('writes at the left, in the middle and at the right of one line', async ({ page }) => {
@@ -360,6 +447,51 @@ test('puts page numbers at one of six places', async ({ page }) => {
   await expect(footer(page)).toHaveCount(1)
 })
 
+test('counts pages in other ways, and has the numbers of even pages at the other side', async ({ page }) => {
+  const { keyboard } = page
+  await openEmptyPage(page)
+  await keyboard.type('one')
+  for (const text of ['two', 'three']) {
+    await keyboard.press('ControlOrMeta+Enter')
+    await keyboard.type(text)
+  }
+  const mirrored = numbers(page).getByLabel('On even pages at the other side')
+  const start = numbers(page).getByLabel('Start at')
+  const printed = async () => textOf(await (await savedTemplate(page)).render({}))
+  await button(page, 'Page numbers').click()
+  await numbers(page).getByLabel('Number format').selectOption('i, ii, iii')
+  await numbers(page).getByRole('button', { name: 'Page i of 3' }).click()
+  await mirrored.check()
+  await numbers(page).getByRole('button', { name: 'Bottom right' }).click()
+  await expect(said(page)).toHaveText('Footer of the odd pages.')
+  expect(await printed()).toEqual(['Page i of 3 one', 'Page ii of 3 two', 'Page iii of 3 three'])
+  const sides = async () => {
+    const { footer, evenPages } = await savedDocument(page)
+    return [footer, evenPages?.footer].map((lines) => (lines?.[0] && 'align' in lines[0] ? lines[0].align : 'start'))
+  }
+  expect(await sides()).toEqual(['end', 'start'])
+
+  // The number of the first page says which ones are even. The cursor stays on its page.
+  await button(page, 'Page numbers').click()
+  await expect(mirrored).toBeChecked()
+  await start.fill('0')
+  await keyboard.press('Enter')
+  await expect(start).toHaveValue('1')
+  await start.fill('4')
+  await keyboard.press('Enter')
+  await expect(edge(sheet(page, 3))).toHaveText('Footer of the even pages', { useInnerText: true })
+  expect(await printed()).toEqual(['Page iv of 3 one', 'Page v of 3 two', 'Page vi of 3 three'])
+
+  await button(page, 'Page numbers').click()
+  await mirrored.uncheck()
+  await expect(edge(sheet(page, 3))).toHaveText('Footer', { useInnerText: true })
+  expect(await sides()).toEqual(['end', 'start'])
+  expect(await savedDocument(page)).not.toHaveProperty('evenPages')
+  await pick(page, 'Page numbers', 'Bottom center')
+  await button(page, 'Page numbers').click()
+  await expect(mirrored).toBeDisabled()
+})
+
 test('knows the page numbers of a document, and needs no mouse for them', async ({ page }) => {
   const { keyboard } = page
   await openTemplate(page, 'letter')
@@ -372,8 +504,10 @@ test('knows the page numbers of a document, and needs no mouse for them', async 
   await keyboard.press('ArrowLeft')
   await expect(focused).toHaveText('Page 1')
   await keyboard.press('Enter')
-  await keyboard.press('Tab')
-  await expect(focused).toHaveAccessibleName('Bottom center')
+  for (const next of ['Number format', 'Start at', 'Bottom center']) {
+    await keyboard.press('Tab')
+    await expect(focused).toHaveAccessibleName(next)
+  }
   await keyboard.press('ArrowLeft')
   await keyboard.press('Enter')
   await expect(numbers(page)).toHaveCount(0)

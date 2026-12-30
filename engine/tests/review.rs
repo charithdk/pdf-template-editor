@@ -443,6 +443,35 @@ fn says_which_style_is_hard_to_read() {
 }
 
 #[test]
+fn looks_at_headers_that_the_sample_is_too_short_for() {
+    let faint = |text: &str| json!([piece(json!({ "text": text, "color": "#CCCCCC" }))]);
+    let next = json!({ "type": "page-break" });
+    let everything = json!({
+        "header": faint("One"), "footer": faint("Two"),
+        "firstPage": { "header": faint("Three"), "footer": [] },
+        "evenPages": { "header": faint("Four"), "footer": faint("Five") }
+    });
+    let mut engine = with_fonts();
+    // The same mistake in several places is one finding.
+    let mut found = |body: Value, more: &Value| {
+        let found = findings(&review(&mut engine, &with(simple(body), more.clone())));
+        let paths = found.iter().filter_map(|line| line.strip_prefix("warning low-contrast at "));
+        let paths: BTreeSet<String> = paths.flat_map(|paths| paths.split(" and ").map(str::to_string)).collect();
+        paths.into_iter().collect::<Vec<_>>()
+    };
+    let all = ["evenPages.footer[0]", "evenPages.header[0]", "firstPage.header[0]", "footer[0]", "header[0]"];
+    let all = all.map(|path| format!("{path}.content[0]"));
+    // It makes no difference how many pages there are.
+    for pages in 1..=4 {
+        let body = (1..pages).fold(vec![paragraph("a")], |body, _| [body, vec![next.clone(), paragraph("a")]].concat());
+        assert_eq!(found(json!(body), &everything), all, "{pages} pages");
+    }
+    // Without others on the first page or on even pages, one page has all there is.
+    let usual = json!({ "header": faint("One"), "footer": faint("Two") });
+    assert_eq!(found(json!([paragraph("a")]), &usual), ["footer[0].content[0]", "header[0].content[0]"]);
+}
+
+#[test]
 fn wants_barcodes_that_scanners_can_read() {
     let barcode = |kind: &str, more: Value| {
         let barcode =

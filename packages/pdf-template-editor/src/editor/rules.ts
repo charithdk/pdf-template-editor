@@ -9,7 +9,19 @@ import { linkTyped, marksAfterLink, marksBeside } from './format.js'
 import { startList } from './paragraphs.js'
 import { pdfPages } from './pdf-pages.js'
 import { listsFor } from './inputs.js'
-import { blocksOf, BODY, cursorNear, isFloating, isSection, stories, storyAt, storyNode, storyStart, type Story } from './places.js'
+import {
+  blocksOf,
+  BODY,
+  cursorNear,
+  hasStory,
+  isFloating,
+  isSection,
+  storiesOf,
+  storyAt,
+  storyNode,
+  storyStart,
+  type Story,
+} from './places.js'
 import { isPartOfPdf, isSame, nodes, type Settings } from './schema.js'
 import { cursorAt, isObjectSelected, plainText, selectBetween, selectedNode, selectedPart } from './select.js'
 import { straysIn, type Stray } from './strays.js'
@@ -64,9 +76,10 @@ export function repair(state: EditorState, old?: EditorState, { story, isUndo }:
   const end = storyStart(tr.doc, BODY) + body.content.size
   const isPageLast = blocksOf(body).at(-1)?.node.type === pdf_page
   if (body.lastChild!.type !== paragraph && !isPageLast) tr.insert(end, paragraph.create())
+  for (const story of storiesOf(tr.doc)) if (story !== BODY) needLine(tr, story)
   if (old && !isUndo) adaptRooms(tr, old.doc)
-  // Its header or footer may be gone, if the first page doesn't have its own any more.
-  if (story !== undefined && stories.indexOf(story) < tr.doc.childCount) keepCursor(tr, story)
+  // Its header or footer may be gone, if some pages don't have their own any more.
+  if (story !== undefined && hasStory(tr.doc, story)) keepCursor(tr, story)
   return tr.steps.length > 0 || tr.selectionSet ? tr : undefined
 }
 
@@ -91,10 +104,9 @@ function keepCursor(tr: Transaction, story: Story): void {
   const isWhole = tr.selection instanceof NodeSelection || tr.selection instanceof CellSelection
   const isCursor = isWhole || $head.parent.isTextblock
   if (isCursor && storyAt($head) === story && storyAt($from) === story) return
-  const isNew = needLine(tr, story)
   const start = storyStart(tr.doc, story)
   const end = start + storyNode(tr.doc, story).content.size
-  tr.setSelection(cursorAt(tr.doc, isNew ? end - 1 : Math.max(start, Math.min(end, $head.pos)), -1))
+  tr.setSelection(cursorAt(tr.doc, Math.max(start, Math.min(end, $head.pos)), -1))
 }
 
 /**

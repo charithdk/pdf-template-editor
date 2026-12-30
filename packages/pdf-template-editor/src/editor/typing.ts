@@ -19,7 +19,6 @@ import {
   blocksOf,
   BODY,
   boxAround,
-  cursorNear,
   frameAround,
   isFloating,
   isSection,
@@ -31,7 +30,7 @@ import {
   type NodeAt,
   type Story,
 } from './places.js'
-import { isSame, looksOf, nodes, type Settings } from './schema.js'
+import { hasPlaceForText, isSame, looksOf, newLine, nodes, type Settings } from './schema.js'
 import { cursorAt, isObjectSelected, selectedNode, selectedPart, settingsOf, startAbove } from './select.js'
 
 const { paragraph, table, page_break, line_break, shape, form_field, pdf_page, pdf_frame } = nodes
@@ -68,14 +67,10 @@ function goTo(tr: Transaction, pos: number): Transaction {
  * If a part of the document has no text, such as a header with nothing but a logo, it gets an empty line for the cursor at
  * its end. Otherwise, the cursor would go somewhere else, together with what is typed next.
  */
-export function needLine(tr: Transaction, story: Story): boolean {
-  const start = storyStart(tr.doc, story)
-  const node = storyNode(tr.doc, story)
-  if (cursorNear(tr.doc, start).parent.isTextblock || blocksOf(node).some(({ node }) => node.type === pdf_page)) return false
-  const { styles } = settingsOf(tr)
-  const style = story !== BODY && 'headerFooter' in styles ? 'headerFooter' : 'normal'
-  tr.insert(start + node.content.size, paragraph.create({ style }))
-  return true
+export function needLine(tr: Transaction, story: Story): void {
+  const { children, content } = storyNode(tr.doc, story)
+  if (hasPlaceForText(children)) return
+  tr.insert(storyStart(tr.doc, story) + content.size, story === BODY ? paragraph.create() : newLine(settingsOf(tr)))
 }
 
 /** In an empty line, what is typed next looks like the first letter that was deleted, as in Word. */

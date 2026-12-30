@@ -31,6 +31,7 @@ fn shaper<'a>(fonts: &'a mut Fonts, template: &'a Template, next_id: &'a Cell<u3
         fonts,
         fallback: &template.fallback_fonts,
         substitutes: &template.font_substitutes,
+        numbering: template.page_numbers,
         next_id,
         max_height: template.page.text_height(),
         known: None,
@@ -41,11 +42,14 @@ fn pages_with(fonts: &mut Fonts, template: &Template, data: &Value) -> Pages {
     let filler = Filler::new(template, Values::Data(data));
     let blocks = |story| filler.furniture(story, "");
     let (header, footer) = (blocks(&template.header), blocks(&template.footer));
-    let first = template.first_page.as_ref().map(|first| (blocks(&first.header), blocks(&first.footer)));
+    let [first, even] = [&template.first_page, &template.even_pages]
+        .map(|pages| pages.as_ref().map(|pages| (blocks(&pages.header), blocks(&pages.footer))));
     let furniture = Furniture {
         page: &template.page,
         usual: Pair { header: &header, footer: &footer },
         first: first.as_ref().map(|(header, footer)| Pair { header, footer }),
+        even: even.as_ref().map(|(header, footer)| Pair { header, footer }),
+        numbering: template.page_numbers,
     };
     lay_out(&mut shaper(fonts, template, &Cell::default()), furniture, &filler.blocks(&template.body, ""))
 }
@@ -706,6 +710,107 @@ fn the_first_page_can_be_different() {
     assert_eq!(texts(1), [(Story::Header, "usual".into()), (Story::Footer, "2".into())]);
     let top = |page: usize| found.pages[page].body.text[0].y;
     assert!(top(0) > 70.0 && is_close(top(1), 30.0), "a high header only takes room on its own page");
+}
+
+/// The stories on each page, with their text in one line.
+fn furniture_texts(pages: &Pages) -> Vec<Vec<(Story, String)>> {
+    let texts = |sheet: &Sheet| {
+        let texts = sheet.furniture.text.iter().filter(|text| text.from == 0);
+        texts.map(|text| (text.story, text.block.text.replace('\n', " "))).collect()
+    };
+    pages.pages.iter().map(texts).collect()
+}
+
+/// One paragraph on several small pages. Headers of five lines move it down.
+fn small_pages(parts: Value) -> Pages {
+    let mut document = json!({
+        "page": { "width": 300, "height": 200, "margins": { "top": 30, "right": 10, "bottom": 30, "left": 10 }, "headerDistance": 5, "footerDistance": 10 },
+        "body": [lines(34)]
+    });
+    document.as_object_mut().unwrap().extend(parts.as_object().unwrap().clone());
+    pages(document)
+}
+
+#[test]
+fn odd_and_even_pages_can_be_different() {
+    let number =
+        |text: &str| json!([{ "type": "paragraph", "content": [{ "text": text }, { "field": "page-number" }] }]);
+    let parts = json!({
+        "header": [tight(paragraph("odd"))], "footer": number("right "),
+        "evenPages": { "header": [lines(5)], "footer": number("left ") }
+    });
+    let five = "line 1 line 2 line 3 line 4 line 5";
+    let odd = |footer: &str| vec![(Story::Header, "odd".to_string()), (Story::Footer, footer.to_string())];
+    let even = |footer: &str| vec![(Story::EvenHeader, five.to_string()), (Story::EvenFooter, footer.to_string())];
+    let tops = |found: &Pages| -> Vec<bool> {
+        let tops = found.pages.iter().map(|page| page.body.text[0].y);
+        tops.map(|top| if is_close(top, 30.0) { false } else { top > 70.0 }).collect()
+    };
+    let found = small_pages(parts.clone());
+    assert_eq!(
+        furniture_texts(&found),
+        [odd("right 1"), even("left 2"), odd("right 3"), even("left 4"), odd("right 5")]
+    );
+    // The text of a single paragraph makes room for the high header on every second page.
+    assert_eq!(tops(&found), [false, true, false, true, false]);
+
+    // The first page can still have its own. It counts as a page with an odd number.
+    let mut with_first = parts.clone();
+    with_first["firstPage"] = json!({ "footer": number("first ") });
+    let found = small_pages(with_first.clone());
+    let first = vec![(Story::FirstFooter, "first 1".to_string())];
+    assert_eq!(furniture_texts(&found)[..3], [first, even("left 2"), odd("right 3")]);
+
+    // Which pages are even depends on the number that they have.
+    with_first["pageNumbers"] = json!({ "start": 4 });
+    let first = vec![(Story::FirstFooter, "first 4".to_string())];
+    assert_eq!(furniture_texts(&small_pages(with_first))[..3], [first, odd("right 5"), even("left 6")]);
+    let mut from_two = parts;
+    from_two["pageNumbers"] = json!({ "start": 2 });
+    let found = small_pages(from_two);
+    assert_eq!(furniture_texts(&found)[..3], [even("left 2"), odd("right 3"), even("left 4")]);
+    assert_eq!(tops(&found)[..4], [true, false, true, false]);
+}
+
+#[test]
+fn page_numbers_can_be_letters_and_start_anywhere() {
+    let footer = json!([{ "type": "paragraph", "content": [{ "field": "page-number" }, { "text": " of " }, { "field": "page-count" }] }]);
+    let texts = |numbers: Value| {
+        let found = small_pages(json!({ "footer": footer, "pageNumbers": numbers }));
+        furniture_texts(&found).into_iter().map(|texts| texts[0].1.clone()).collect::<Vec<_>>()
+    };
+    assert_eq!(texts(json!({})), ["1 of 4", "2 of 4", "3 of 4", "4 of 4"]);
+    // The number of pages stays what it is.
+    assert_eq!(texts(json!({ "format": "i" })), ["i of 4", "ii of 4", "iii of 4", "iv of 4"]);
+    assert_eq!(texts(json!({ "format": "A", "start": 25 })), ["Y of 4", "Z of 4", "AA of 4", "BB of 4"]);
+    assert_eq!(texts(json!({ "start": 0 })), ["0 of 4", "1 of 4", "2 of 4", "3 of 4"]);
+}
+
+#[test]
+fn makes_room_for_the_widest_page_number() {
+    // There's room for "XII" next to the words, but not for "XVIII".
+    let words = [json!({ "text": "Harbour Office " }), json!({ "field": "page-number" })];
+    let document = |start: u32, width: f32| {
+        json!({
+            "page": { "width": width + 20.0, "height": 200, "margins": { "top": 10, "right": 10, "bottom": 30, "left": 10 }, "headerDistance": 5 },
+            "header": [{ "type": "paragraph", "spaceAfter": 0, "content": words }],
+            "pageNumbers": { "format": "I", "start": start },
+            "body": [paragraph("a"), { "type": "page-break" }, paragraph("b"), { "type": "page-break" }, paragraph("c")]
+        })
+    };
+    let rows = |found: &Pages| -> Vec<usize> {
+        found.pages.iter().map(|page| page.furniture.text[0].block.lines.len()).collect()
+    };
+    let width = (70..130)
+        .rev()
+        .map(|width| width as f32)
+        .find(|width| rows(&pages(document(18, *width))) == [2, 1, 1])
+        .expect("a width at which only the widest number wraps");
+    let found = pages(document(17, width));
+    assert_eq!(rows(&found), [1, 2, 1], "XVII, XVIII and XIX");
+    // The text starts at the same height on all pages, because it may flow from one to the other.
+    let tops: Vec<f32> = found.pages.iter().map(|page| page.body.text[0].y).collect();
+    assert!(tops.iter().all(|top| is_close(*top, tops[0])) && tops[0] > 40.0, "{tops:?}");
 }
 
 #[test]

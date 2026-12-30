@@ -366,7 +366,7 @@ test('fields always work, whatever happens to them', () => {
   expect(settings(buttons).filter(({ checked }) => checked)).toHaveLength(1)
   // Nobody can fill in what is on every page.
   const inHeader = broken(state, (tr, all) => tr.insert(storyStart(tr.doc, HEADER), tr.doc.resolve(all[0]!.pos).parent))
-  expect(inHeader.doc.firstChild!.childCount).toBe(1)
+  expect(inHeader.doc.firstChild!.childCount).toBe(2)
   expect(fieldsOf(inHeader.doc)).toHaveLength(6)
 })
 

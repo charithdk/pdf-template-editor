@@ -58,7 +58,9 @@ struct Filled {
     header: Vec<Block>,
     body: Vec<Block>,
     footer: Vec<Block>,
+    /// Header and footer of the first page, and of pages with an even number, if they are different there.
     first: Option<(Vec<Block>, Vec<Block>)>,
+    even: Option<(Vec<Block>, Vec<Block>)>,
     /// The images that came with the data.
     images: Images,
 }
@@ -360,8 +362,11 @@ impl Engine {
             mistakes.push(Problem::new("", "missing-file", error.message.trim_end_matches('.')));
         }
         let filled = Filled::new(&Filler::new(template, Values::Sample), Images::default());
-        let pages = filled.place(&mut self.fonts, &self.next_id, template);
-        let subject = Subject { template, pages: &pages, fonts: &self.fonts, images: &self.images };
+        let furniture = filled.furniture(template);
+        let shaper = &mut shaper(&mut self.fonts, &self.next_id, template);
+        let pages = layout::lay_out(shaper, furniture, &filled.body);
+        let missing = layout::missing_furniture(shaper, furniture, &pages);
+        let subject = Subject { template, pages: &pages, missing: &missing, fonts: &self.fonts, images: &self.images };
         Ok(review::review(subject, mistakes))
     }
 
@@ -379,7 +384,8 @@ impl Engine {
         let filler = Filler::new(template, Values::Data(&values));
         let filled = Filled::new(&filler, images);
         let mut problems = filler.problems.take();
-        let pages = filled.place(&mut self.fonts, &self.next_id, template);
+        let shaper = &mut shaper(&mut self.fonts, &self.next_id, template);
+        let pages = layout::lay_out(shaper, filled.furniture(template), &filled.body);
         problems.extend(long_boxes(&pages, &template.page));
         let Filled { details, images, .. } = filled;
         let finished = Finished { details, pages, images };
@@ -411,25 +417,34 @@ impl Filled {
                 let header = filler.furniture(&first.header, "firstPage.header");
                 (header, filler.furniture(&first.footer, "firstPage.footer"))
             }),
+            even: template.even_pages.as_ref().map(|even| {
+                let header = filler.furniture(&even.header, "evenPages.header");
+                (header, filler.furniture(&even.footer, "evenPages.footer"))
+            }),
             images,
         }
     }
 
-    fn place(&self, fonts: &mut Fonts, next_id: &Cell<u32>, template: &Template) -> Pages {
-        let furniture = Furniture {
+    fn furniture<'a>(&'a self, template: &'a Template) -> Furniture<'a> {
+        Furniture {
             page: &template.page,
             usual: Pair { header: &self.header, footer: &self.footer },
             first: self.first.as_ref().map(|(header, footer)| Pair { header, footer }),
-        };
-        let mut shaper = Shaper {
-            fonts,
-            fallback: &template.fallback_fonts,
-            substitutes: &template.font_substitutes,
-            next_id,
-            max_height: template.page.text_height(),
-            known: None,
-        };
-        layout::lay_out(&mut shaper, furniture, &self.body)
+            even: self.even.as_ref().map(|(header, footer)| Pair { header, footer }),
+            numbering: template.page_numbers,
+        }
+    }
+}
+
+fn shaper<'a>(fonts: &'a mut Fonts, next_id: &'a Cell<u32>, template: &'a Template) -> Shaper<'a> {
+    Shaper {
+        fonts,
+        fallback: &template.fallback_fonts,
+        substitutes: &template.font_substitutes,
+        numbering: template.page_numbers,
+        next_id,
+        max_height: template.page.text_height(),
+        known: None,
     }
 }
 

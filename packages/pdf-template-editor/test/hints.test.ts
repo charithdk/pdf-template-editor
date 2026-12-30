@@ -8,7 +8,7 @@ import { Layout } from '../src/editor/layout.js'
 import { BODY, partsOf, storyStart } from '../src/editor/places.js'
 import { setRepeat } from '../src/editor/repeating.js'
 import { Engine } from '../src/engine.js'
-import type { Block, Condition, Input } from '../src/types.js'
+import type { Block, Condition, Input, TemplateDocument } from '../src/types.js'
 import { blankDocument } from '../src/blank.js'
 import { bodyOf, moveTo, open, openDocument, openWith, paragraph, run, when } from './notation.js'
 import { frame, pdfDocument, pdfPage, text } from './pdf.js'
@@ -167,9 +167,24 @@ test('says which header and footer a page has', () => {
   expect(first!.edges.map(({ label }) => label)).toEqual(['Header of the first page', 'Footer of the first page'])
   expect(first!.note).toBeUndefined()
   expect(second!.edges.map(({ label }) => label)).toEqual(['Header of the other pages', 'Footer of the other pages'])
-  expect(second!.note).toContain('only here to show the header and footer of the other pages')
+  expect(second!.note).toContain('only here to show its header and footer')
   layout.setExtraPages(0)
   expect(layout.pageCount).toBe(1)
+})
+
+test('says which pages have an even number', () => {
+  const labels = (document: Partial<TemplateDocument>) => {
+    const { doc } = openDocument({ ...blankDocument(), evenPages: {}, ...document })
+    const layout = new Layout(engine, doc, false)
+    layout.setExtraPages(2)
+    return [0, 1, 2].map((page) => hintsFor(page, layout, doc, 841.9, 1).edges.map(({ label }) => label.replace(/^.* of the /, '')))
+  }
+  const [odd, even, first] = ['odd', 'even', 'first'].map((name) => Array<string>(2).fill(`${name} page${name === 'first' ? '' : 's'}`))
+  expect(labels({})).toEqual([odd, even, odd])
+  expect(labels({ firstPage: {} })).toEqual([first, even, odd])
+  // That depends on what is printed there.
+  expect(labels({ pageNumbers: { start: 4 } })).toEqual([even, odd, even])
+  expect(labels({ pageNumbers: { start: 0 }, firstPage: {} })).toEqual([first, odd, even])
 })
 
 test('goes on on the next page', () => {

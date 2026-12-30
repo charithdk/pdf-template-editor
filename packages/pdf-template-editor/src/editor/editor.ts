@@ -13,7 +13,7 @@ import { Checks } from './checks.js'
 import { conditionTargetOf } from './conditions.js'
 import { releaseLabels } from './descriptions.js'
 import { attachFiles, changeFile } from './details.js'
-import { clearStory, setFirstPage } from './document.js'
+import { clearStory, setDifferent, type OwnPages } from './document.js'
 import { currentField, introduce, introduceCopies, newField, type NewField } from './fields.js'
 import { Files, type ImageInfo } from './files.js'
 import { replaceMatches, Search, type Match, type Query } from './find.js'
@@ -41,7 +41,7 @@ import {
   textWidth,
   type Size,
 } from './objects.js'
-import { numbersIn, placeNumbers, type NumberLook, type NumberPlace } from './page-numbers.js'
+import { numbersIn, placeNumbers, type NumberChoice, type NumberPlace } from './page-numbers.js'
 import { div, Pages, type Frame, type Point, type Zoom } from './pages.js'
 import { clipboard } from './paste.js'
 import type { Span } from './paths.js'
@@ -67,10 +67,11 @@ import { describeText, mergeSnapshots, type Question, type Snapshot, type TextSn
 import { readPart, Speaker, type Topic } from './speaker.js'
 import { dropUnusedTabs } from './tabs.js'
 import { targetAt } from './targets.js'
-import { cursorBehind, deleteSelected, needLine } from './typing.js'
-import { alone, apart, applyChange, undoPlugins, unnoticed } from './undo.js'
+import { cursorBehind, deleteSelected } from './typing.js'
+import { alone, apart, applyChange, canGoUnnoticed, undoPlugins, unnoticed } from './undo.js'
 
-const { BODY, FIRST_HEADER, FOOTER, HEADER, isHeader, paragraphAt, storyAt, storyNode, storyStart, toPlace, toPosition } = places
+const { BODY, FIRST_FOOTER, FIRST_HEADER, FOOTER, HEADER, isHeader, paragraphAt, storyAt, storyStart, toPlace, toPosition } =
+  places
 type Story = places.Story
 
 const undoOrRedo = keydownHandler(historyKeys)
@@ -233,7 +234,11 @@ export class Editor {
       handleKeyDown: (_view, event) => this.#handleKey(event),
       handleScrollToSelection: () => true,
       handleDOMEvents: {
-        focus: () => this.#showFocus(true),
+        focus: () => {
+          this.#showFocus(true)
+          // While people were in another text field, browsers have forgotten where the cursor is here.
+          this.#view.focus()
+        },
         blur: () => this.#showFocus(false),
       },
     })
@@ -313,7 +318,7 @@ export class Editor {
 
   setShowNames(showNames: boolean): void {
     this.#showNames = showNames
-    this.#layOut(() => this.layout.update(this.state.doc, showNames))
+    this.#layOut(() => this.layout.update(this.state.doc, showNames, this.story))
   }
 
   /** Lays out the same text in another way. The cursor may have to go to another page then. */
@@ -334,7 +339,7 @@ export class Editor {
     const engine = await Engine.start(this.#workshop.assets, { withPdfs: false })
     this.files.setEngine(engine)
     this.layout = new Layout(engine, this.state.doc, this.#showNames)
-    this.layout.setExtraPages(this.#missingPages(this.state.doc, this.story))
+    this.#layOutFor(this.state.doc, this.story)
     this.#failure = undefined
     this.#show(this.state)
     this.#paint()
@@ -439,11 +444,11 @@ export class Editor {
     const tr = transaction.getMeta('uiEvent') === 'cut' ? apart(deleteSelected(before).scrollIntoView()) : transaction
     const { state: next, transactions } = applyChange(before, tr)
     const { doc } = next
-    const wanted = storyAt(next.selection.$head)
-    if ((doc !== before.doc || wanted !== BODY || this.layout.extraPages > 0) && !this.#attempt(() => this.#layOutFor(doc, wanted))) return
+    const [oldStory, wanted] = [storyAt(before.selection.$head), storyAt(next.selection.$head)]
+    const isInText = oldStory === BODY && wanted === BODY
+    if ((doc !== before.doc || !isInText) && !this.#attempt(() => this.#layOutFor(doc, wanted))) return
     const cursor = tr.getMeta('cursor') as Partial<Cursor> | undefined
     const { page, trailing } = this.cursor
-    const oldStory = storyAt(before.selection.$head)
     if (oldStory === BODY) this.#left = { page, pos: before.selection.head }
     for (const { mapping } of transactions) if (this.#left) this.#left.pos = mapping.map(this.#left.pos)
     // The first page can become one of a PDF, which doesn't have its header. Then the cursor goes back to the text.
@@ -451,6 +456,7 @@ export class Editor {
     const state = isVisible ? next : next.apply(next.tr.setSelection(cursorAt(doc, this.#left?.pos ?? storyStart(doc, BODY))))
     const { selection } = state
     const story = storyAt(selection.$head)
+    if (story !== wanted && !this.#attempt(() => this.#layOutFor(doc, story))) return
     if (story === BODY) this.#left = undefined
     const hasMoved = !selection.eq(before.selection)
     if (hasMoved) this.#question = undefined
@@ -489,7 +495,7 @@ export class Editor {
       const lines = $head.parent.isTextblock ? this.layout.lines(storyAt($head), page, toPlace($head).paragraph) : null
       const lineEnd = trailing ? head : undefined
       const shown = lines ? showLines(state.doc, $head.before(), lines, lineEnd) : []
-      this.#decorations = DecorationSet.create(state.doc, [...describeStories(state.doc), ...shown])
+      this.#decorations = DecorationSet.create(state.doc, [...describeStories(state.doc, storyAt($head)), ...shown])
     }
     this.#view.updateState(state)
   }
@@ -572,24 +578,24 @@ export class Editor {
     return this.#openedAll
   }
 
-  /** Lays out what has changed. One more page than there are shows a header or footer that would be on none of them. */
+  /**
+   * Lays out what has changed. `story` is where the cursor is. Further pages show a header or footer that would be on none of
+   * those that there are.
+   */
   #layOutFor(doc: Node, story: Story): void {
     const { layout } = this
-    layout.update(doc, this.#showNames)
+    layout.update(doc, this.#showNames, story)
     layout.setExtraPages(this.#missingPages(doc, story))
   }
 
   /** How many pages a document would need more until one of them shows a header or footer. If none ever does, that's 0 too. */
   #missingPages(doc: Node, story: Story): number {
-    // Only those of the other pages can be missing, if there's just the first one.
-    if (story === BODY || story >= FIRST_HEADER || !places.hasFirstPage(doc)) return 0
-    const isOwn = places.blocksOf(storyNode(doc, BODY)).map(({ node }) => node.type !== nodes.pdf_page)
-    // What comes after a page of a PDF starts a new one. So only text at the start needs a look at its pages.
-    const next = isOwn.indexOf(false)
-    if (!isOwn[0] || (next >= 0 && isOwn.indexOf(true, next) >= 0)) return 0
     const { layout } = this
-    const hasMore = layout.pageCount - layout.extraPages > 1 && !layout.page(1).pdf
-    return hasMore ? 0 : 1
+    const count = layout.pageCount - layout.extraPages
+    // There's never more than one first page.
+    const isUsual = story !== BODY && story !== FIRST_HEADER && story !== FIRST_FOOTER
+    if (!isUsual || !places.hasOwnPages(doc) || this.#pageWith(doc, story, 0, count) !== undefined) return 0
+    return places.isOnPage(doc, story, count) ? 1 : 2
   }
 
   /** Whether there are pages that show a header or footer, or would be if the text were longer. */
@@ -598,17 +604,13 @@ export class Editor {
   }
 
   /** The page that is closest to the wanted one among those that show a story, if there's any. */
-  #pageWith(doc: Node, story: Story, wanted: number = 0): number | undefined {
+  #pageWith(doc: Node, story: Story, wanted: number = 0, count: number = this.layout.pageCount): number | undefined {
     const { layout } = this
-    const last = layout.pageCount - 1
-    const page = Math.min(wanted, last)
+    const page = Math.min(wanted, count - 1)
     if (story === BODY) return page
-    // Pages of PDFs have no header or footer.
-    if (!places.hasOwnPages(doc)) return undefined
-    const [start, end] = !places.hasFirstPage(doc) ? [0, last] : story >= FIRST_HEADER ? [0, 0] : [1, last]
-    const hasStory = (page: number) => page >= start && page <= end && !layout.page(page).pdf
-    for (let distance = 0; distance <= last; distance++) {
-      const found = [page + distance, page - distance].find(hasStory)
+    const isIn = (page: number) => page >= 0 && page < count && places.isOnPage(doc, story, page) && !layout.isFromPdf(page)
+    for (let distance = 0; distance < count; distance++) {
+      const found = [page + distance, page - distance].find(isIn)
       if (found !== undefined) return found
     }
     return undefined
@@ -846,7 +848,6 @@ export class Editor {
     let pos = storyStart(tr.doc, story)
     if (place) pos = toPosition(tr.doc, story, place)
     else if (story === BODY) pos = this.#placeOnPage(tr, page)
-    else if (storyNode(tr.doc, story).childCount === 0) needLine(tr, story)
     tr.setSelection(cursorAt(tr.doc, pos)).setMeta('cursor', { page, trailing: place?.trailing ?? false })
     // The point is where somebody has just clicked, so it can be seen.
     return place ? tr : tr.scrollIntoView()
@@ -863,18 +864,11 @@ export class Editor {
     return pdf ? pdfPages(tr.doc).get(pdf.block)!.pos + 1 : storyStart(tr.doc, BODY)
   }
 
-  /**
-   * When the cursor goes somewhere else, tabs that lead to no text don't stay behind in a header or footer, and no empty
-   * lines in one that wasn't used.
-   */
+  /** When the cursor goes somewhere else, tabs that lead to no text don't stay behind in a header or footer. */
   #leave(tr: Transaction, next: Story): void {
     const old = this.story
-    const isThere = places.stories.indexOf(old) < tr.doc.childCount
-    if (old === next || old === BODY || !isThere) return
-    dropUnusedTabs(tr, old)
-    if (!places.isEmpty(tr.doc, old)) return
-    const start = storyStart(tr.doc, old)
-    tr.delete(start, start + storyNode(tr.doc, old).content.size)
+    if (old === next || old === BODY || !places.hasStory(tr.doc, old)) return
+    if (tr.docChanged || canGoUnnoticed(this.state)) dropUnusedTabs(tr, old)
   }
 
   /** Opens a link on a page. In a PDF, it can lead to another page. */
@@ -926,17 +920,21 @@ export class Editor {
     this.run((state, dispatch) => command(state, (tr) => dispatch?.(follow(tr))))
   }
 
-  /** Gives the first page a header and footer of its own, or not. */
-  setDifferentFirstPage(isDifferent: boolean): void {
-    this.runForPages(setFirstPage(isDifferent))
+  /** Gives the first page or the even pages a header and footer of their own, or not. */
+  setDifferent(pages: OwnPages, isDifferent: boolean): void {
+    this.runForPages(setDifferent(pages, isDifferent))
     if (this.story !== BODY) this.focus()
   }
 
   /** Moves the page numbers to a place, or adds some there, and goes to the one on the page in view. */
-  placeNumbers(place: NumberPlace, look: NumberLook, isOnFirst: boolean): void {
+  placeNumbers(place: NumberPlace, choice: NumberChoice): void {
     const page = this.pageInView
-    const { place: old, isOnFirst: wasOnFirst } = this.#snapshot.pageNumbers ?? {}
-    const isThere = old?.kind === place.kind && old.side === place.side && wasOnFirst === isOnFirst
+    const old = this.#snapshot.pageNumbers
+    const isThere =
+      old?.place?.kind === place.kind &&
+      old.place.side === place.side &&
+      old.isOnFirst === choice.isOnFirst &&
+      old.isMirrored === (choice.isMirrored && place.side !== 'center')
     const goThere = (tr: Transaction): Transaction => {
       const { doc } = tr
       const wanted: Story[] = place.kind === 'header' ? [places.headerOn(doc, page), HEADER] : [places.footerOn(doc, page), FOOTER]
@@ -948,8 +946,8 @@ export class Editor {
       }
       return tr.scrollIntoView()
     }
-    if (isThere) this.#apply(goThere(this.state.tr))
-    else this.run((state, dispatch) => placeNumbers(place, look, isOnFirst)(state, (tr) => dispatch?.(goThere(tr))))
+    if (isThere) this.#apply(unnoticed(goThere(this.state.tr), this.state))
+    else this.run((state, dispatch) => placeNumbers(place, choice)(state, (tr) => dispatch?.(goThere(tr))))
     this.focus()
   }
 

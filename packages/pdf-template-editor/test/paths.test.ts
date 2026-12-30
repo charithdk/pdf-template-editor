@@ -48,10 +48,12 @@ describe('finds everything in the document that a path leads to', () => {
   test.each(templates)('%s', (name) => {
     const { doc } = openDocument(read(name))
     const document = fromNode(doc)
-    const { header, footer } = document.firstPage ?? {}
-    const stories = { body: document.body, header: document.header, footer: document.footer, 'firstPage.header': header, 'firstPage.footer': footer }
+    const { header, body, footer, firstPage, evenPages } = document
+    const pairs = Object.entries({ firstPage, evenPages }).flatMap(([name, pair]) => {
+      return Object.entries(pair ?? {}).map(([kind, blocks]) => [`${name}.${kind}`, blocks] as const)
+    })
     let end = 0
-    for (const [story, blocks] of Object.entries(stories)) {
+    for (const [story, blocks] of [...Object.entries({ header, body, footer }), ...pairs]) {
       for (const [path, part] of partsIn((blocks ?? []) as unknown as Part[], story)) {
         const { from, to } = spanOf(doc, path)!
         expect([path, doc.textBetween(from, to, '', leaf)]).toEqual([path, textIn(part)])
@@ -83,5 +85,7 @@ test('stops at what has a place', () => {
 test('finds nothing for what is not in the text', () => {
   const { doc } = openDocument(read('faults'))
   const others = ['', 'title', 'body', 'language', 'page', 'styles.note', 'attachments[0]', 'details.title[0]', 'orders.items']
-  for (const path of [...others, 'body[99]', 'firstPage.header[0]']) expect([path, spanOf(doc, path)]).toEqual([path, undefined])
+  for (const path of [...others, 'body[99]', 'firstPage.header[0]', 'evenPages.footer[0]']) {
+    expect([path, spanOf(doc, path)]).toEqual([path, undefined])
+  }
 })

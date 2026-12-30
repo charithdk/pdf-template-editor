@@ -295,7 +295,9 @@ impl From<u32> for Story {
             1 => Story::Header,
             2 => Story::Footer,
             3 => Story::FirstHeader,
-            _ => Story::FirstFooter,
+            4 => Story::FirstFooter,
+            5 => Story::EvenHeader,
+            _ => Story::EvenFooter,
         }
     }
 }

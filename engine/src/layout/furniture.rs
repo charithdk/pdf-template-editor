@@ -5,7 +5,7 @@ use super::page::{Page, Story};
 use super::text::{PageNumbers, Shaper};
 use super::wrap::Wraps;
 use crate::content::{Block, RunContent};
-use crate::template::PageSetup;
+use crate::template::{PageNumbering, PageSetup};
 
 /// Header and footer keep at least this distance to the text, in points.
 const GAP: f32 = 6.0;
@@ -17,6 +17,9 @@ pub struct Furniture<'a> {
     pub usual: Pair<'a>,
     /// Those of the first page, if they are different there.
     pub first: Option<Pair<'a>>,
+    /// Those of pages with an even number, if they are different there.
+    pub even: Option<Pair<'a>>,
+    pub numbering: PageNumbering,
 }
 
 #[derive(Clone, Copy)]
@@ -25,40 +28,53 @@ pub struct Pair<'a> {
     pub footer: &'a [Block],
 }
 
-impl Furniture<'_> {
+impl<'a> Furniture<'a> {
     /// The header and footer of one page.
     pub fn place(&self, shaper: &mut Shaper, numbers: PageNumbers) -> Page {
         self.lay_out(shaper, numbers).page
     }
 
-    /// The first page that has the same header and footer as this one.
-    pub fn same_as(&self, page: usize) -> usize {
-        match self.first {
-            _ if self.usual.has_numbers() && page > 0 => page,
-            Some(_) if page > 0 => 1,
-            _ => 0,
+    /// Which header and footer a page has. The first one is page 1 here, whatever its number is.
+    fn on(&self, page: usize) -> (Pair<'a>, [Story; 2]) {
+        match (self.first, self.even) {
+            (Some(first), _) if page == 1 => (first, [Story::FirstHeader, Story::FirstFooter]),
+            (_, Some(even)) if self.numbering.number(page).is_multiple_of(2) => {
+                (even, [Story::EvenHeader, Story::EvenFooter])
+            }
+            _ => (self.usual, [Story::Header, Story::Footer]),
         }
+    }
+
+    /// Whether two pages have the same header and footer, apart from the numbers in them.
+    pub fn are_alike(&self, page: usize, other: usize) -> bool {
+        self.on(page).1 == self.on(other).1
+    }
+
+    /// The first page that has the same header and footer as this one. Here, pages count from 0.
+    pub fn same_as(&self, page: usize) -> usize {
+        if self.on(page + 1).0.has_numbers() {
+            return page;
+        }
+        (0..page).find(|other| self.are_alike(other + 1, page + 1)).unwrap_or(page)
     }
 
     /// Whether anything in the headers and footers depends on the number of pages.
     pub fn has_numbers(&self) -> bool {
-        self.usual.has_numbers() || self.first.is_some_and(|first| first.has_numbers())
+        [Some(self.usual), self.first, self.even].iter().flatten().any(Pair::has_numbers)
     }
 
     /// Where the text goes. It moves down for a header that is taller than the margin, and up for such a footer.
     pub fn rooms(&self, shaper: &mut Shaper, count: usize) -> Rooms {
-        // The last page has the widest number, so it shows whether the text wraps.
-        let mut room = |pages: [usize; 2]| {
-            let [first, last] = pages.map(|page| self.lay_out(shaper, PageNumbers { page, count }));
+        let mut room = |page: usize| {
+            // The widest number shows whether the text wraps.
+            let widest = self.numbering.widest((page..=count).filter(|other| self.are_alike(*other, page)));
+            let numbers = [page, widest.unwrap_or(page)].map(|page| PageNumbers { page, count });
+            let [first, last] = numbers.map(|numbers| self.lay_out(shaper, numbers));
             Room { area: self.area(first.header.max(last.header), first.footer.max(last.footer)), ..first.room }
         };
-        match self.first {
-            Some(_) => Rooms { first: room([1, 1]), others: room([2, count.max(2)]) },
-            None => {
-                let room = room([1, count]);
-                Rooms { first: room.clone(), others: room }
-            }
-        }
+        let first = room(1);
+        let mut others = |page: usize| if self.are_alike(page, 1) { first.clone() } else { room(page) };
+        Rooms { others: others(2), third: self.even.map(|_| others(3)), first }
     }
 
     fn area(&self, header: f32, footer: f32) -> Area {
@@ -78,10 +94,7 @@ impl Furniture<'_> {
     }
 
     fn lay_out(&self, shaper: &mut Shaper, numbers: PageNumbers) -> Laid {
-        let (Pair { header, footer }, stories) = match self.first {
-            Some(first) if numbers.page == 1 => (first, [Story::FirstHeader, Story::FirstFooter]),
-            _ => (self.usual, [Story::Header, Story::Footer]),
-        };
+        let (Pair { header, footer }, stories) = self.on(numbers.page);
         let wraps = Wraps::default();
         let paper = Paper { size: [self.page.width, self.page.height], next_id: shaper.next_id, wraps: &wraps };
         let mut stack = |story: Story, blocks: &[Block], top: &dyn Fn(f32) -> f32| {
@@ -93,8 +106,7 @@ impl Furniture<'_> {
             number(shaper, &mut shaped);
             let place = |top: f32| {
                 let area = Area { left: self.page.margins.left, top, width, bottom: f32::INFINITY };
-                let room = Room { area, obstacles: Vec::new() };
-                let rooms = Rooms { first: room.clone(), others: room };
+                let rooms = Rooms::same(Room { area, obstacles: Vec::new() });
                 let mut flow = flow(paper, story, &rooms, &shaped);
                 (flow.end() - top, flow.pages.swap_remove(0), flow.obstacles)
             };

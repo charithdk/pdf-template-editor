@@ -7,7 +7,10 @@ export const FOOTER = 2
 /** The first page can have a header and footer of its own. */
 export const FIRST_HEADER = 3
 export const FIRST_FOOTER = 4
-export type Story = 0 | 1 | 2 | 3 | 4
+/** And so can the pages with an even number. */
+export const EVEN_HEADER = 5
+export const EVEN_FOOTER = 6
+export type Story = 0 | 1 | 2 | 3 | 4 | 5 | 6
 
 /** A place in the text as the engine counts: the number of a paragraph in its story and the distance from its start. */
 export interface Place {
@@ -20,29 +23,58 @@ export interface Place {
   trailing: boolean
 }
 
-/** The stories in the order in which the document has them. */
-export const stories: Story[] = [HEADER, BODY, FOOTER, FIRST_HEADER, FIRST_FOOTER]
+/** What the stories are called in the document, by their numbers. */
+export const storyTypes = ['body', 'header', 'footer', 'first_header', 'first_footer', 'even_header', 'even_footer'] as const
 
-export function hasFirstPage(doc: Node): boolean {
-  return doc.childCount > 3
+/** The story that a part of the document holds. */
+export function storyOf({ type }: Node): Story {
+  return (storyTypes as readonly string[]).indexOf(type.name) as Story
 }
 
-/** The header or footer that a page shows. */
+/** The stories that a document has, in its order. */
+export function storiesOf(doc: Node): Story[] {
+  return doc.children.map(storyOf)
+}
+
+const indexOf = (doc: Node, story: Story): number => doc.children.findIndex((node) => storyOf(node) === story)
+
+export function hasStory(doc: Node, story: Story): boolean {
+  return indexOf(doc, story) >= 0
+}
+
+/** Whether the first page has a header and footer of its own. */
+export function hasFirstPage(doc: Node): boolean {
+  return hasStory(doc, FIRST_HEADER)
+}
+
+/** Whether the pages with an even number have a header and footer of their own. */
+export function hasEvenPages(doc: Node): boolean {
+  return hasStory(doc, EVEN_HEADER)
+}
+
+/** The header that a page shows. Whether its number is even depends on that of the first page. */
 export function headerOn(doc: Node, page: number): Story {
-  return page === 0 && hasFirstPage(doc) ? FIRST_HEADER : HEADER
+  if (page === 0 && hasFirstPage(doc)) return FIRST_HEADER
+  return hasEvenPages(doc) && (doc.attrs.settings.pageNumbers.start + page) % 2 === 0 ? EVEN_HEADER : HEADER
 }
 
 export function footerOn(doc: Node, page: number): Story {
-  return page === 0 && hasFirstPage(doc) ? FIRST_FOOTER : FOOTER
+  const header = headerOn(doc, page)
+  return header === FIRST_HEADER ? FIRST_FOOTER : header === EVEN_HEADER ? EVEN_FOOTER : FOOTER
 }
 
 /** Tells headers from footers. */
 export function isHeader(story: Story): boolean {
-  return story === HEADER || story === FIRST_HEADER
+  return story === HEADER || story === FIRST_HEADER || story === EVEN_HEADER
+}
+
+/** Whether a header or footer is the one that a page shows. */
+export function isOnPage(doc: Node, story: Story, page: number): boolean {
+  return story === (isHeader(story) ? headerOn(doc, page) : footerOn(doc, page))
 }
 
 export function storyNode(doc: Node, story: Story): Node {
-  return doc.child(stories.indexOf(story))
+  return doc.child(indexOf(doc, story))
 }
 
 /** Whether there's nothing in a story but empty lines. Tabs alone are nothing either. */
@@ -59,14 +91,16 @@ export function hasOwnPages(doc: Node): boolean {
 
 /** Where the content of a story starts in the document. */
 export function storyStart(doc: Node, story: Story): number {
+  const index = indexOf(doc, story)
   let start = 1
-  for (let i = 0; i < stories.indexOf(story); i++) start += doc.child(i).nodeSize
+  for (let i = 0; i < index; i++) start += doc.child(i).nodeSize
   return start
 }
 
 /** The part around a position. Between two parts, it's the one that comes next, if there's one. */
 export function storyAt($pos: ResolvedPos): Story {
-  return stories[Math.min($pos.index(0), $pos.doc.childCount - 1)]!
+  const { doc } = $pos
+  return storyOf(doc.child(Math.min($pos.index(0), doc.childCount - 1)))
 }
 
 /** The text box around a position, by where it starts in the document. */
@@ -240,7 +274,7 @@ export function partsOf(doc: Node, story: Story): readonly Part[] {
 
 /** All fields that people can fill in in the finished PDF, as they come in the document, with the story of each. */
 export function fieldsOf(doc: Node): (FieldAt & { story: Story })[] {
-  return stories.slice(0, doc.childCount).flatMap((story) => {
+  return storiesOf(doc).flatMap((story) => {
     const { fields } = contentsOf(storyNode(doc, story))
     if (fields.length === 0) return []
     const start = storyStart(doc, story)

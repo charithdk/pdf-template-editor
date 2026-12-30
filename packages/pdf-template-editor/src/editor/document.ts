@@ -1,10 +1,25 @@
+import type { Node } from 'prosemirror-model'
 import type { Command, Transaction } from 'prosemirror-state'
-import type { PageSetup } from '../types.js'
-import { BODY, FIRST_HEADER, FOOTER, hasFirstPage, HEADER, storyAt, storyNode, storyStart, type Story } from './places.js'
-import { schema } from './schema.js'
-import { cursorAt } from './select.js'
+import type { PageNumbering, PageSetup } from '../types.js'
+import {
+  BODY,
+  EVEN_FOOTER,
+  EVEN_HEADER,
+  FIRST_FOOTER,
+  FIRST_HEADER,
+  FOOTER,
+  hasEvenPages,
+  hasStory,
+  HEADER,
+  storyAt,
+  storyNode,
+  storyStart,
+  storyTypes,
+  type Story,
+} from './places.js'
+import { isUnused, newLine, schema } from './schema.js'
+import { cursorAt, settingsOf } from './select.js'
 import { changeSettings } from './styles.js'
-import { needLine } from './typing.js'
 
 /** The least room for text between the margins, in points. The engine refuses anything smaller. */
 const LEAST_ROOM = 36
@@ -55,47 +70,72 @@ export const turnPage: Command = (state, dispatch) =>
     return { page: { ...page, width: page.height, height: page.width, margins } }
   })(state, dispatch)
 
-/** Gives the first page a header and footer of its own, which are empty or have the same as those of the other pages. */
-export function addFirstPage(tr: Transaction, hasSame: boolean = false): void {
+/** Says how the pages are counted. Letters and Roman numerals have no 0. */
+export const setNumbering = (change: PageNumbering): Command =>
+  changeSettings(({ pageNumbers }) => {
+    const { format, start } = { ...pageNumbers, ...change }
+    return { pageNumbers: { format, start: format === '1' ? start : Math.max(1, start) } }
+  })
+
+/** Pages that can have a header and footer of their own: the first one, and those with an even number. */
+export type OwnPages = 'firstPage' | 'evenPages'
+
+type Pair = readonly [header: Story, footer: Story]
+
+export const ownStories: Record<OwnPages, Pair> = {
+  firstPage: [FIRST_HEADER, FIRST_FOOTER],
+  evenPages: [EVEN_HEADER, EVEN_FOOTER],
+}
+
+/** The header and footer of pages that have none of their own. The number of the first page can be even, too. */
+export function usualStories(doc: Node, pages: OwnPages): Pair {
+  const isEven = pages === 'firstPage' && hasEvenPages(doc) && doc.attrs.settings.pageNumbers.start % 2 === 0
+  return isEven ? ownStories.evenPages : [HEADER, FOOTER]
+}
+
+const storyEnd = (doc: Node, story: Story): number => storyStart(doc, story) + storyNode(doc, story).content.size
+
+/** Gives some pages a header and footer of their own, which nobody has used yet or which have the same as before. */
+export function addOwn(tr: Transaction, pages: OwnPages, hasSame: boolean = false): void {
   const { doc } = tr
-  if (hasFirstPage(doc)) return
-  const content = (story: Story) => (hasSame ? storyNode(doc, story).content : undefined)
-  const added = [schema.node('first_header', null, content(HEADER)), schema.node('first_footer', null, content(FOOTER))]
-  tr.insert(doc.content.size, added)
+  if (hasStory(doc, ownStories[pages][0])) return
+  const before = usualStories(doc, pages)
+  const added = ownStories[pages].map((story, i) => {
+    return schema.node(storyTypes[story], null, hasSame ? storyNode(doc, before[i]!).content : newLine(settingsOf(tr)))
+  })
+  tr.insert(pages === 'firstPage' ? storyEnd(doc, FOOTER) + 1 : doc.content.size, added)
 }
 
-/** Gives the first page the header and footer of the other pages again. */
-export function dropFirstPage(tr: Transaction): void {
+/** Gives some pages the usual header and footer again. */
+export function dropOwn(tr: Transaction, pages: OwnPages): void {
   const { doc, selection } = tr
-  const start = storyStart(doc, FIRST_HEADER) - 1
-  if (selection.head > start) tr.setSelection(cursorAt(doc, storyStart(doc, BODY)))
-  tr.delete(start, doc.content.size)
+  const [header, footer] = ownStories[pages]
+  const [start, end] = [storyStart(doc, header) - 1, storyEnd(doc, footer) + 1]
+  if (selection.head > start && selection.head < end) tr.setSelection(cursorAt(doc, storyStart(doc, BODY)))
+  tr.delete(start, end)
 }
 
-/** Gives the first page a header and footer of its own, or the same ones as the other pages. */
-export function setFirstPage(isDifferent: boolean): Command {
+/** Gives some pages a header and footer of their own, or the usual ones. */
+export function setDifferent(pages: OwnPages, isDifferent: boolean): Command {
   return (state, dispatch) => {
     const { doc, tr } = state
-    if (hasFirstPage(doc) === isDifferent) return false
-    if (isDifferent) addFirstPage(tr)
-    else dropFirstPage(tr)
+    if (hasStory(doc, ownStories[pages][0]) === isDifferent) return false
+    if (isDifferent) addOwn(tr, pages)
+    else dropOwn(tr, pages)
     dispatch?.(tr)
     return true
   }
 }
 
-/** Takes everything out of a header or footer. If the cursor is there, it stays, in an empty line. */
+/** Takes everything out of a header or footer. If the cursor is there, it stays. */
 export function clearStory(story: Story): Command {
   return (state, dispatch) => {
     const { tr, doc, selection } = state
-    const { size } = storyNode(doc, story).content
-    if (size === 0) return false
+    const [node, settings] = [storyNode(doc, story), settingsOf(state)]
+    if (isUnused(node, settings)) return false
     const start = storyStart(doc, story)
-    tr.delete(start, start + size)
-    if (storyAt(selection.$head) === story) {
-      needLine(tr, story)
-      tr.setSelection(cursorAt(tr.doc, start))
-    }
+    tr.replaceWith(start, start + node.content.size, newLine(settings))
+    if (storyAt(selection.$head) === story) tr.setSelection(cursorAt(tr.doc, start))
     dispatch?.(tr)
     return true
   }

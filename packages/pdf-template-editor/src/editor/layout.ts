@@ -1,8 +1,8 @@
 import type { Node } from 'prosemirror-model'
 import type { Engine } from '../engine.js'
 import type { BarcodeKind, Block as TemplateBlock, FieldKind } from '../types.js'
-import { blocksOf, hasFirstPage, hasParts, stories, storyNode, type Block, type Place, type Story } from './places.js'
-import { blockFromNode, fromNode } from './schema.js'
+import { blocksOf, BODY, hasParts, storiesOf, storyNode, type Block, type Place, type Story } from './places.js'
+import { blockFromNode, endsUnused, fromNode } from './schema.js'
 
 /** Left, top, width and height on a page, in points. */
 export type Box = [x: number, y: number, width: number, height: number]
@@ -117,8 +117,8 @@ export interface PdfView {
   frames: [index: number, box: Box][]
 }
 
-/** The size of pages that follow each other, and how many there are. */
-export type PageSizes = [width: number, height: number, count: number][]
+/** The size of pages that follow each other, how many there are, and whether they come from existing PDFs. */
+export type PageSizes = [width: number, height: number, count: number, isFromPdf: boolean][]
 
 export interface LineView {
   highlights: [box: Box, color: string][]
@@ -178,6 +178,13 @@ function inSections({ node, sections }: Block): TemplateBlock {
   }, blockFromNode(node))
 }
 
+/** What the engine has of a story. In headers, a line that nobody has used only takes up room while they are being edited. */
+function shownBlocks(doc: Node, story: Story, edited: Story): readonly Block[] {
+  const node = storyNode(doc, story)
+  const blocks = blocksOf(node)
+  return story !== edited && endsUnused(node, doc.attrs.settings) ? blocks.slice(0, -1) : blocks
+}
+
 /** The pages of the document that is being edited, as the engine lays them out. */
 export class Layout {
   /** The number of all pages, with the extra ones. */
@@ -187,6 +194,8 @@ export class Layout {
   readonly #engine: Engine
   #doc: Node
   #showNames: boolean
+  /** The part of the document with the cursor. */
+  #edited: Story = BODY
   #version = 0
   readonly #pages = new Map<number, { version: number; json: string; view: PageView }>()
   #sizes: { version: number; json: string; list: PageSizes } | undefined
@@ -199,30 +208,34 @@ export class Layout {
     this.open(doc, showNames)
   }
 
-  /** Lays out what has changed. */
-  update(doc: Node, showNames: boolean): void {
-    const isSame = doc.attrs.settings === this.#doc.attrs.settings && hasFirstPage(doc) === hasFirstPage(this.#doc)
-    if (!isSame || showNames !== this.#showNames) return this.open(doc, showNames)
+  /** Lays out what has changed. `edited` is the part of the document with the cursor. */
+  update(doc: Node, showNames: boolean, edited: Story): void {
+    const hasSameStories = storiesOf(doc).join() === storiesOf(this.#doc).join()
+    const isSame = doc.attrs.settings === this.#doc.attrs.settings && hasSameStories
+    if (!isSame || showNames !== this.#showNames) return this.open(doc, showNames, edited)
     // What is laid out from here on may need them.
     const { substitutes } = doc.attrs
     if (substitutes !== this.#doc.attrs.substitutes) this.#engine.call('editor_substitutes', JSON.stringify(substitutes))
-    for (const story of stories.slice(0, doc.childCount)) {
-      this.#splice(story, storyNode(this.#doc, story), storyNode(doc, story))
+    for (const story of storiesOf(doc)) {
+      this.#splice(story, shownBlocks(this.#doc, story, this.#edited), shownBlocks(doc, story, edited))
     }
     this.#doc = doc
+    this.#edited = edited
   }
 
   /** Lays out everything, which is also needed after new fonts or images were added. */
-  open(doc: Node, showNames: boolean): void {
+  open(doc: Node, showNames: boolean, edited: Story = this.#edited): void {
     this.#engine.update()
     // What is added later can need other fonts than what is there now.
     const template = { ...fromNode(doc), fontSubstitutes: doc.attrs.substitutes }
     this.pageCount = this.#engine.json('editor_open', JSON.stringify(template), showNames)
     this.#doc = doc
     this.#showNames = showNames
+    this.#edited = edited
     this.#version++
     const { extraPages } = this
     this.extraPages = 0
+    this.#splice(edited, shownBlocks(doc, edited, BODY), shownBlocks(doc, edited, edited))
     this.setExtraPages(extraPages)
   }
 
@@ -239,9 +252,8 @@ export class Layout {
   }
 
   /** Sends only the blocks that differ. Nodes that didn't change are still the same objects. */
-  #splice(story: Story, before: Node, after: Node): void {
-    if (before === after) return
-    const [old, next] = [blocksOf(before), blocksOf(after)]
+  #splice(story: Story, old: readonly Block[], next: readonly Block[]): void {
+    if (old === next) return
     let start = 0
     while (start < old.length && start < next.length && isSameBlock(old[start]!, next[start]!)) start++
     let [oldEnd, end] = [old.length, next.length]
@@ -263,6 +275,12 @@ export class Layout {
       this.#sizes = { version: this.#version, json, list }
     }
     return this.#sizes.list
+  }
+
+  /** Whether a page comes from an existing PDF. Those have no header and footer. */
+  isFromPdf(page: number): boolean {
+    let end = 0
+    return this.sizes.find(([, , count]) => page < (end += count))?.[3] ?? false
   }
 
   /** What is on a page. As long as nothing on it changes, this is the same object. */

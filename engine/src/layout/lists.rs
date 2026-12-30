@@ -1,5 +1,6 @@
 //! The numbers and bullets of lists.
 
+use crate::numerals::Numerals;
 use crate::template::{LIST_LEVELS, ListItem, ListKind, Role, Start};
 
 const LEVELS: usize = LIST_LEVELS as usize;
@@ -78,51 +79,8 @@ fn write_label(pattern: &str, numbers: &[u32]) -> String {
     }
     let Some(at) = pattern.find(char::is_alphanumeric) else { return pattern.to_string() };
     let kind = pattern[at..].chars().next().unwrap_or('1');
-    let number = match kind {
-        'a' => letters(number),
-        'A' => letters(number).to_uppercase(),
-        'i' => roman(number),
-        'I' => roman(number).to_uppercase(),
-        _ => number.to_string(),
-    };
+    let number = Numerals::starting_with(kind).write(number);
     format!("{}{number}{}", &pattern[..at], &pattern[at + kind.len_utf8()..])
-}
-
-/// a to z, then aa, bb and so on, as in Word.
-fn letters(number: u32) -> String {
-    let Some(index) = number.checked_sub(1).filter(|index| *index < 26 * 10) else { return number.to_string() };
-    let letter = (b'a' + (index % 26) as u8) as char;
-    std::iter::repeat_n(letter, (index / 26 + 1) as usize).collect()
-}
-
-fn roman(number: u32) -> String {
-    const PARTS: [(u32, &str); 13] = [
-        (1000, "m"),
-        (900, "cm"),
-        (500, "d"),
-        (400, "cd"),
-        (100, "c"),
-        (90, "xc"),
-        (50, "l"),
-        (40, "xl"),
-        (10, "x"),
-        (9, "ix"),
-        (5, "v"),
-        (4, "iv"),
-        (1, "i"),
-    ];
-    if !(1..4000).contains(&number) {
-        return number.to_string();
-    }
-    let mut rest = number;
-    let mut out = String::new();
-    for (value, letters) in PARTS {
-        while rest >= value {
-            out.push_str(letters);
-            rest -= value;
-        }
-    }
-    out
 }
 
 #[cfg(test)]

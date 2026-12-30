@@ -65,12 +65,14 @@ What is in the header or footer is printed on every page. Double-click at the to
 
 Every line has three places for text: on the left, in the middle and on the right. The boxes with "Write here" show which of them are still free. Click on one and write, or go there with the Tab key. The buttons for the alignment move a text to another of these places.
 
-**Page numbers.** Choose "Page numbers" above the pages. The window shows how they can look, such as "Page 1 of 5", and six places for them. Click on one of these, and every page has its number there. You can leave out the first page. The same window changes the numbers later, or removes them.
+**Page numbers.** Choose "Page numbers" above the pages. The window shows how they can look, such as "Page 1 of 5", and six places for them. Click on one of these, and every page has its number there. You can leave out the first page. The numbers can also be letters or Roman numerals, and start at another one than 1. The same window changes them later, or removes them.
 
 While you write in a header or footer, there is one more row of tools:
 
 - **Page number** and **Number of pages** are for words of your own, such as "Invoice 17, page 2". Both are filled in on every page.
-- **Different first page** gives the first page a header and footer of its own, or none. "First page" and "Other pages" lead from one to the other. If your sample data only fills one page, you see an empty one for the others.
+- **Different first page** gives the first page a header and footer of its own, or none.
+- **Different odd and even pages** is for documents that are printed on both sides of the paper, such as booklets. The odd pages lie on the right there and the even ones on the left. To have only the page numbers at the outer side of both, tick "On even pages at the other side" in the window "Page numbers".
+- **First page**, **Odd pages**, **Even pages** and **Other pages** lead from one to the other. If your sample data fills too few pages for that, you see an empty one.
 - **Header from top** and **Footer from bottom** say how far they are from the edge of the paper. When they get higher, the text makes room for them.
 
 Everything else works as in the text, such as inputs, images and "Show if". For a logo beside an address with several lines, insert a table with one row, and take its lines away in the window "Layout".
