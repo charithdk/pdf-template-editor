@@ -15,6 +15,9 @@ pub mod pictures;
 pub mod shapes;
 pub mod stack;
 pub mod table;
+pub mod tabs;
+#[cfg(test)]
+mod tabs_tests;
 #[cfg(test)]
 mod tests;
 pub mod text;

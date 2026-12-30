@@ -1,6 +1,6 @@
-import type { Command } from 'prosemirror-state'
+import type { Command, Transaction } from 'prosemirror-state'
 import type { PageSetup } from '../types.js'
-import { BODY, FIRST_HEADER, hasFirstPage, storyAt, storyNode, storyStart, type Story } from './places.js'
+import { BODY, FIRST_HEADER, FOOTER, hasFirstPage, HEADER, storyAt, storyNode, storyStart, type Story } from './places.js'
 import { schema } from './schema.js'
 import { cursorAt } from './select.js'
 import { changeSettings } from './styles.js'
@@ -55,18 +55,30 @@ export const turnPage: Command = (state, dispatch) =>
     return { page: { ...page, width: page.height, height: page.width, margins } }
   })(state, dispatch)
 
+/** Gives the first page a header and footer of its own, which are empty or have the same as those of the other pages. */
+export function addFirstPage(tr: Transaction, hasSame: boolean = false): void {
+  const { doc } = tr
+  if (hasFirstPage(doc)) return
+  const content = (story: Story) => (hasSame ? storyNode(doc, story).content : undefined)
+  const added = [schema.node('first_header', null, content(HEADER)), schema.node('first_footer', null, content(FOOTER))]
+  tr.insert(doc.content.size, added)
+}
+
+/** Gives the first page the header and footer of the other pages again. */
+export function dropFirstPage(tr: Transaction): void {
+  const { doc, selection } = tr
+  const start = storyStart(doc, FIRST_HEADER) - 1
+  if (selection.head > start) tr.setSelection(cursorAt(doc, storyStart(doc, BODY)))
+  tr.delete(start, doc.content.size)
+}
+
 /** Gives the first page a header and footer of its own, or the same ones as the other pages. */
 export function setFirstPage(isDifferent: boolean): Command {
   return (state, dispatch) => {
     const { doc, tr } = state
     if (hasFirstPage(doc) === isDifferent) return false
-    if (isDifferent) {
-      tr.insert(doc.content.size, [schema.node('first_header'), schema.node('first_footer')])
-    } else {
-      const start = storyStart(doc, FIRST_HEADER) - 1
-      if (state.selection.head > start) tr.setSelection(cursorAt(doc, storyStart(doc, BODY)))
-      tr.delete(start, doc.content.size)
-    }
+    if (isDifferent) addFirstPage(tr)
+    else dropFirstPage(tr)
     dispatch?.(tr)
     return true
   }

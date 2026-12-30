@@ -8,7 +8,7 @@ use crate::layout::flow::SLACK;
 use crate::layout::page::{Page, PlacedObject, PlacedText, Rect, Story};
 use crate::layout::pictures::{self, Caption, bars};
 use crate::layout::shapes::{Outline, Step};
-use crate::layout::text::{Cluster, LineGlyphs, TextBlock};
+use crate::layout::text::{Cluster, LineGlyphs, PieceKind, TextBlock};
 use crate::pdf::existing::Copies;
 use crate::pdf::fonts::UsedFonts;
 use crate::pdf::forms::Forms;
@@ -76,7 +76,7 @@ fn spoken(block: &TextBlock, pieces: &[&[Cluster]]) -> Option<String> {
         return None;
     }
     clusters.sort_by_key(|cluster| cluster.text.start);
-    Some(clusters.iter().map(|c| if c.is_line_break { " " } else { &block.text[c.text.clone()] }).collect())
+    Some(clusters.iter().map(|cluster| block.spoken(cluster)).collect())
 }
 
 impl Sheet {
@@ -480,6 +480,7 @@ impl Writer<'_> {
                 match &piece.picture {
                     _ if from >= to => {}
                     Some(picture) => contents.push_str(picture.alt.as_deref().unwrap_or(&link.address)),
+                    None if piece.kind == PieceKind::Tab => contents.push(' '),
                     None => contents.push_str(&placed.block.text[from..to]),
                 }
             }

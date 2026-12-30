@@ -26,6 +26,26 @@
         "children": []
       }
     },
+    { "name": "programme", "template": "programme" },
+    {
+      "name": "programme-draft",
+      "template": "programme",
+      "data": {
+        "event": "Printing\tby hand, a weekend for everybody who has ever wanted to know how it’s done",
+        "from": "2027-05-14",
+        "to": "2027-05-15",
+        "draft": true,
+        "days": [
+          {
+            "date": "2027-05-14",
+            "talks": [
+              { "time": "9:30\tto 10:15", "title": "Welcome" },
+              { "time": "12:00", "title": "Lunch" }
+            ]
+          }
+        ]
+      }
+    },
     { "name": "manual", "template": "manual" },
     { "name": "sales", "template": "sales" },
     { "name": "sales-next-year", "template": "sales", "file": "data/sales.json" },
@@ -140,6 +160,8 @@
       "template": "form",
       "options": { "standards": ["PDF/A-4f", "PDF/UA-2"], "includeTemplate": true }
     },
+    { "name": "programme-a3a-ua1", "template": "programme", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
+    { "name": "programme-a4-ua2", "template": "programme", "options": { "standards": ["PDF/A-4", "PDF/UA-2"] } },
     { "name": "manual-a3a-ua1", "template": "manual", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },
     { "name": "manual-a4f-ua2", "template": "manual", "options": { "standards": ["PDF/A-4f", "PDF/UA-2"] } },
     { "name": "sales-a3a-ua1", "template": "sales", "options": { "standards": ["PDF/A-3a", "PDF/UA-1"] } },

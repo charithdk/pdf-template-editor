@@ -68,7 +68,7 @@ impl Writer<'_> {
             let face = self.fonts.face(face);
             let mut words =
                 Words { out: &mut sheet.content, face, used, size, array: String::new(), in_string: false, pen: None };
-            let text = |cluster: &Cluster| if cluster.is_line_break { " " } else { &block.text[cluster.text.clone()] };
+            let text = |cluster: &Cluster| block.spoken(cluster);
             let starts_with_marks = |cluster: &Cluster| cluster.is_rtl && has_marks(text(cluster));
             // The letter to the left of the next one, if there's no space between them. And how much of a space there
             // belongs to the next one.
@@ -105,9 +105,9 @@ impl Writer<'_> {
                     room = ((cluster.width / narrow).floor() - 1.0).max(0.0) * narrow;
                 }
                 let front = std::mem::replace(&mut front, room);
-                if cluster.is_line_break {
+                if cluster.is_line_break || cluster.is_tab {
                     // A space keeps the words on both sides apart when the text is copied or read out.
-                    if let Some(space) = face.font().charmap().map(' ') {
+                    if let Some(space) = face.font().charmap().map(' ').filter(|_| !letter.is_empty()) {
                         words.show(Shape::Glyph(space.to_u32() as u16), left + cluster.x, y, letter);
                     }
                     before = None;

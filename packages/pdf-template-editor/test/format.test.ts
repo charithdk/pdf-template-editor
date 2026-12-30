@@ -2,6 +2,7 @@ import { expect, test } from 'vitest'
 import * as format from '../src/editor/format.js'
 import * as paragraphs from '../src/editor/paragraphs.js'
 import { selectStory } from '../src/editor/select.js'
+import { tab } from '../src/editor/tabs.js'
 import { splitParagraph } from '../src/editor/typing.js'
 import type { ListItem, Paragraph } from '../src/types.js'
 import { bodyOf, moveTo, open, paragraph, run, show, type } from './notation.js'
@@ -117,12 +118,13 @@ test('indents go in steps', () => {
   expect(indentOf(run(state, setFormat({ indent: { start: 50, end: 0, firstLine: 0 } }), changeIndent(1)))).toMatchObject({ start: 72 })
   expect(indentOf(run(state, setFormat({ indent: { start: 50, end: 0, firstLine: 0 } }), changeIndent(-1)))).toMatchObject({ start: 36 })
   expect(indentOf(run(state, changeIndent(-1), changeIndent(-1), changeIndent(-1)))).toBeUndefined()
-  // In the middle of a line, Tab does nothing.
-  expect(indentOf(run(open('ab|'), paragraphs.tab(1)))).toBeUndefined()
+  // In the middle of a line, Tab makes a gap.
+  const gap = run(open('a|b'), tab(1), tab(-1))
+  expect([show(gap), indentOf(gap)]).toEqual([['a\t|b'], undefined])
 })
 
 test('changing one of the three indents leaves the others alone', () => {
-  const state = run(open('ab', '|cd'), paragraphs.tab(1), selectStory)
+  const state = run(open('ab', '|cd'), tab(1), selectStory)
   expect(sharedFormat(state).indent).toEqual({ start: 0, end: 0 })
   const changed = run(state, setFormat({ indent: { start: 20 } }))
   expect(sharedFormat(changed).indent).toEqual({ start: 20, end: 0 })
@@ -134,7 +136,7 @@ test('lists', () => {
   expect(show(run(state, changeIndent(1)))).toEqual(['  1. ab', '  1. cd'])
   expect(show(run(state, toggleList('bullet')))).toEqual(['* ab', '* cd'])
   expect(show(run(state, toggleList('number')))).toEqual(['ab', 'cd'])
-  expect(show(run(open('* ab|'), paragraphs.tab(1), paragraphs.tab(1), paragraphs.tab(-1)))).toEqual(['  * ab|'])
+  expect(show(run(open('* ab|'), tab(1), tab(1), tab(-1)))).toEqual(['  * ab|'])
 })
 
 test('knows what the entries of a list have in common', () => {

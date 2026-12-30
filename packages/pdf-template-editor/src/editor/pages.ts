@@ -3,6 +3,7 @@ import type { Handle } from './geometry.js'
 import { hintsFor, type Edge } from './hints.js'
 import type { Box, Caret, Layout, PageSizes, PageView } from './layout.js'
 import { PageDrawing, storyClass, type PageFiles } from './page.js'
+import type { FreeSlot } from './slots.js'
 
 /** 100% zoom: a point is 1/72 inch, a CSS pixel 1/96 inch. */
 const FULL_SIZE = 4 / 3
@@ -127,6 +128,7 @@ export class Pages {
   readonly #caret: HTMLElement
   readonly #frame: HTMLElement
   readonly #guide: HTMLElement
+  readonly #slots: HTMLElement
   readonly #drawn = new Map<number, DrawnPage>()
   readonly #keys = new Map<HTMLElement, string>()
   #layout: Layout
@@ -142,8 +144,11 @@ export class Pages {
     this.sheet = div('pte-sheet', scroller)
     this.#frame = div('pte-frame', this.sheet)
     this.#guide = div('pte-guide', this.sheet)
+    this.#slots = div('pte-slots', this.sheet)
+    // With the keyboard, Tab leads there.
+    this.#slots.setAttribute('aria-hidden', 'true')
     this.#caret = div('pte-caret', this.sheet)
-    for (const element of [this.#frame, this.#guide, this.#caret]) element.hidden = true
+    for (const element of [this.#frame, this.#guide, this.#slots, this.#caret]) element.hidden = true
   }
 
   destroy(): void {
@@ -420,6 +425,20 @@ export class Pages {
   setGuide(guide: { page: number; x: number; top: number; bottom: number } | null): void {
     this.#show(this.#guide, guide, ({ page, x, top, bottom }) => {
       this.#place(this.#guide, [x, top, 0, bottom - top], page)
+    })
+  }
+
+  /** Shows where a click adds text to the line with the cursor in a header or footer. */
+  setSlots(slots: FreeSlot[]): void {
+    this.#show(this.#slots, slots.length > 0 ? slots : null, (slots) => {
+      this.#slots.replaceChildren()
+      for (const { slot, page, box } of slots) {
+        const element = div('pte-slot', this.#slots)
+        element.dataset.slot = String(slot)
+        element.textContent = 'Write here'
+        this.#place(element, box, page)
+        element.style.fontSize = `${Math.min(11, box[3] * this.scale * 0.8)}px`
+      }
     })
   }
 

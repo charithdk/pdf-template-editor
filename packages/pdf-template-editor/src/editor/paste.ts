@@ -210,9 +210,31 @@ class ClipboardSerializer extends DOMSerializer {
     } else {
       super.serializeFragment(fragment, options, result)
     }
+    markTabs(result)
     const belongings = belongingsOf(fragment, this.#host.settings())
     result.firstElementChild?.setAttribute('data-belongings', JSON.stringify(belongings))
     return result
+  }
+}
+
+/** Other programs only take a tab for more than a space if it's marked like this, as Safari and Google Docs do it. */
+function markTabs(content: DocumentFragment): void {
+  const { ownerDocument: page } = content
+  const walker = page.createTreeWalker(content, NodeFilter.SHOW_TEXT)
+  const texts: Text[] = []
+  while (walker.nextNode()) texts.push(walker.currentNode as Text)
+  for (const text of texts) {
+    const parts = text.data.split(/(\t)/).filter(Boolean)
+    if (!parts.includes('\t')) continue
+    const marked = parts.map((part) => {
+      if (part !== '\t') return part
+      const tab = page.createElement('span')
+      tab.className = 'Apple-tab-span'
+      tab.style.whiteSpace = 'pre'
+      tab.textContent = part
+      return tab
+    })
+    text.replaceWith(...marked)
   }
 }
 
@@ -232,7 +254,7 @@ function toText(content: Fragment): string {
 
 /** Text without formatting looks like the paragraph where it goes. */
 function parseText(text: string, $context: ResolvedPos): Slice {
-  const lines = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replaceAll('\t', '    ').split(/\r\n?|\n/)
+  const lines = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').split(/\r\n?|\n/)
   // Text from Word ends with a line end if whole paragraphs were copied.
   if (lines.length > 1 && lines.at(-1) === '') lines.pop()
   const marks = $context.marks()

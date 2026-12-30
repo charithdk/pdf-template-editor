@@ -1,0 +1,270 @@
+{
+  "format": "pdf-template",
+  "version": 6,
+  "title": "Programme",
+  "language": "en-IE",
+  "page": {
+    "width": 419.53,
+    "height": 595.28,
+    "margins": { "top": 76, "right": 48, "bottom": 62, "left": 48 },
+    "headerDistance": 28,
+    "footerDistance": 28
+  },
+  "styles": {
+    "normal": { "name": "Normal", "role": "paragraph", "font": "Carlito", "color": "#1C2733", "size": 10.5, "lineSpacing": 1.12, "spaceAfter": 6 },
+    "title": {
+      "name": "Title",
+      "role": "heading1",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "size": 24,
+      "lineSpacing": 1,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "heading2": {
+      "name": "Heading 2",
+      "role": "heading2",
+      "font": "Carlito",
+      "color": "#1F3A5F",
+      "bold": true,
+      "size": 13,
+      "lineSpacing": 1.08,
+      "spaceBefore": 12,
+      "spaceAfter": 4,
+      "keepWithNext": true
+    },
+    "talk": {
+      "name": "Talk",
+      "role": "paragraph",
+      "font": "Carlito",
+      "color": "#1C2733",
+      "size": 10.5,
+      "lineSpacing": 1.12,
+      "spaceAfter": 3,
+      "indent": { "start": 72, "firstLine": -72 }
+    },
+    "headerFooter": { "name": "Header and footer", "role": "paragraph", "font": "Carlito", "size": 9, "color": "#5F6B7A", "lineSpacing": 1 }
+  },
+  "fallbackFonts": ["Tajawal", "Noto Sans Hebrew", "Template Symbols"],
+  "inputs": [
+    { "name": "event", "type": "text", "required": true },
+    { "name": "from", "type": "date", "required": true },
+    { "name": "to", "type": "date", "required": true },
+    { "name": "draft", "type": "boolean" },
+    {
+      "name": "days",
+      "type": "list",
+      "required": true,
+      "fields": [
+        { "name": "date", "type": "date", "required": true },
+        {
+          "name": "talks",
+          "type": "list",
+          "required": true,
+          "fields": [
+            { "name": "time", "type": "text", "required": true },
+            { "name": "title", "type": "text", "required": true },
+            { "name": "room", "type": "text" }
+          ]
+        }
+      ]
+    }
+  ],
+  "sample": {
+    "event": "Printing by hand",
+    "from": "2027-05-14",
+    "to": "2027-05-15",
+    "draft": false,
+    "days": [
+      {
+        "date": "2027-05-14",
+        "talks": [
+          { "time": "9:30", "title": "Welcome, with tea and a tour of the workshop", "room": "Press room" },
+          {
+            "time": "10:15",
+            "title": "Setting type: how a line of metal letters is made, and why it’s read from right to left",
+            "room": "Type room"
+          },
+          { "time": "12:00", "title": "Lunch" },
+          { "time": "13:30", "title": "Print your own card", "room": "Press room" },
+          { "time": "15:00", "title": "From the sketch to the poster", "room": "Library" }
+        ]
+      },
+      {
+        "date": "2027-05-15",
+        "talks": [
+          { "time": "10:00", "title": "Paper from old shirts", "room": "Yard" },
+          { "time": "11:30", "title": "Two colours, three passes: a poster together", "room": "Press room" },
+          { "time": "14:00", "title": "What to do with a press that nobody wants any more", "room": "Library" }
+        ]
+      }
+    ]
+  },
+  "firstPage": {
+    "header": [
+      {
+        "type": "image",
+        "source": "images/logo.png",
+        "width": 36,
+        "height": 36,
+        "decorative": true,
+        "placement": { "wrap": "square", "x": 0, "y": 0 }
+      },
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "spaceBefore": 4,
+        "content": [
+          { "text": "Lantern Print Studio", "bold": true, "size": 13, "color": "#1F3A5F" },
+          { "text": "\t\t" },
+          { "variable": "from", "format": { "type": "date", "pattern": "d MMMM yyyy" } }
+        ]
+      },
+      { "type": "paragraph", "style": "headerFooter", "spaceBefore": 2, "content": [{ "text": "3 Mill Lane, Cork T12 AB34\t\tFree entry" }] }
+    ],
+    "footer": [
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "content": [
+          { "text": "Talks can change at short notice. The board next to the door always has the newest times and rooms.\t\tPage " },
+          { "field": "page-number" }
+        ]
+      },
+      {
+        "type": "paragraph",
+        "style": "headerFooter",
+        "spaceBefore": 3,
+        "content": [{ "text": "استوديو الفانوس للطباعة\tالدخول مجاني\tصفحة " }, { "field": "page-number" }]
+      }
+    ]
+  },
+  "header": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "content": [
+        { "text": "Lantern Print Studio\t" },
+        { "variable": "event", "bold": true },
+        { "text": " – draft", "when": { "all": [{ "input": "draft", "is": "yes" }] } },
+        { "text": "\t" },
+        { "variable": "from", "format": { "type": "date", "pattern": "d MMMM" } },
+        { "text": " to " },
+        { "variable": "to", "format": { "type": "date", "pattern": "d MMMM" } }
+      ]
+    },
+    { "type": "shape", "shape": "line", "width": 323.53, "height": 0, "border": { "color": "#C5CDD6", "width": 0.75 } }
+  ],
+  "footer": [
+    {
+      "type": "paragraph",
+      "style": "headerFooter",
+      "content": [
+        { "text": "hello@lanternprint.example", "link": "mailto:hello@lanternprint.example", "color": "#0563C1", "underline": true },
+        { "text": "\t\tPage " },
+        { "field": "page-number" },
+        { "text": " of " },
+        { "field": "page-count" },
+        { "text": "\n3 Mill Lane\t\tCork" }
+      ]
+    }
+  ],
+  "body": [
+    { "type": "paragraph", "style": "title", "content": [{ "variable": "event" }] },
+    {
+      "type": "paragraph",
+      "content": [
+        { "variable": "from", "format": { "type": "date", "pattern": "EEEE d MMMM" } },
+        { "text": " and " },
+        { "variable": "to", "format": { "type": "date", "pattern": "EEEE d MMMM" } },
+        { "text": "\tOpen to everybody" }
+      ]
+    },
+    {
+      "type": "shape",
+      "shape": "rounded-rectangle",
+      "width": 323.53,
+      "height": 44,
+      "fill": "#FFF6DD",
+      "border": { "color": "#E0A526", "width": 1 },
+      "padding": { "x": 8, "y": 6 },
+      "content": [
+        { "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Doors\t", "bold": true }, { "text": "9:00 to 18:00" }] },
+        { "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Tea\t", "bold": true }, { "text": "at any time" }] }
+      ]
+    },
+    {
+      "type": "section",
+      "repeat": "days",
+      "content": [
+        {
+          "type": "paragraph",
+          "style": "heading2",
+          "content": [{ "variable": "days.date", "format": { "type": "date", "pattern": "EEEE d MMMM" } }]
+        },
+        {
+          "type": "section",
+          "repeat": "days.talks",
+          "content": [
+            {
+              "type": "paragraph",
+              "style": "talk",
+              "content": [
+                { "variable": "days.talks.time", "bold": true },
+                { "text": "\t" },
+                { "variable": "days.talks.title" },
+                { "text": ", ", "when": { "all": [{ "input": "days.talks.room", "is": "given" }] } },
+                { "variable": "days.talks.room", "italic": true }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "In other languages" }] },
+    {
+      "type": "paragraph",
+      "align": "justify",
+      "content": [
+        { "text": "There are tours in " },
+        { "text": "two\tother", "highlight": "#FFF2A8" },
+        { "text": " languages. " },
+        { "text": "Ask us\tabout more of them", "strike": true },
+        {
+          "text": " We’d like to have more, but nobody here speaks them well enough to explain how a press from 1890 works, and which of its levers are better left alone."
+        }
+      ]
+    },
+    { "type": "paragraph", "content": [{ "text": "جولة بالعربية\tيوم الجمعة\t11:00" }] },
+    { "type": "paragraph", "content": [{ "text": "סיור בעברית\tיום שבת\t15:30" }] },
+    {
+      "type": "table",
+      "columns": [1, 1],
+      "borders": "grid",
+      "borderColor": "#C5CDD6",
+      "layout": true,
+      "rows": [
+        {
+          "cells": [
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Type room\tup the stairs" }] }] },
+            { "content": [{ "type": "paragraph", "spaceAfter": 0, "content": [{ "text": "Yard\tbehind the shop\tif it’s dry" }] }] }
+          ]
+        }
+      ]
+    },
+    { "type": "paragraph", "style": "heading2", "content": [{ "text": "Come along" }] },
+    {
+      "type": "paragraph",
+      "list": { "type": "bullet" },
+      "content": [{ "text": "Bring this page with you, so that we know how many cups we need." }]
+    },
+    { "type": "paragraph", "list": { "type": "bullet" }, "content": [{ "text": "Children:\tplease with a grown-up." }] },
+    {
+      "type": "paragraph",
+      "spaceBefore": 10,
+      "content": [{ "text": "Name\t" }, { "text": "\t\t\t\t\t", "underline": true }, { "text": "  How many\t" }, { "text": "\t", "underline": true }]
+    }
+  ]
+}

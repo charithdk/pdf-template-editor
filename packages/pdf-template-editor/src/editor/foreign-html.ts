@@ -45,6 +45,13 @@ const skippedTags = words(
 
 const codeTags = words('CODE KBD PRE SAMP TT')
 
+/** How many tabs an element stands for. Word says it, and Safari and Google Docs have a name for such elements. */
+function countTabs(element: Element, style: string): number {
+  const [, count] = /mso-tab-count:\s*(\d+)/.exec(style) ?? []
+  if (count) return Math.min(Number(count), 20)
+  return element.className === 'Apple-tab-span' ? element.textContent.split('\t').length - 1 : 0
+}
+
 const tagLooks: Record<string, Partial<TextLook>> = {
   B: { bold: true },
   STRONG: { bold: true },
@@ -125,7 +132,8 @@ class Reader {
     if (skippedTags.has(tagName) || css.display === 'none' || /mso-hide:\s*all/.test(style)) return
     if (tagName === 'BR') return this.#readBreak(element, css, outer)
     if (tagName === 'IMG') return this.#addImage(element as HTMLImageElement, css, outer)
-    if (/mso-tab-count/.test(style)) return this.#add({ text: '    ' }, outer)
+    const tabs = countTabs(element, style)
+    if (tabs > 0) return this.#add({ text: '\t'.repeat(tabs) }, outer)
     const context = { ...outer, look: { ...outer.look, ...this.#readLook(element, css, outer) } }
     if (tagName === 'PRE') context.keepsSpaces = true
     if (css['white-space']) context.keepsSpaces = css['white-space'].startsWith('pre')
@@ -203,7 +211,7 @@ class Reader {
   #addText(text: string, context: Context): void {
     let next = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')
     if (context.keepsSpaces) {
-      next = next.replace(/\r\n?/g, '\n').replaceAll('\t', '    ')
+      next = next.replace(/\r\n?/g, '\n')
     } else {
       next = next.replace(/[\t\n\r ]+/g, ' ')
       const before = this.#paragraph?.content?.at(-1)

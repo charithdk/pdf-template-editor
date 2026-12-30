@@ -1,17 +1,19 @@
-import { history, undo } from 'prosemirror-history'
+import { redo, undo, undoDepth } from 'prosemirror-history'
 import { EditorState, NodeSelection, TextSelection, type Command, type Transaction } from 'prosemirror-state'
 import { CellSelection } from 'prosemirror-tables'
 import type { EditorView } from 'prosemirror-view'
 import { expect, test } from 'vitest'
 import { blankDocument } from '../src/blank.js'
-import { setFormat, startList, tab } from '../src/editor/paragraphs.js'
+import { setFormat, startList } from '../src/editor/paragraphs.js'
 import { toggle } from '../src/editor/format.js'
 import { HEADER, storyStart } from '../src/editor/places.js'
+import { nodes } from '../src/editor/schema.js'
 import { cursorAt, selectStory, selectWord } from '../src/editor/select.js'
+import { tab } from '../src/editor/tabs.js'
 import * as typing from '../src/editor/typing.js'
 import { insertField, insertTable } from '../src/editor/insert.js'
 import { commandKeys } from '../src/editor/keys.js'
-import { applyChange } from '../src/editor/undo.js'
+import { alone, applyChange, undoPlugins, unnoticed } from '../src/editor/undo.js'
 import { any, bodyOf, moveTo, open, openDocument, paragraph, pick, run, show, type } from './notation.js'
 
 const backspace = any(typing.backspace)
@@ -266,7 +268,7 @@ test('what is typed in a header stays there', () => {
 test('takes back letters together, but each command on its own', () => {
   const nothing = () => () => true
   const keys = commandKeys({ ask: nothing, selectNext: nothing })
-  let state = EditorState.create({ doc: open('|').doc, plugins: [history()] })
+  let state = EditorState.create({ doc: open('|').doc, plugins: undoPlugins() })
   const seen = [bodyOf(state)]
   const does = (...commands: Command[]) => {
     for (const command of commands) command(state, (tr) => (state = applyChange(state, tr).state))
@@ -275,9 +277,37 @@ test('takes back letters together, but each command on its own', () => {
     does(...(typeof next === 'string' ? [keys[next]!] : next))
     seen.push(bodyOf(state))
   }
-  expect(show(state)).toEqual(['  * heading1: Tour|'])
+  // This only changes how the next letters look.
+  does(keys['Mod-i']!, type('s'), type('!'))
+  seen.push(bodyOf(state))
+  expect(show(state)).toEqual(['  * heading1: Tours!|'])
   for (const before of seen.slice(0, -1).reverse()) {
     does(undo)
     expect(bodyOf(state)).toEqual(before)
   }
+})
+
+test('takes back what people didn’t notice together with the change before it', () => {
+  let state = EditorState.create({ doc: open('|').doc, plugins: undoPlugins() })
+  const does = (...commands: Command[]) => {
+    for (const command of commands) command(state, (tr) => (state = applyChange(state, tr).state))
+  }
+  // Such as the empty lines that come and go with the cursor in a header.
+  const add: Command = (state, dispatch) => {
+    dispatch?.(unnoticed(state.tr.insert(state.doc.content.size - 3, nodes.paragraph.create()), state))
+    return true
+  }
+  does(add)
+  expect([bodyOf(state).length, undoDepth(state)]).toEqual([2, 0])
+  does(alone(type('a')), add, add, type('b'), add)
+  expect([bodyOf(state).length, undoDepth(state)]).toEqual([5, 2])
+  does(undo)
+  expect([bodyOf(state).length, undoDepth(state)]).toEqual([4, 1])
+  // It doesn't get in the way of "Redo" either, and taking that back leads to where it was before.
+  does(add, redo)
+  expect([bodyOf(state).length, undoDepth(state)]).toEqual([5, 2])
+  does(undo)
+  expect([bodyOf(state).length, undoDepth(state)]).toEqual([5, 1])
+  does(undo)
+  expect([bodyOf(state).length, undoDepth(state), show(state)[0]]).toEqual([3, 0, '|'])
 })

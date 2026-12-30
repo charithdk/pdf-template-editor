@@ -17,6 +17,7 @@ import { textOf } from './reading.js'
 import { isBarcode, isField, nodes } from './schema.js'
 import type { TextSnapshot } from './snapshot.js'
 import { TO_CELL } from './tables.js'
+import { alignFromTabs } from './tabs.js'
 import { lengthUnit, toText } from './units.js'
 import { shorten, wordsToText } from './words.js'
 
@@ -32,6 +33,7 @@ const LONGEST = 120
 export type Topic =
   | 'undo'
   | 'place'
+  | 'slot'
   | 'found'
   | 'object'
   | 'look'
@@ -105,6 +107,7 @@ export class Speaker {
     const place = next.story === BODY ? `Text of page ${page + 1}` : storyName(after.doc, next.story)
     if (next.story !== old.story) this.say('place', place)
     else if (page !== oldPage) this.say('place', `Page ${page + 1}`)
+    this.say('slot', ...slotInWords(change))
     this.say('object', ...objectsInWords(change))
     this.say('look', ...looksInWords(change))
     this.say('table', ...tablesInWords(change))
@@ -248,19 +251,43 @@ const listNames: Record<ListItem['type'], string> = {
   plain: 'Text of the entry above',
 }
 
-/** What looks different about the same text now. When people go on to other text, that isn't said. */
-function looksInWords({ before, after, transactions, old, next }: Change): string[] {
-  const isChange = transactions.some(({ docChanged, storedMarksSet }) => docChanged || storedMarksSet)
-  if (!isChange || (old.look === next.look && old.format === next.format)) return []
-  const map = (pos: number) => transactions.reduce((pos, { mapping }) => mapping.map(pos), pos)
+const mapThrough = (transactions: readonly Transaction[], pos: number) =>
+  transactions.reduce((pos, { mapping }) => mapping.map(pos), pos)
+
+/** Whether the cursor is still in the same paragraph, or the same object is selected. */
+function staysInBlock({ before, after, transactions }: Change): boolean {
   const blockOf = ({ selection: { $head, from } }: EditorState) => ($head.parent.isTextblock ? $head.before() : from)
   const isObject = ({ selection }: EditorState) => selection instanceof NodeSelection
-  if (isObject(before) !== isObject(after) || map(blockOf(before)) !== blockOf(after)) return []
+  return isObject(before) === isObject(after) && mapThrough(transactions, blockOf(before)) === blockOf(after)
+}
+
+const slotNames = { start: 'Start of the line', center: 'Middle of the line', end: 'End of the line' }
+
+/** Whether tabs say where the text is on its line, or did so before they were deleted. */
+function hasTabs({ before, after }: Change): boolean {
+  const states = before.doc === after.doc ? [after] : [before, after]
+  return states.some((state) => alignFromTabs(state) !== undefined)
+}
+
+/** Where the cursor is on a line of a header or footer, if that's somewhere else than before. */
+function slotInWords(change: Change): string[] {
+  const { align } = change.next.format
+  const isNew = align !== change.old.format.align && hasTabs(change) && staysInBlock(change)
+  return isNew && align && align in slotNames ? [slotNames[align as keyof typeof slotNames]] : []
+}
+
+/** What looks different about the same text now. When people go on to other text, that isn't said. */
+function looksInWords(change: Change): string[] {
+  const { before, after, transactions, old, next } = change
+  const isChange = transactions.some(({ docChanged, storedMarksSet }) => docChanged || storedMarksSet)
+  if (!isChange || (old.look === next.look && old.format === next.format) || !staysInBlock(change)) return []
   const { style } = next.format
   // Everything else comes with the style.
   if (style !== undefined && style !== old.format.style) return [next.settings.styles[style]?.name ?? style]
-  const isSameText = before.doc.content.size === after.doc.content.size && map(before.selection.head) === after.selection.head
-  return [...(isSameText ? lettersInWords(old.look, next.look) : []), ...formatInWords(old, next)]
+  const isSameSize = before.doc.content.size === after.doc.content.size
+  const isSameText = isSameSize && mapThrough(transactions, before.selection.head) === after.selection.head
+  const letters = isSameText ? lettersInWords(old.look, next.look) : []
+  return [...letters, ...formatInWords(old, next, hasTabs(change))]
 }
 
 function lettersInWords(old: TextSnapshot['look'], next: TextSnapshot['look']): string[] {
@@ -280,12 +307,12 @@ function lettersInWords(old: TextSnapshot['look'], next: TextSnapshot['look']): 
   return words
 }
 
-function formatInWords({ format: old }: TextSnapshot, { format: next, settings }: TextSnapshot): string[] {
+function formatInWords({ format: old }: TextSnapshot, { format: next, settings }: TextSnapshot, isBetweenTabs: boolean): string[] {
   const words: string[] = []
   const has = (name: 'align' | 'lineSpacing' | 'spaceBefore' | 'spaceAfter') => {
     return next[name] !== undefined && next[name] !== old[name]
   }
-  if (has('align')) words.push(alignments[next.align!])
+  if (has('align') && !isBetweenTabs) words.push(alignments[next.align!])
   if (has('lineSpacing')) words.push(`Line spacing ${next.lineSpacing}`)
   if (has('spaceBefore')) words.push(`${next.spaceBefore} points above`)
   if (has('spaceAfter')) words.push(`${next.spaceAfter} points below`)

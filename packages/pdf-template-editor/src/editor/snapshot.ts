@@ -13,11 +13,13 @@ import { canMakeInput, canMakeList } from './new-inputs.js'
 import { currentObject, wrapOf, type Wrap } from './objects.js'
 import type { Zoom } from './pages.js'
 import { sharedFormat, type SharedFormat } from './paragraphs.js'
+import { describeNumbers, type PageNumbers } from './page-numbers.js'
 import { canHaveFields, hasFirstPage, hasOwnPages, storyAt, type Story } from './places.js'
 import { repeatTargets, type RepeatTarget } from './repeating.js'
 import { isBarcode, isField, isSame, type Settings } from './schema.js'
 import { currentPdfPage, settingsOf } from './select.js'
 import { canMergeCells, canSplitCell, canToggleHeadingRow, isFromPdf } from './tables.js'
+import { alignFromTabs } from './tabs.js'
 import { canHavePageBreak, canHaveTable } from './typing.js'
 import { describeVariable, type VariableInfo } from './variables.js'
 
@@ -76,6 +78,8 @@ export interface TextSnapshot {
   hasFirstPage: boolean
   /** Whether there are pages that can have a header and footer. */
   hasOwnPages: boolean
+  /** What the page numbers in the headers and footers are like, if there are any. */
+  pageNumbers: PageNumbers | undefined
   story: Story
   /** What all of the selected text has in common. */
   look: Partial<TextLook>
@@ -131,9 +135,10 @@ export function describeText(state: EditorState): TextSnapshot {
     settings: settingsOf(state),
     hasFirstPage: hasFirstPage(doc),
     hasOwnPages: hasOwnPages(doc),
+    pageNumbers: describeNumbers(doc),
     story: storyAt(selection.$head),
     look: sharedLook(state),
-    format: sharedFormat(state),
+    format: describeFormat(state),
     canInsert: {
       table: canHaveTable(state),
       shape: canHaveTable(state) || currentPdfPage(state) !== undefined,
@@ -151,6 +156,15 @@ export function describeText(state: EditorState): TextSnapshot {
     canUndo: undoDepth(state) > 0,
     canRedo: redoDepth(state) > 0,
   }
+}
+
+/** On a line of a header or footer with tabs, they say where the text is, and not its alignment. */
+function describeFormat(state: EditorState): SharedFormat {
+  const format = sharedFormat(state)
+  const align = alignFromTabs(state)
+  if (!align) return format
+  const { align: _align, ...others } = format
+  return align === 'mixed' ? others : { ...others, align }
 }
 
 function describeTable(state: EditorState): TableInfo | undefined {

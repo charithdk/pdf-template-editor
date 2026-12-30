@@ -14,7 +14,8 @@ import {
   type Story,
 } from '../editor/places.js'
 import { lengthUnit } from '../editor/units.js'
-import { Button, Dropdown, Menu, MenuItem, Separator, ValueInput } from './parts.js'
+import { PageNumbers } from './PageNumbers.js'
+import { Button, Dropdown, Menu, MenuItem, Separator, ValueInput, type ButtonProps } from './parts.js'
 import { ToolRow } from './ToolRow.js'
 import { runner, type ToolProps } from './tools.js'
 
@@ -25,7 +26,7 @@ const kinds = {
   footer: { usual: FOOTER, first: FIRST_FOOTER, storyOn: footerOn },
 } as const
 
-/** Opens the header and the footer, and takes them away. */
+/** Opens the header and the footer, takes them away, and puts page numbers there. */
 export function StoryMenus({ editor, snapshot }: ToolProps): ReactElement | null {
   if (!snapshot.hasOwnPages) return null
   return (
@@ -33,18 +34,30 @@ export function StoryMenus({ editor, snapshot }: ToolProps): ReactElement | null
       <div className="pte-places" role="group" aria-label="Header and footer">
         <StoryMenu editor={editor} snapshot={snapshot} kind="header" />
         <StoryMenu editor={editor} snapshot={snapshot} kind="footer" />
+        <Dropdown
+          icon="number"
+          label="Page numbers"
+          text={<span className="pte-place-name pte-text">Page numbers</span>}
+          {...unusable(snapshot, 'header or footer')}
+        >
+          <PageNumbers editor={editor} snapshot={snapshot} />
+        </Dropdown>
       </div>
       <Separator />
     </>
   )
 }
 
+/** The tools stay where they are while people scroll over pages that they aren't for. */
+function unusable({ story, isPdfPage }: ToolProps['snapshot'], name: string): Partial<ButtonProps> {
+  if (story !== BODY || !isPdfPage) return {}
+  return { disabled: true, title: `Pages of an existing PDF have no ${name} of their own` }
+}
+
 function StoryMenu({ editor, snapshot, kind }: ToolProps & { kind: Kind }): ReactElement {
-  const { story, isPdfPage } = snapshot
+  const { story } = snapshot
   const isOpen = story !== BODY && isHeader(story) === (kind === 'header')
-  // It stays where it is while people scroll over such pages.
-  const isUsable = story !== BODY || !isPdfPage
-  const looks = isUsable ? {} : { disabled: true, title: `Pages of an existing PDF have no ${kind} of their own` }
+  const looks = unusable(snapshot, kind)
   const open = () => {
     const page = editor.pageInView
     editor.enter(isOpen ? BODY : kinds[kind].storyOn(editor.state.doc, page), page)

@@ -241,11 +241,9 @@ fn prints_what_somebody_would_write_out() {
         let mut body = dice.in_sections(&body, &[]);
         dice.with_inputs(&mut body, &[]);
         let mut template = simple(json!(body));
-        template["version"] = json!(5);
         template["inputs"] = inputs();
         let data = dice.data();
-        let mut written = simple(json!(Writer { data: &data }.blocks(&template["body"], &Vec::new())));
-        written["version"] = json!(5);
+        let written = simple(json!(Writer { data: &data }.blocks(&template["body"], &Vec::new())));
         let (pdf, expected) = (render(&template, &data), render(&written, &json!({})));
         assert!(pdf == expected, "{:?} {data:#}\n{template:#}\n{written:#}", (pdf.err(), expected.err()));
         printed += usize::from(pdf.is_ok());

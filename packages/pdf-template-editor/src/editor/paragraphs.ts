@@ -8,7 +8,7 @@ import { isSame, marks } from './schema.js'
 import { eachParagraph, settingsOf } from './select.js'
 
 /** Half an inch: how far the buttons move text in, as in Word. */
-const INDENT = 36
+export const INDENT = 36
 const DEEPEST_LEVEL = 8
 /** The room for the number or bullet of an entry in text from a PDF. */
 const LABEL = 18
@@ -174,25 +174,6 @@ function withLevel(list: ListItem, change: number): ListItem {
   const { label, start: _start, ...rest } = list
   const keepsLabel = label?.startsWith('1.1') || level === (list.level ?? 0)
   return { ...rest, level, ...(keepsLabel && label && { label }) }
-}
-
-/**
- * Tab at the start of a paragraph moves it in, first only its first line. In a list it changes the level from anywhere.
- * Elsewhere it does nothing, because leaving the text at a Tab would surprise people who are used to Word.
- */
-export function tab(direction: 1 | -1): Command {
-  return (state, dispatch) => {
-    const { $from, empty } = state.selection
-    const { styles } = settingsOf(state)
-    const format = $from.parent.isTextblock ? formatOf($from.parent, styles) : undefined
-    if (!format) return true
-    if (format.list || !empty) return changeIndent(direction)(state, dispatch)
-    if ($from.parentOffset > 0) return true
-    const { firstLine } = format.indent
-    if (direction > 0 && firstLine === 0) return setFormat({ indent: { firstLine: INDENT } })(state, dispatch)
-    if (direction < 0 && firstLine > 0) return setFormat({ indent: { firstLine: 0 } })(state, dispatch)
-    return changeIndent(direction)(state, dispatch)
-  }
 }
 
 // Lists

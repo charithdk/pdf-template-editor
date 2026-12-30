@@ -19,7 +19,7 @@ const { paragraph, table_row, table_cell, variable, line_break } = nodes
 
 // Turning what is in the document into inputs
 
-/** The selected text without spaces around it. It can be on several lines, but with nothing else in it. */
+/** The selected text without spaces around it. It can be on several lines, but with nothing else in it, and no tabs. */
 function selectedText({ doc, selection }: EditorState): { from: number; to: number; text: string } | undefined {
   const { $from, $to } = selection
   if (!(selection instanceof TextSelection) || selection.empty || $from.node(-1) !== $to.node(-1)) return undefined
@@ -36,7 +36,10 @@ function selectedText({ doc, selection }: EditorState): { from: number; to: numb
       isPlain = false
     }
   })
-  return isPlain && from < to ? { from, to, text: doc.textBetween(from, to, '\n', '\n') } : undefined
+  if (!isPlain || from >= to) return undefined
+  const text = doc.textBetween(from, to, '\n', '\n')
+  // In values, tabs are only spaces.
+  return text.includes('\t') ? undefined : { from, to, text }
 }
 
 /** The selected image, if it's one that is the same in every PDF. */

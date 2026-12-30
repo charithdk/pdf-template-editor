@@ -51,7 +51,7 @@ impl Dice {
     fn text(&mut self, words: u64) -> String {
         let count = self.roll(words + 1);
         (0..count)
-            .map(|_| ["a", "word", "sentence", "\n", "incomprehensibilities"][self.roll(5) as usize])
+            .map(|_| ["a", "word", "sentence", "\n", "incomprehensibilities", "\t"][self.roll(6) as usize])
             .collect::<Vec<_>>()
             .join(" ")
     }

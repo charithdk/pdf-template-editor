@@ -106,7 +106,7 @@ test('refuses what is not a template', async () => {
   // This one starts like a ZIP archive.
   await expect(loadTemplate(new Uint8Array([0x50, 0x4b, 3, 4]))).rejects.toMatchObject({ name: 'PdfTemplateError', code })
   await expect(createTemplate({ ...invoice, body: [{ type: 'chart' } as never] })).rejects.toThrow('unknown block type "chart"')
-  await expect(createTemplate({ ...invoice, version: 6 as never })).rejects.toMatchObject({ code: 'unsupported-template' })
+  await expect(createTemplate({ ...invoice, version: 7 as never })).rejects.toMatchObject({ code: 'unsupported-template' })
   const template = await createTemplate(invoice)
   await expect(template.render({}, { colour: 'red' } as never)).rejects.toMatchObject({ code: 'invalid-options' })
 })

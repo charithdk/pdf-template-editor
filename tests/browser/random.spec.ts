@@ -21,7 +21,7 @@ const ACTIONS = 150
 
 const templates = [
   ...['invoice', 'letter', 'certificate', 'features', 'codes', 'report', 'languages', 'orders', 'values', 'invoices-from-pdf'],
-  ...['form', 'sales'],
+  ...['form', 'sales', 'programme'],
 ]
 const pdfs = ['invoice', 'statement', 'variable-font', 'scan']
 const starts: { name: string; open: (page: Page) => Promise<void> }[] = [

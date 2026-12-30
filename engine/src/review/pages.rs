@@ -10,7 +10,7 @@ use crate::layout::Pages;
 use crate::layout::page::{Page, PlacedText, Rect, Story};
 use crate::layout::pictures::Caption;
 use crate::layout::shapes;
-use crate::layout::text::{Cluster, LineGlyphs, TextBlock, is_private};
+use crate::layout::text::{Cluster, LineGlyphs, Piece, TextBlock, is_private};
 use crate::template::{Barcode, Block, Color, ShapeKind};
 use std::collections::BTreeSet;
 
@@ -154,13 +154,13 @@ impl<'a> PageCheck<'a> {
             for line in placed.new_lines().flatten() {
                 let glyphs = placed.block.glyphs(self.fonts, line);
                 let origin = [placed.x, placed.top()];
-                self.line(&placed.block, &glyphs, origin, areas, |piece| {
-                    (spot(Some(piece)), style.filter(|_| !has_own_color(piece)))
+                self.line(&placed.block, &glyphs, origin, areas, |run| {
+                    (spot(Some(run)), style.filter(|_| !has_own_color(run)))
                 });
                 for cluster in glyphs.clusters.iter().filter(|cluster| cluster.is_picture) {
                     let Some(picture) = placed.block.picture(cluster.brush) else { continue };
                     let rect = placed.picture_place(&glyphs, cluster, picture);
-                    let spot = spot(Some(piece_of(&placed.block, cluster)));
+                    let spot = spot(piece_of(&placed.block, cluster).map(|piece| piece.run));
                     self.picture(&picture.kind, picture.caption.as_ref(), rect, spot, areas);
                 }
             }
@@ -225,7 +225,7 @@ impl<'a> PageCheck<'a> {
         }
     }
 
-    /// Looks at the letters of a line. `owner` says for each piece of the text where it is, and which style it has its
+    /// Looks at the letters of a line. `owner` says for each run of the text where it is, and which style it has its
     /// colour from, if that isn't its own.
     fn line(
         &mut self,
@@ -236,12 +236,12 @@ impl<'a> PageCheck<'a> {
         owner: impl Fn(usize) -> (Spot, Option<&'a str>),
     ) {
         let same = |a: &Cluster, b: &Cluster| {
-            (a.brush, a.size, a.face, a.is_picture) == (b.brush, b.size, b.face, b.is_picture)
-                && piece_of(block, a) == piece_of(block, b)
+            let [one, other] = [a, b].map(|cluster| piece_of(block, cluster).map(|piece| piece.start));
+            (a.brush, a.size, a.face, a.is_picture, one) == (b.brush, b.size, b.face, b.is_picture, other)
         };
         for stretch in line.clusters.chunk_by(same).filter(|stretch| !stretch[0].is_picture) {
-            let piece = piece_of(block, &stretch[0]);
-            let (spot, style) = owner(piece);
+            let Some(piece) = piece_of(block, &stretch[0]) else { continue };
+            let (spot, style) = owner(piece.run);
             let mut visible = stretch.iter().filter(|cluster| !cluster.is_space && !cluster.is_line_break);
             let Some(first) = visible.next() else { continue };
             let last = visible.next_back().unwrap_or(first);
@@ -252,7 +252,7 @@ impl<'a> PageCheck<'a> {
             for cluster in stretch.iter().filter(|cluster| !cluster.is_line_break) {
                 let letter = &block.text[cluster.text.clone()];
                 if line.is_missing(cluster) {
-                    let is_sample = block.pieces.get(piece).is_some_and(|piece| piece.path.is_some());
+                    let is_sample = piece.path.is_some();
                     self.add(Flaw::MissingLetters { is_sample }, spot, quote).push(letter.into());
                 } else if letter.contains(is_private) {
                     self.add(Flaw::PrivateSigns { font: face.family.clone() }, spot, quote).push(letter.into());
@@ -311,8 +311,8 @@ fn ground(areas: &[Area], x: f32, y: f32) -> Option<Color> {
 }
 
 /// Which piece of a text a letter belongs to.
-fn piece_of(block: &TextBlock, cluster: &Cluster) -> usize {
-    block.pieces.partition_point(|piece| piece.bytes.end <= cluster.text.start)
+fn piece_of<'b>(block: &'b TextBlock, cluster: &Cluster) -> Option<&'b Piece> {
+    block.pieces.get(block.pieces.partition_point(|piece| piece.bytes.end <= cluster.text.start))
 }
 
 fn with_the_sample(problem: &str) -> String {

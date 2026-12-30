@@ -2,10 +2,11 @@
 
 use super::flow::{Area, Room, SLACK, without_lonely_lines};
 use super::page::Rect;
+use super::tabs::{break_line, settle};
 use super::text::{Brush, Line, TextBlock, line_extent, new_id};
 use crate::template::Wrap;
 use parley::layout::BreakReason;
-use parley::{BreakLines, YieldData};
+use parley::{BreakLines, Layout};
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::rc::Rc;
@@ -127,6 +128,20 @@ pub fn wrap(
     room: impl Fn(usize) -> Room,
 ) -> Option<Wrapped> {
     let mut layout = block.layout.clone();
+    let (lines, parts) =
+        settle(block.tabs, &mut layout, |layout, with_tabs| break_lines(block, layout, with_tabs, y, is_empty, &room))?;
+    Some(Wrapped { block: Rc::new(block.broken_anew(new_id(next_id), layout, lines)), parts })
+}
+
+/// Does that once. `with_tabs` is as in [`settle`].
+fn break_lines(
+    block: &TextBlock,
+    layout: &mut Layout<Brush>,
+    with_tabs: &[bool],
+    y: f32,
+    is_empty: bool,
+    room: impl Fn(usize) -> Room,
+) -> Option<(Vec<Line>, Vec<Part>)> {
     let mut lines: Vec<Line> = Vec::new();
     let mut parts = Vec::new();
     let mut breaker = layout.break_lines();
@@ -138,6 +153,7 @@ pub fn wrap(
             area,
             obstacles: &obstacles,
             block,
+            with_tabs,
             // From the page to the paragraph, whose lines go on below those of the page before.
             shift: lines.last().map_or(0.0, |line| line.bottom) - if page == 0 { y } else { area.top },
             y: if page == 0 { y } else { area.top },
@@ -146,7 +162,7 @@ pub fn wrap(
         let mut states = Vec::new();
         while !breaker.is_done() {
             let state = breaker.state().clone();
-            let line = sheet.line(&mut breaker);
+            let line = sheet.line(&mut breaker, lines.len());
             if line.bottom - sheet.shift > area.bottom + SLACK {
                 breaker.revert_to(state);
                 break;
@@ -159,7 +175,7 @@ pub fn wrap(
         if !breaker.is_done() {
             // One more line, and whether there's another one after it, is enough to know.
             let state = breaker.state().clone();
-            sheet.line(&mut breaker);
+            sheet.line(&mut breaker, lines.len());
             let rest = if breaker.is_done() { 1 } else { 2 };
             breaker.revert_to(state.clone());
             count = without_lonely_lines(from, fitting, from + fitting + rest);
@@ -170,7 +186,7 @@ pub fn wrap(
                 count = fitting;
                 if fitting == 0 && obstacles.is_empty() {
                     // Not even an empty page has room for this line.
-                    lines.push(sheet.line(&mut breaker));
+                    lines.push(sheet.line(&mut breaker, lines.len()));
                     count = 1;
                 }
             }
@@ -185,7 +201,7 @@ pub fn wrap(
             // The header leaves no room on any page. Then the text goes over it, rather than on endless empty pages.
             sheet.obstacles = &[];
             sheet.y = area.top;
-            lines.push(sheet.line(&mut breaker));
+            lines.push(sheet.line(&mut breaker, lines.len()));
             parts.push(Part { page, from, to: from + 1, y: area.top });
         }
         page += 1;
@@ -194,7 +210,7 @@ pub fn wrap(
     for (line, broken) in lines.iter_mut().zip(layout.lines()) {
         *line = line_extent(&broken, line.left, line.right);
     }
-    Some(Wrapped { block: Rc::new(block.broken_anew(new_id(next_id), layout, lines)), parts })
+    Some((lines, parts))
 }
 
 /// A page while a paragraph is being broken into lines.
@@ -202,6 +218,7 @@ struct Sheet<'a> {
     area: Area,
     obstacles: &'a [Obstacle],
     block: &'a TextBlock,
+    with_tabs: &'a [bool],
     shift: f32,
     /// Where the next line starts, if nothing is in the way.
     y: f32,
@@ -209,7 +226,8 @@ struct Sheet<'a> {
 
 impl Sheet<'_> {
     /// Breaks one line and returns where it is, counted from the top left corner of the paragraph's lines.
-    fn line(&mut self, breaker: &mut BreakLines<'_, Brush>) -> Line {
+    fn line(&mut self, breaker: &mut BreakLines<'_, Brush>, number: usize) -> Line {
+        let has_tabs = self.with_tabs.get(number) == Some(&true);
         let state = breaker.state().clone();
         let column = self.block.lines.first().map_or(self.area.width, |line| line.right - line.left);
         let indents = self.area.width - column;
@@ -224,7 +242,7 @@ impl Sheet<'_> {
             new.set_line_x(line_left);
             new.set_line_max_advance(line_right - line_left);
             new.set_line_y(f64::from(y + self.shift));
-            let Some(YieldData::LineBreak(line)) = breaker.break_next() else {
+            let Some(line) = break_line(breaker, has_tabs) else {
                 return Line::new(y + self.shift, y + self.shift, line_left, line_right);
             };
             // Next to an object, an image can be too wide, and a word so long that it had to be broken. Lower down there

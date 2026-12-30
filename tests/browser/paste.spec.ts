@@ -77,6 +77,30 @@ test('keeps the document if something can’t be pasted', async ({ page }) => {
   expect(await text(page)).toEqual(['abc'])
 })
 
+test('keeps tabs, and says other programs where they are', async ({ page }) => {
+  await openEmptyPage(page)
+  const tab = '<span class="Apple-tab-span" style="white-space:pre">\t</span>'
+  await paste(page, { 'text/html': '<p>Word<span style="mso-tab-count:2">&nbsp;&nbsp;&nbsp; </span>a</p>' })
+  await paste(page, { 'text/html': `, Google${tab}b` })
+  await paste(page, { 'text/plain': ', Editor\tc' })
+  const written = async () => (await savedDocument(page)).body
+  expect(await written()).toMatchObject([{ content: [{ text: 'Word\t\ta, Google\tb, Editor\tc' }] }])
+
+  await page.keyboard.press('ControlOrMeta+a')
+  const { html, plain } = await page.evaluate(() => {
+    const clipboardData = new DataTransfer()
+    const event = new Event('copy', { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'clipboardData', { value: clipboardData })
+    document.querySelector('.ProseMirror')!.dispatchEvent(event)
+    return { html: clipboardData.getData('text/html'), plain: clipboardData.getData('text/plain') }
+  })
+  expect(plain).toBe('Word\t\ta, Google\tb, Editor\tc')
+  expect(html).toContain('Editor<span class="Apple-tab-span" style="white-space: pre;">\t</span>c')
+  await page.keyboard.press('ArrowRight')
+  await paste(page, { 'text/html': html, 'text/plain': plain })
+  expect(await written()).toMatchObject([{ content: [{ text: `${plain}${plain}` }] }])
+})
+
 test('copies a barcode into a table', async ({ page }) => {
   const { keyboard } = page
   await openEmptyPage(page)

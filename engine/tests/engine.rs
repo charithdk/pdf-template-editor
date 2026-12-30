@@ -1140,6 +1140,51 @@ fn marks_come_right_after_something_else() {
 }
 
 #[test]
+fn tabs_are_spaces_to_those_who_copy_the_text() {
+    let mut t = simple(&[]);
+    t["version"] = json!(6);
+    let line = |content: Value| json!({ "type": "paragraph", "content": content });
+    let written = |t: &Value, content: Value| {
+        let mut t = t.clone();
+        t["body"] = json!([line(content)]);
+        let pdf = load(&open(&t).0.render("{}", DATE).unwrap());
+        letters_of(&pdf).into_iter().map(|letter| letter.text).collect::<String>()
+    };
+    // There's one where it keeps two words apart, and none at the start of a line or next to another one.
+    assert_eq!(written(&t, json!([{ "text": "\tone\ttwo \t\tthree\n\tfour\t" }])), "one two three four ");
+    // A piece of text with a look of its own doesn't change that.
+    let bold = json!([{ "text": "one" }, { "text": "\t", "bold": true }, { "text": "\ttwo", "underline": true }]);
+    assert_eq!(written(&t, bold), "one two");
+    // The words keep their order if one of them runs the other way.
+    t["fallbackFonts"] = json!(["Tajawal"]);
+    let (written, spoken) = {
+        t["body"] = json!([line(json!([{ "text": "one\tحساب\tعنوان" }]))]);
+        let options = r#"{"date":"2026-12-22T10:00:00Z","standards":["PDF/A-3a","PDF/UA-1"]}"#;
+        let pdf = load(&open(&t).0.render("{}", options).unwrap());
+        let tags = all_with(&pdf, "S", "Span");
+        let texts = tags.iter().filter_map(|tag| tag.get(b"ActualText").ok()).map(lopdf::decode_text_string);
+        (
+            letters_of(&pdf).into_iter().map(|letter| letter.text).collect::<String>(),
+            texts.map(Result::unwrap).collect::<Vec<_>>(),
+        )
+    };
+    assert_eq!((written.as_str(), spoken), ("one باسح ناونع", vec!["one حساب عنوان".to_string()]));
+
+    // The same goes for what bookmarks and links say.
+    let mut style = t["styles"]["normal"].clone();
+    style["role"] = json!("heading1");
+    t["styles"]["h1"] = style;
+    t["body"] = json!([
+        { "type": "paragraph", "style": "h1", "content": [{ "text": "1\tStart" }] },
+        line(json!([{ "text": "Page\t2", "link": "https://example.com" }]))
+    ]);
+    let pdf = load(&open(&t).0.render("{}", DATE).unwrap());
+    assert!(bookmarks_of(&pdf)[0].starts_with("1 Start ("), "{:?}", bookmarks_of(&pdf));
+    let links = all_with(&pdf, "Subtype", "Link");
+    assert!(!links.is_empty() && links.iter().all(|link| text_in(link, "Contents").unwrap() == "Page 2"));
+}
+
+#[test]
 fn refuses_text_boxes_that_are_longer_than_a_page() {
     let mut t = simple(&["a"]);
     t["inputs"] = json!([{ "name": "text", "type": "text" }]);

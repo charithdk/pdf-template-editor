@@ -14,7 +14,7 @@ use std::rc::Rc;
 mod random;
 use random::{Dice, heading, paragraph};
 
-fn fonts() -> Fonts {
+pub fn fonts() -> Fonts {
     let mut fonts = test_fonts::carlito();
     for name in ["Tajawal-Regular", "NotoSansDevanagari-Regular"] {
         fonts.add(test_fonts::file(name)).unwrap();
@@ -39,7 +39,7 @@ fn shaper<'a>(fonts: &'a mut Fonts, template: &'a Template, next_id: &'a Cell<u3
 
 fn pages_with(fonts: &mut Fonts, template: &Template, data: &Value) -> Pages {
     let filler = Filler::new(template, Values::Data(data));
-    let blocks = |story| filler.blocks(story, "");
+    let blocks = |story| filler.furniture(story, "");
     let (header, footer) = (blocks(&template.header), blocks(&template.footer));
     let first = template.first_page.as_ref().map(|first| (blocks(&first.header), blocks(&first.footer)));
     let furniture = Furniture {
@@ -47,7 +47,7 @@ fn pages_with(fonts: &mut Fonts, template: &Template, data: &Value) -> Pages {
         usual: Pair { header: &header, footer: &footer },
         first: first.as_ref().map(|(header, footer)| Pair { header, footer }),
     };
-    lay_out(&mut shaper(fonts, template, &Cell::default()), furniture, &blocks(&template.body))
+    lay_out(&mut shaper(fonts, template, &Cell::default()), furniture, &filler.blocks(&template.body, ""))
 }
 
 pub fn pages_with_data(parts: Value, data: Value) -> Pages {
@@ -426,7 +426,7 @@ fn placed_lines(fonts: &Fonts, page: &Page) -> Vec<(String, Rect)> {
     out
 }
 
-fn is_close(a: f32, b: f32) -> bool {
+pub fn is_close(a: f32, b: f32) -> bool {
     (a - b).abs() < 0.05
 }
 
@@ -798,6 +798,7 @@ fn never_loses_or_repeats_text() {
     for round in 0..600 {
         let height = 90 + dice.roll(400);
         let t = read(json!({
+            "version": 6,
             "page": { "width": 260, "height": height, "margins": { "top": 20, "right": 20, "bottom": 20, "left": 20 } },
             "body": dice.body()
         }));

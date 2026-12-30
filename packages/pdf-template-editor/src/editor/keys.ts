@@ -3,9 +3,10 @@ import type { Command, EditorState } from 'prosemirror-state'
 import { isInTable } from 'prosemirror-tables'
 import { changeSize, clearFormatting, clearLook, linkTyped, toggle, togglePosition } from './format.js'
 import { Step } from './layout.js'
-import { changeIndent, resetFormat, setFormat, setStyle, tab, toggleList } from './paragraphs.js'
+import { changeIndent, resetFormat, setFormat, setStyle, toggleList } from './paragraphs.js'
 import { selectStory } from './select.js'
 import { nextCell, previousCell } from './tables.js'
+import { setAlign, tab } from './tabs.js'
 import { backspace, deleteForward, insertLineBreak, insertPageBreak, insertText, splitParagraph } from './typing.js'
 import { alone } from './undo.js'
 
@@ -90,10 +91,10 @@ export function commandKeys(helpers: Helpers): Keys {
     'Mod-Space': clearLook,
     'Mod-\\': clearFormatting,
     'Mod-q': resetFormat,
-    'Mod-l': setFormat({ align: 'start' }),
-    'Mod-e': setFormat({ align: 'center' }),
-    'Mod-r': setFormat({ align: 'end' }),
-    'Mod-j': setFormat({ align: 'justify' }),
+    'Mod-l': setAlign('start'),
+    'Mod-e': setAlign('center'),
+    'Mod-r': setAlign('end'),
+    'Mod-j': setAlign('justify'),
     'Mod-m': changeIndent(1),
     'Shift-Mod-m': changeIndent(-1),
     'Mod-]': changeIndent(1),

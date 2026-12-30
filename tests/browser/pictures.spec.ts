@@ -6,7 +6,8 @@ import { openTemplate, parityUrl } from './tools.js'
 
 test.use(largeWindow)
 
-for (const name of ['invoice', 'orders', 'values', 'languages', 'report', 'features', 'letter', 'certificate', 'codes', 'sales', 'form']) {
+const names = ['invoice', 'orders', 'values', 'languages', 'report', 'features', 'letter', 'certificate', 'codes', 'sales', 'form', 'programme']
+for (const name of names) {
   test(`shows the ${name} as it looks in the PDF`, async ({ page }, info) => {
     const pdf = await getDocument({ data: await printAsShown(readFileSync(parityUrl(`out/${name}.pdftemplate`))) }).promise
     await openTemplate(page, name)
