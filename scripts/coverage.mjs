@@ -68,5 +68,4 @@ console.log(`### Test coverage
 | :-- | --: | --: |
 ${rows.join('\n')}
 
-For information only: no pull request has to reach a certain number. For Go, these are statements. The tests in browsers
-aren't measured, so the number for the editor is lower than what is tested.`)
+For information only: no pull request has to reach a certain number. For Go, these are statements. The tests in browsers aren't measured, so the number for the editor is lower than what is tested.`)
