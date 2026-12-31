@@ -101,6 +101,10 @@ The tests in browsers use those of Playwright. To download them once, run `pnpm 
 
 For every pull request and every push to `main`, CI runs all of this on Linux, apart from the random runs and Safari. It also tests every library on Windows and with an ARM processor.
 
+The workflow "Coverage" comments on pull requests with how much the tests cover in each language. That is only for information. Pull requests from forks get no comment, but the summary of the workflow run shows the same.
+
+The workflow "CodeQL" looks for security problems in the same cases, and once a week. In a copy of this repository, GitHub's own default setup for CodeQL has to be off for that.
+
 The workflow "Mac" does that on a Mac, together with the tests in Safari, for every push to `main` and when you start it. GitHub often has no free Mac, and then it fails after a quarter of an hour. "Re-run failed jobs" tries it again.
 
 When CI has passed on `main`, the workflow "Demo" puts the demo online, on GitHub Pages. In a copy of this repository, that has to be switched on first: in its settings, under "Pages", choose "GitHub Actions" as the source.
