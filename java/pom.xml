@@ -107,6 +107,18 @@
         <version>3.7.0</version>
       </plugin>
       <plugin>
+        <!-- Measures how much the tests cover, but only for `mvn jacoco:prepare-agent test jacoco:report`. -->
+        <groupId>org.jacoco</groupId>
+        <artifactId>jacoco-maven-plugin</artifactId>
+        <version>0.8.14</version>
+        <configuration>
+          <excludes>
+            <!-- The compiled engine. -->
+            <exclude>**/internal/*</exclude>
+          </excludes>
+        </configuration>
+      </plugin>
+      <plugin>
         <artifactId>maven-jar-plugin</artifactId>
         <version>3.5.1</version>
         <configuration>
