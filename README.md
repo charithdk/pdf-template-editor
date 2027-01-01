@@ -99,6 +99,8 @@ None of them is published yet. Until then, run `pnpm install` and `pnpm build:en
 
 The tests in browsers use those of Playwright. To download them once, run `pnpm --filter browser-tests exec playwright install`.
 
+Commit messages and the titles of pull requests follow [Conventional Commits](https://www.conventionalcommits.org), such as `feat: add page numbers` or `fix(java): close the template file`. `pnpm install` adds a Git hook that refuses other messages, and the workflow "Commits" checks them again for every pull request. The rules are in `commitlint.config.js`.
+
 For every pull request and every push to `main`, CI runs all of this on Linux, apart from the random runs and Safari. It also tests every library on Windows and with an ARM processor.
 
 The workflow "Coverage" comments on pull requests with how much the tests cover in each language. That is only for information. Pull requests from forks get no comment, but the summary of the workflow run shows the same.
