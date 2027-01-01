@@ -4,7 +4,7 @@ The workflow [Release](../.github/workflows/release.yml) publishes the libraries
 
 ## Release a version
 
-1. Set the version, and merge that into `main`:
+1. Set the version, and merge that into `main`, for example as `chore: release 1.1.0`:
 
    ```sh
    node scripts/version.mjs 1.1.0

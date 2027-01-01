@@ -185,7 +185,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add --force go/pdftemplate
-          git commit --quiet --message "The Go library with its engine"
+          git commit --quiet --message "chore: add the engine to the Go library"
           git tag "$tag"
           git show --stat "$tag"
       # Afterwards it's too late, because Go keeps every version forever.
