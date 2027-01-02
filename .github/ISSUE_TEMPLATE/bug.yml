@@ -1,0 +1,64 @@
+name: Something is wrong
+description: The editor, a library or a PDF doesn't do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everybody can read this, also the files that you attach. **Please use made-up data, not real documents.** A template file contains its sample data, its images and the pages of PDFs that it was made from.
+
+        For a security problem, please use [a private report](https://github.com/charithdk/pdf-template-editor/security/advisories/new) instead.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Where is it?
+      multiple: true
+      options:
+        - Editor
+        - Opening an existing PDF
+        - Demo
+        - JavaScript generator
+        - Java library
+        - Python library
+        - .NET library
+        - Go library
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens, and what should happen?
+      description: If there is an error, copy the whole message.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The steps in the editor, or a short piece of code. Does it also happen with one of the demo's samples?
+    validations:
+      required: true
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: The template, the data and the PDF, if they matter. GitHub doesn't take template files as they are, so put them into a ZIP file.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Of the library, or the commit if you built it yourself. For the demo, write "demo".
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: The operating system, and the browser or the version of the language.
+      placeholder: Windows 11, Firefox 148, or Ubuntu 26.04, Java 21
+  - type: input
+    id: viewer
+    attributes:
+      label: PDF program
+      description: If a PDF looks wrong, which program shows it? Is it the same in another one?

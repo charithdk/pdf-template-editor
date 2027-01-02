@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/charithdk/pdf-template-editor/security/advisories/new
+    about: Please report it in private, not as an issue.
+  - name: Writing templates
+    url: https://github.com/charithdk/pdf-template-editor/blob/main/docs/writing-templates.md
+    about: The guide for people who use the editor.

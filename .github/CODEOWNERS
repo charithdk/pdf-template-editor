@@ -1,0 +1,26 @@
+# These people have to approve changes to the files below, if the ruleset of "main" has "Require review from Code Owners"
+# turned on. They are the files that decide what runs during a release, and what is in the packages.
+
+/.github/                                   @charithdk
+/scripts/                                   @charithdk
+/docs/releasing.md                          @charithdk
+/SECURITY.md                                @charithdk
+/LICENSE                                    @charithdk
+
+# What the packages depend on, and how they are built
+/package.json                               @charithdk
+/pnpm-lock.yaml                             @charithdk
+/pnpm-workspace.yaml                        @charithdk
+/rust-toolchain.toml                        @charithdk
+/engine/.cargo/                             @charithdk
+/engine/Cargo.lock                          @charithdk
+/engine/**/Cargo.toml                       @charithdk
+/engine/vendor/                             @charithdk
+/packages/pdf-template-editor/package.json  @charithdk
+/packages/pdf-template-editor/scripts/      @charithdk
+/java/pom.xml                               @charithdk
+/python/pyproject.toml                      @charithdk
+/dotnet/**/*.csproj                         @charithdk
+/dotnet/Directory.Build.props               @charithdk
+/go/pdftemplate/go.mod                      @charithdk
+/go/pdftemplate/go.sum                      @charithdk

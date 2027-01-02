@@ -2,6 +2,9 @@ name: Release
 
 # Publishes all packages when a release is published on GitHub. Started by hand, it does the same up to the last step and
 # publishes nothing. docs/releasing.md says how to use it.
+#
+# Every job that publishes uses the environment "release". It waits there until an owner approves it, and only there are
+# the secrets. The environment has to exist before this runs: GitHub would otherwise make one that protects nothing.
 on:
   release:
     types: [published]
@@ -45,6 +48,7 @@ jobs:
   npm:
     needs: checks
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       # Shows npm that it's this workflow that wants to publish. So there's no need for a token.
@@ -73,6 +77,7 @@ jobs:
   maven:
     needs: checks
     runs-on: ubuntu-latest
+    environment: release
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
@@ -105,6 +110,7 @@ jobs:
   pypi:
     needs: checks
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       # Shows PyPI that it's this workflow that wants to publish.
@@ -134,6 +140,7 @@ jobs:
   nuget:
     needs: checks
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: read
       # Shows NuGet that it's this workflow that wants to publish.
@@ -169,6 +176,7 @@ jobs:
   go:
     needs: checks
     runs-on: ubuntu-latest
+    environment: release
     permissions:
       contents: write
     steps:

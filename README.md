@@ -82,56 +82,7 @@ None of them is published yet. Until then, run `pnpm install` and `pnpm build:en
 
 ## Work on it
 
-| Command | What it does |
-|---|---|
-| `pnpm build:engine` | Compiles the engine for all libraries. Run it after changes in `engine/`. |
-| `pnpm build` | Builds the npm package around the engine. |
-| `cargo test` in `engine/` | Tests the engine. |
-| `pnpm check` and `pnpm test` | Check the types and test the npm package. |
-| `pnpm parity` | Makes every PDF in `parity/cases.json` and compares it with `parity/expected.json`. |
-| `mvn install` in `java/`,<br>`python -m pytest` in `python/`,<br>`dotnet test` in `dotnet/`,<br>`go test ./...` in `go/pdftemplate/` | Tests a library, which has to make the same PDFs. Needs the files from `pnpm parity`. For Python, run `pip install --group dev --editable .` once before. |
-| `pnpm standards` | Checks the PDFs from `pnpm parity` with veraPDF and Poppler. Needs Java and `pdftoppm`. |
-| `pnpm --filter browser-tests test` | Tests the demo in Chromium, Firefox and WebKit, and measures typing in a document with 100 pages. Needs `pnpm parity` and `pnpm --filter demo build`. |
-| `pnpm --filter browser-tests test:random` | Does random things to the samples in Chromium, takes them back, and opens the results again, which have to look the same, also as a PDF. If a run fails, `SEED=<its number>` in front repeats it. |
-| `pnpm --filter browser-tests test:safari` | On a Mac, runs the typing tests in Safari itself. It has to allow that once: `sudo safaridriver --enable`. |
-| `pnpm --filter consumer-tests test` | Installs the packed npm package in a Vite app and a Next.js app and tries it there. |
-| `pnpm collection` | Downloads about 740 PDFs that published packages use for their own tests, 81 MB in all. Then it opens and edits them, and checks that nothing else on their pages changes. |
-
-The tests in browsers use those of Playwright. To download them once, run `pnpm --filter browser-tests exec playwright install`.
-
-Commit messages and the titles of pull requests follow [Conventional Commits](https://www.conventionalcommits.org), such as `feat: add page numbers` or `fix(java): close the template file`. `pnpm install` adds a Git hook that refuses other messages, and the workflow "Commits" checks them again for every pull request. The rules are in `commitlint.config.js`.
-
-For every pull request and every push to `main`, CI runs all of this on Linux, apart from the random runs and Safari. It also tests every library on Windows and with an ARM processor.
-
-The workflow "Coverage" comments on pull requests with how much the tests cover in each language. That is only for information. Pull requests from forks get no comment, but the summary of the workflow run shows the same.
-
-The workflow "CodeQL" looks for security problems in the same cases, and once a week. In a copy of this repository, GitHub's own default setup for CodeQL has to be off for that.
-
-The workflow "Mac" does that on a Mac, together with the tests in Safari, for every push to `main` and when you start it. GitHub often has no free Mac, and then it fails after a quarter of an hour. "Re-run failed jobs" tries it again.
-
-When CI has passed on `main`, the workflow "Demo" puts the demo online, on GitHub Pages. In a copy of this repository, that has to be switched on first: in its settings, under "Pages", choose "GitHub Actions" as the source.
-
-[Releasing](docs/releasing.md) says how to publish a version.
-
-If a change is supposed to change PDFs, look at the new files in `parity/out/` and accept them with `pnpm parity --update`.
-
-```
-engine/                         Rust: checks the data, lays out the pages, writes the PDF
-engine/reader/                  Rust: reads existing PDFs, only for the editor
-engine/vendor/                  two libraries that read SVG images, with corrections of our own
-packages/pdf-template-editor/   npm package: React editor and generator
-java/                           Java library
-python/                         Python library
-dotnet/                         .NET library
-go/pdftemplate/                 Go library
-apps/demo/                      demo app
-examples/                       a small program for each language
-parity/                         templates, data and expected results that all libraries share
-tests/browser/                  tests of the demo in three browser engines
-tests/consumers/                apps that install the npm package
-tests/collection/               opens and edits PDFs from published packages
-tests/pdfs/                     existing PDFs of our own that the other tests open
-```
+[Contributing](CONTRIBUTING.md) says how to set up the repository, what each folder has, and which tests a change needs. Please report security problems [in private](SECURITY.md).
 
 ## Licence
 
